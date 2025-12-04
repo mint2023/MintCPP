@@ -1,12 +1,12 @@
 # Project information
 site_name: C++ 学习文档
-site_url: https://bobli1128.gitee.io/mint-cpp/
+site_url: https://mint2023.github.io/MintCPP/
 site_author: yourusername
 site_description: C++学习文档，包含CSP-J/S竞赛学习计划和详细课程内容
 
 # Repository
-repo_name: bobli1128/mint-cpp
-repo_url: https://gitee.com/bobli1128/mint-cpp
+repo_name: mint2023/MintCPP
+repo_url: https://github.com/mint2023/MintCPP
 
 # 主题配置
 theme:
