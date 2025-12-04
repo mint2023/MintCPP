@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第62课-哈希表与字符串哈希-课件</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .slide-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 1000px;
+            min-height: 600px;
+            padding: 60px;
+            position: relative;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .slide {
+            display: none;
+        }
+
+        .slide.active {
+            display: block;
+            animation: slideIn 0.5s;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        h2 {
+            color: #764ba2;
+            font-size: 2em;
+            margin-bottom: 25px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        h3 {
+            color: #667eea;
+            font-size: 1.5em;
+            margin: 25px 0 15px 0;
+        }
+
+        p {
+            line-height: 1.8;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+            color: #333;
+        }
+
+        ul {
+            margin: 20px 0;
+            padding-left: 30px;
+        }
+
+        li {
+            margin: 12px 0;
+            line-height: 1.8;
+            font-size: 1.1em;
+            color: #444;
+        }
+
+        .problem-desc {
+            background: #f0f4ff;
+            padding: 20px;
+            border-left: 5px solid #667eea;
+            margin: 20px 0;
+            border-radius: 5px;
+            font-size: 1.05em;
+            line-height: 1.8;
+        }
+
+        .code-example {
+            margin: 25px 0;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #e0e0e0;
+        }
+
+        .show-code-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1.05em;
+            margin: 15px 0;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .show-code-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        pre {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 0.95em;
+            line-height: 1.6;
+            margin-top: 15px;
+            display: none;
+        }
+
+        code {
+            font-family: 'Consolas', 'Monaco', monospace;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .nav-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .nav-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .slide-counter {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            color: #667eea;
+            font-size: 1.1em;
+            font-weight: bold;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th, td {
+            border: 2px solid #667eea;
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            font-weight: bold;
+        }
+
+        tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .highlight {
+            background: #fff3cd;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-weight: bold;
+            color: #856404;
+        }
+
+        .important {
+            color: #d63384;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="slide-container">
+        <div class="slide-counter">
+            <span id="current-slide">1</span> / <span id="total-slides">24</span>
+        </div>
+
+        <!-- Slide 1: 封面 -->
+        <div class="slide active">
+            <h1 style="margin-top: 100px; font-size: 3em;">第62课</h1>
+            <h1 style="font-size: 2.5em;">哈希表与字符串哈希</h1>
+            <p style="text-align: center; margin-top: 50px; font-size: 1.3em; color: #764ba2;">
+                CSP-J课程 · 第三阶段 · 数据结构与算法
+            </p>
+        </div>
+
+        <!-- Slide 2: 课程目标 -->
+        <div class="slide">
+            <h2>课程目标</h2>
+            <ul style="font-size: 1.2em; margin-top: 40px;">
+                <li>理解哈希表的基本概念和原理</li>
+                <li>掌握哈希函数设计方法</li>
+                <li>了解哈希冲突处理策略</li>
+                <li>能够手写简单哈希表</li>
+                <li>掌握字符串哈希的原理和应用</li>
+                <li>熟练使用STL的unordered_map和unordered_set</li>
+            </ul>
+        </div>
+
+        <!-- Slide 3: 什么是哈希表 -->
+        <div class="slide">
+            <h2>什么是哈希表？</h2>
+            <p><span class="highlight">哈希表（Hash Table）</span>：通过哈希函数将键映射到数组下标，实现O(1)时间复杂度的查找、插入和删除操作。</p>
+
+            <div class="problem-desc">
+                <strong>核心思想：</strong><br>
+                键 → 哈希函数 → 数组下标 → 值<br><br>
+                例如：<br>
+                "apple" → hash("apple") = 5 → arr[5] = 100<br>
+                "banana" → hash("banana") = 12 → arr[12] = 200
+            </div>
+
+            <table style="margin-top: 30px;">
+                <tr>
+                    <th>操作</th>
+                    <th>数组</th>
+                    <th>链表</th>
+                    <th>哈希表</th>
+                </tr>
+                <tr>
+                    <td>查找</td>
+                    <td>O(n)</td>
+                    <td>O(n)</td>
+                    <td class="important">O(1)</td>
+                </tr>
+                <tr>
+                    <td>插入</td>
+                    <td>O(n)</td>
+                    <td>O(1)</td>
+                    <td class="important">O(1)</td>
+                </tr>
+                <tr>
+                    <td>删除</td>
+                    <td>O(n)</td>
+                    <td>O(n)</td>
+                    <td class="important">O(1)</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Slide 4: 哈希函数设计 -->
+        <div class="slide">
+            <h2>哈希函数设计</h2>
+            <h3>好的哈希函数应该满足：</h3>
+            <ul>
+                <li><span class="important">确定性</span>：相同输入总是产生相同输出</li>
+                <li><span class="important">均匀性</span>：输出均匀分布，减少冲突</li>
+                <li><span class="important">高效性</span>：计算速度快</li>
+            </ul>
+
+            <h3 style="margin-top: 30px;">常见哈希函数：</h3>
+            <div class="problem-desc">
+                <strong>1. 直接定址法：</strong> hash(key) = key % TABLE_SIZE<br><br>
+                <strong>2. 除留余数法：</strong> hash(key) = abs(key) % TABLE_SIZE<br>
+                （TABLE_SIZE通常选择质数）<br><br>
+                <strong>3. 字符串哈希：</strong> hash(s) = (s[0]×31 + s[1])×31 + s[2]...<br>
+                （31是质数，可以优化为位运算）
+            </div>
+        </div>
+
+        <!-- Slide 5: 哈希冲突 -->
+        <div class="slide">
+            <h2>哈希冲突</h2>
+            <p><span class="highlight">哈希冲突</span>：不同的键通过哈希函数得到相同的下标。</p>
+
+            <div class="problem-desc">
+                hash("apple") = 5<br>
+                hash("grape") = 5  ← 冲突！
+            </div>
+
+            <h3>冲突处理方法：</h3>
+            <ul>
+                <li><strong>开放寻址法（Open Addressing）</strong>
+                    <ul>
+                        <li>线性探测：idx = (idx + 1) % TABLE_SIZE</li>
+                        <li>二次探测：idx = (idx + i²) % TABLE_SIZE</li>
+                    </ul>
+                </li>
+                <li><strong>链地址法（Chaining）</strong>
+                    <ul>
+                        <li>每个位置存储一个链表</li>
+                        <li>冲突的元素都加入链表</li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Slide 6: 代码示例1 - 链地址法 -->
+        <div class="slide">
+            <h2>代码示例：链地址法</h2>
+
+            <div class="code-example">
+                <h3>示例1：链地址法哈希表插入和查找</h3>
+                <p class="problem-desc">实现基于链地址法的哈希表，支持插入和查找操作。使用vector数组存储链表，每个位置存储pair&lt;key, value&gt;。</p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre><code>const int TABLE_SIZE = 1009;
+vector&lt;pair&lt;int, int&gt;&gt; table[TABLE_SIZE];
+
+// 插入
+void insert(int key, int value) {
+    int idx = key % TABLE_SIZE;
+
+    // 检查是否已存在
+    for (auto& p : table[idx]) {
+        if (p.first == key) {
+            p.second = value;  // 更新
+            return;
+        }
+    }
+
+    // 不存在则插入
+    table[idx].push_back({key, value});
+}
+
+// 查找
+int find(int key) {
+    int idx = key % TABLE_SIZE;
+
+    for (auto& p : table[idx]) {
+        if (p.first == key) {
+            return p.second;
+        }
+    }
+
+    return -1;  // 未找到
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 7: 字符串哈希原理 -->
+        <div class="slide">
+            <h2>字符串哈希原理</h2>
+            <p><span class="highlight">字符串哈希</span>：将字符串转换为一个整数，使得可以快速比较两个字符串。</p>
+
+            <h3>优势：</h3>
+            <ul>
+                <li>字符串比较：O(n) → <span class="important">O(1)</span></li>
+                <li>子串匹配：O(n×m) → <span class="important">O(n)</span></li>
+            </ul>
+
+            <h3 style="margin-top: 30px;">多项式哈希函数：</h3>
+            <div class="problem-desc">
+                将字符串看作P进制数：<br><br>
+                hash(s) = s[0]×P^(n-1) + s[1]×P^(n-2) + ... + s[n-1]×P^0<br><br>
+                <strong>常用参数：</strong><br>
+                P = 131 或 13331（经验值，冲突少）<br>
+                M = 1e9+7 或使用unsigned long long自然溢出
+            </div>
+        </div>
+
+        <!-- Slide 8: 代码示例2 - 字符串哈希 -->
+        <div class="slide">
+            <h2>代码示例：字符串哈希</h2>
+
+            <div class="code-example">
+                <h3>示例2：字符串哈希预处理</h3>
+                <p class="problem-desc">给定字符串s，预处理其前缀哈希值和P的幂次，使得可以在O(1)时间内获取任意子串的哈希值。</p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre><code>typedef unsigned long long ull;
+const int N = 100010;
+const ull P = 131;
+
+ull h[N];      // h[i]表示s[0...i-1]的哈希值
+ull pow_p[N];  // pow_p[i] = P^i
+
+// 预处理
+void init(string s) {
+    int n = s.length();
+
+    pow_p[0] = 1;
+    for (int i = 1; i <= n; i++) {
+        pow_p[i] = pow_p[i-1] * P;
+    }
+
+    h[0] = 0;
+    for (int i = 1; i <= n; i++) {
+        h[i] = h[i-1] * P + s[i-1];
+    }
+}
+
+// 获取子串s[l...r]的哈希值（0-indexed）
+ull getHash(int l, int r) {
+    return h[r+1] - h[l] * pow_p[r-l+1];
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 9: 代码示例3 - 判断子串相等 -->
+        <div class="slide">
+            <h2>应用示例：判断子串相等</h2>
+
+            <div class="code-example">
+                <h3>示例3：快速判断两个子串是否相等</h3>
+                <p class="problem-desc">给定字符串s = "abcabcabc"，多次查询判断s[l1...r1]是否等于s[l2...r2]。传统方法需要O(n)逐字符比较，使用哈希可以O(1)完成。</p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre><code>string s = "abcabcabc";
+init(s);
+
+// 判断s[0...2]是否等于s[3...5]
+if (getHash(0, 2) == getHash(3, 5)) {
+    cout << "相等" << endl;  // 输出：相等
+}
+
+// 判断s[0...2]是否等于s[6...8]
+if (getHash(0, 2) == getHash(6, 8)) {
+    cout << "相等" << endl;  // 输出：相等
+}
+
+// 时间复杂度：O(1)
+// 传统方法：O(n)</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 10: 代码示例4 - 查找重复子串 -->
+        <div class="slide">
+            <h2>应用示例：查找重复子串</h2>
+
+            <div class="code-example">
+                <h3>示例4：查找所有长度为k的重复子串</h3>
+                <p class="problem-desc">给定字符串s和长度k，找出所有至少出现两次的长度为k的子串。使用哈希表统计每个子串的哈希值出现次数。</p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre><code>set&lt;ull&gt; findDuplicates(string s, int k) {
+    init(s);
+    int n = s.length();
+
+    unordered_map&lt;ull, int&gt; count;
+    set&lt;ull&gt; duplicates;
+
+    for (int i = 0; i + k - 1 < n; i++) {
+        ull h = getHash(i, i + k - 1);
+        count[h]++;
+
+        if (count[h] == 2) {
+            duplicates.insert(h);
+        }
+    }
+
+    return duplicates;
+}
+
+// 时间复杂度：O(n)
+// 空间复杂度：O(n)</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 11: STL哈希容器 - unordered_map -->
+        <div class="slide">
+            <h2>STL哈希容器：unordered_map</h2>
+
+            <div class="code-example">
+                <h3>示例5：unordered_map基本用法</h3>
+                <p class="problem-desc">使用STL的unordered_map存储字符串到整数的映射，实现快速查找、插入和删除操作。</p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre><code>#include &lt;unordered_map&gt;
+
+unordered_map&lt;string, int&gt; mp;
+
+// 插入
+mp["apple"] = 5;
+mp["banana"] = 3;
+
+// 查找
+if (mp.count("apple")) {
+    cout << mp["apple"] << endl;  // 输出：5
+}
+
+// 遍历
+for (auto& p : mp) {
+    cout << p.first << ": " << p.second << endl;
+}
+
+// 删除
+mp.erase("banana");
+
+// 大小
+cout << mp.size() << endl;</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 12: STL哈希容器 - unordered_set -->
+        <div class="slide">
+            <h2>STL哈希容器：unordered_set</h2>
+
+            <div class="code-example">
+                <h3>示例6：unordered_set基本用法</h3>
+                <p class="problem-desc">使用STL的unordered_set存储整数集合，支持快速判断元素是否存在，自动去重。</p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre><code>#include &lt;unordered_set&gt;
+
+unordered_set&lt;int&gt; s;
+
+// 插入
+s.insert(1);
+s.insert(2);
+s.insert(3);
+
+// 查找
+if (s.count(2)) {
+    cout << "存在" << endl;
+}
+
+// 删除
+s.erase(2);
+
+// 大小
+cout << s.size() << endl;
+
+// 遍历
+for (int x : s) {
+    cout << x << " ";
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 13: unordered_map vs map -->
+        <div class="slide">
+            <h2>unordered_map vs map</h2>
+
+            <table>
+                <tr>
+                    <th>特性</th>
+                    <th>unordered_map</th>
+                    <th>map</th>
+                </tr>
+                <tr>
+                    <td>底层实现</td>
+                    <td>哈希表</td>
+                    <td>红黑树</td>
+                </tr>
+                <tr>
+                    <td>时间复杂度</td>
+                    <td class="important">O(1) 平均</td>
+                    <td>O(log n)</td>
+                </tr>
+                <tr>
+                    <td>有序性</td>
+                    <td>无序</td>
+                    <td>有序</td>
+                </tr>
+                <tr>
+                    <td>内存占用</td>
+                    <td>较大</td>
+                    <td>较小</td>
+                </tr>
+            </table>
+
+            <div class="problem-desc" style="margin-top: 30px;">
+                <strong>选择建议：</strong><br>
+                • 需要快速查找/插入：用 unordered_map<br>
+                • 需要有序遍历：用 map
+            </div>
+        </div>
+
+        <!-- Slide 14: 完整示例1 - 两数之和 -->
+        <div class="slide">
+            <h2>完整示例：两数之和</h2>
+
+            <div class="code-example">
+                <h3>示例7：LeetCode 1 - 两数之和</h3>
+                <p class="problem-desc">给定整数数组nums和目标值target，找出数组中和为target的两个数的下标。<br>
+                输入：nums = [2,7,11,15], target = 9<br>
+                输出：[0,1]（因为nums[0] + nums[1] = 9）</p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre><code>vector&lt;int&gt; twoSum(vector&lt;int&gt;& nums, int target) {
+    unordered_map&lt;int, int&gt; mp;  // 值 -> 下标
+
+    for (int i = 0; i < nums.size(); i++) {
+        int need = target - nums[i];
+
+        if (mp.count(need)) {
+            return {mp[need], i};
+        }
+
+        mp[nums[i]] = i;
+    }
+
+    return {};
+}
+
+// 时间复杂度：O(n)
+// 空间复杂度：O(n)</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 15: 完整示例2 - 字符串分组 -->
+        <div class="slide">
+            <h2>完整示例：字符串分组</h2>
+
+            <div class="code-example">
+                <h3>示例8：LeetCode 49 - 字母异位词分组</h3>
+                <p class="problem-desc">给定字符串数组，将字母异位词分组。字母异位词是由相同字母重排列形成的字符串。<br>
+                输入：["eat", "tea", "tan", "ate", "nat", "bat"]<br>
+                输出：[["eat","tea","ate"], ["tan","nat"], ["bat"]]</p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre><code>vector&lt;vector&lt;string&gt;&gt; groupAnagrams(vector&lt;string&gt;& strs) {
+    unordered_map&lt;string, vector&lt;string&gt;&gt; mp;
+
+    for (string s : strs) {
+        string key = s;
+        sort(key.begin(), key.end());  // 排序后作为键
+        mp[key].push_back(s);
+    }
+
+    vector&lt;vector&lt;string&gt;&gt; result;
+    for (auto& p : mp) {
+        result.push_back(p.second);
+    }
+
+    return result;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 16: 完整示例3 - 最长连续序列 -->
+        <div class="slide">
+            <h2>完整示例：最长连续序列</h2>
+
+            <div class="code-example">
+                <h3>示例9：LeetCode 128 - 最长连续序列</h3>
+                <p class="problem-desc">给定未排序的整数数组nums，找出数字连续的最长序列的长度。要求时间复杂度O(n)。<br>
+                输入：[100, 4, 200, 1, 3, 2]<br>
+                输出：4（最长连续序列是[1, 2, 3, 4]）</p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre><code>int longestConsecutive(vector&lt;int&gt;& nums) {
+    unordered_set&lt;int&gt; s(nums.begin(), nums.end());
+    int maxLen = 0;
+
+    for (int num : s) {
+        // 只从序列起点开始计数
+        if (!s.count(num - 1)) {
+            int currentNum = num;
+            int currentLen = 1;
+
+            while (s.count(currentNum + 1)) {
+                currentNum++;
+                currentLen++;
+            }
+
+            maxLen = max(maxLen, currentLen);
+        }
+    }
+
+    return maxLen;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 17: 课堂练习 -->
+        <div class="slide">
+            <h2>课堂练习</h2>
+
+            <h3>练习1：手写哈希表</h3>
+            <p>实现一个支持插入、查找、删除的哈希表（基于链地址法）。</p>
+
+            <h3>练习2：字符串哈希</h3>
+            <p>给定字符串s，实现函数判断任意两个子串是否相等。</p>
+
+            <h3>练习3：查找重复</h3>
+            <p>给定整数数组，找出其中重复的元素。</p>
+
+            <div class="problem-desc" style="margin-top: 40px;">
+                <strong>提示：</strong><br>
+                • 练习1：使用vector数组存储链表<br>
+                • 练习2：预处理前缀哈希和P的幂次<br>
+                • 练习3：使用unordered_set去重
+            </div>
+        </div>
+
+        <!-- Slide 18: 课堂小结 -->
+        <div class="slide">
+            <h2>课堂小结</h2>
+
+            <table>
+                <tr>
+                    <th>知识点</th>
+                    <th>要点</th>
+                </tr>
+                <tr>
+                    <td>哈希表时间复杂度</td>
+                    <td>查找/插入/删除 O(1)</td>
+                </tr>
+                <tr>
+                    <td>哈希函数选择</td>
+                    <td>除留余数法，TABLE_SIZE选质数</td>
+                </tr>
+                <tr>
+                    <td>冲突处理</td>
+                    <td>开放寻址法、链地址法</td>
+                </tr>
+                <tr>
+                    <td>字符串哈希</td>
+                    <td>P=131/13331，用ull自然溢出</td>
+                </tr>
+                <tr>
+                    <td>子串哈希</td>
+                    <td>h[r+1] - h[l] × P^(r-l+1)</td>
+                </tr>
+                <tr>
+                    <td>STL容器</td>
+                    <td>unordered_map、unordered_set</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Slide 19: 常见陷阱 -->
+        <div class="slide">
+            <h2>常见陷阱</h2>
+
+            <ul style="font-size: 1.2em; margin-top: 40px;">
+                <li><span class="important">哈希冲突：</span>不同字符串可能有相同哈希值（概率很小）
+                    <ul>
+                        <li>解决：使用双哈希或更大的模数</li>
+                    </ul>
+                </li>
+                <li><span class="important">模数选择：</span>P和M要选择合适的值
+                    <ul>
+                        <li>P通常用131或13331</li>
+                        <li>M用1e9+7或ull自然溢出</li>
+                    </ul>
+                </li>
+                <li><span class="important">溢出处理：</span>用unsigned long long或及时取模
+                    <ul>
+                        <li>ull自然溢出相当于对2^64取模</li>
+                    </ul>
+                </li>
+                <li><span class="important">下标越界：</span>子串哈希时注意边界
+                    <ul>
+                        <li>getHash(l, r)要保证0 ≤ l ≤ r < n</li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Slide 20: 课后作业 - 必做题 -->
+        <div class="slide">
+            <h2>课后作业：必做题</h2>
+
+            <ul style="font-size: 1.1em;">
+                <li><strong>P3370：字符串哈希</strong>
+                    <ul>
+                        <li>难度：普及/提高-</li>
+                        <li>知识点：字符串哈希、去重</li>
+                    </ul>
+                </li>
+                <li><strong>P3804：后缀数组</strong>
+                    <ul>
+                        <li>难度：提高+</li>
+                        <li>知识点：字符串哈希、二分查找</li>
+                    </ul>
+                </li>
+                <li><strong>LeetCode 1：两数之和</strong>
+                    <ul>
+                        <li>难度：简单</li>
+                        <li>知识点：哈希表基础</li>
+                    </ul>
+                </li>
+                <li><strong>LeetCode 49：字母异位词分组</strong>
+                    <ul>
+                        <li>难度：中等</li>
+                        <li>知识点：哈希表、字符串处理</li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Slide 21: 课后作业 - 选做题 -->
+        <div class="slide">
+            <h2>课后作业：选做题</h2>
+
+            <ul style="font-size: 1.1em;">
+                <li><strong>LeetCode 128：最长连续序列</strong>
+                    <ul>
+                        <li>难度：中等</li>
+                        <li>知识点：哈希表、序列处理</li>
+                    </ul>
+                </li>
+                <li><strong>LeetCode 187：重复的DNA序列</strong>
+                    <ul>
+                        <li>难度：中等</li>
+                        <li>知识点：字符串哈希、滑动窗口</li>
+                    </ul>
+                </li>
+                <li><strong>LeetCode 1044：最长重复子串</strong>
+                    <ul>
+                        <li>难度：困难</li>
+                        <li>知识点：字符串哈希、二分查找</li>
+                    </ul>
+                </li>
+                <li><strong>P5043：模板-树同构</strong>
+                    <ul>
+                        <li>难度：提高+</li>
+                        <li>知识点：树哈希</li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Slide 22: 下节预告 -->
+        <div class="slide">
+            <h2>下节预告</h2>
+            <div style="text-align: center; margin-top: 80px;">
+                <h1 style="color: #764ba2; font-size: 2.5em;">第63课</h1>
+                <h2 style="color: #667eea; margin-top: 30px;">树状数组基础</h2>
+                <p style="font-size: 1.3em; margin-top: 50px; color: #666;">
+                    学习一种高效的区间查询和修改数据结构
+                </p>
+            </div>
+        </div>
+
+        <!-- Slide 23: Q&A -->
+        <div class="slide">
+            <h2>Q&A 答疑环节</h2>
+            <div style="text-align: center; margin-top: 100px;">
+                <h1 style="font-size: 3em; color: #667eea;">?</h1>
+                <p style="font-size: 1.5em; margin-top: 50px; color: #764ba2;">
+                    有任何问题欢迎提问！
+                </p>
+            </div>
+        </div>
+
+        <!-- Slide 24: 结束页 -->
+        <div class="slide">
+            <div style="text-align: center; margin-top: 120px;">
+                <h1 style="font-size: 3em; color: #667eea;">谢谢观看！</h1>
+                <p style="font-size: 1.5em; margin-top: 50px; color: #764ba2;">
+                    继续加油，掌握哈希表和字符串哈希！
+                </p>
+                <p style="font-size: 1.2em; margin-top: 30px; color: #666;">
+                    记得完成课后作业
+                </p>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="navigation">
+            <button class="nav-btn" id="prev-btn" onclick="changeSlide(-1)">上一页</button>
+            <button class="nav-btn" id="next-btn" onclick="changeSlide(1)">下一页</button>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+
+        document.getElementById('total-slides').textContent = totalSlides;
+
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + totalSlides) % totalSlides;
+            slides[currentSlide].classList.add('active');
+
+            document.getElementById('current-slide').textContent = currentSlide + 1;
+
+            // Update button states
+            document.getElementById('prev-btn').disabled = currentSlide === 0;
+            document.getElementById('next-btn').disabled = currentSlide === totalSlides - 1;
+        }
+
+        function changeSlide(direction) {
+            showSlide(currentSlide + direction);
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'ArrowLeft') {
+                if (currentSlide > 0) changeSlide(-1);
+            } else if (e.key === 'ArrowRight') {
+                if (currentSlide < totalSlides - 1) changeSlide(1);
+            }
+        });
+
+        // Toggle code visibility
+        function toggleCode(btn) {
+            const codeBlock = btn.nextElementSibling;
+            if (codeBlock.style.display === 'none' || codeBlock.style.display === '') {
+                codeBlock.style.display = 'block';
+                btn.textContent = '隐藏代码 ▲';
+            } else {
+                codeBlock.style.display = 'none';
+                btn.textContent = '显示代码 ▼';
+            }
+        }
+
+        // Initialize
+        showSlide(0);
+    </script>
+</body>
+</html>

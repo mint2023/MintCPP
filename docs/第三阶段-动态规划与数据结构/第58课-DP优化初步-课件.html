@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第58课：DP优化初步</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .slide {
+            display: none;
+            padding: 60px;
+            min-height: 600px;
+            animation: fadeIn 0.5s;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        h2 {
+            color: #764ba2;
+            font-size: 2em;
+            margin: 30px 0 20px 0;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        h3 {
+            color: #667eea;
+            font-size: 1.5em;
+            margin: 25px 0 15px 0;
+        }
+
+        .content {
+            font-size: 1.2em;
+            line-height: 1.8;
+            color: #333;
+        }
+
+        .code-example {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .problem-desc {
+            background: #f0f4ff;
+            padding: 15px;
+            border-left: 4px solid #667eea;
+            margin: 10px 0;
+            line-height: 1.6;
+        }
+
+        .show-code-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            margin: 10px 0;
+            transition: background 0.3s;
+        }
+
+        .show-code-btn:hover {
+            background: #764ba2;
+        }
+
+        pre {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin: 10px 0;
+            display: none;
+        }
+
+        code {
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.9em;
+        }
+
+        ul, ol {
+            margin: 20px 0;
+            padding-left: 40px;
+        }
+
+        li {
+            margin: 10px 0;
+            line-height: 1.6;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .highlight {
+            background: #fff3cd;
+            padding: 15px;
+            border-left: 4px solid #ffc107;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 60px;
+            background: #f8f9fa;
+            border-top: 2px solid #e9ecef;
+        }
+
+        .nav-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background 0.3s;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            background: #764ba2;
+        }
+
+        .nav-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .page-indicator {
+            color: #667eea;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .summary-box {
+            background: #e7f3ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .example-box {
+            background: #f0f4ff;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Slide 1: 封面 -->
+        <div class="slide active">
+            <div style="text-align: center; padding: 100px 0;">
+                <h1 style="font-size: 3.5em; margin-bottom: 30px;">第58课</h1>
+                <h2 style="font-size: 2.5em; border: none; color: #764ba2;">DP优化初步</h2>
+                <p style="font-size: 1.3em; color: #666; margin-top: 50px;">从时间和空间两个维度优化动态规划</p>
+            </div>
+        </div>
+
+        <!-- Slide 2: 课程目标 -->
+        <div class="slide">
+            <h1>课程目标</h1>
+            <div class="content">
+                <ul style="font-size: 1.3em; line-height: 2;">
+                    <li>理解DP优化的必要性和应用场景</li>
+                    <li>掌握滚动数组优化空间复杂度</li>
+                    <li>掌握单调队列优化DP转移</li>
+                    <li>了解斜率优化的基本思想</li>
+                    <li>能够识别可优化的DP问题</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 3: 为什么需要优化 -->
+        <div class="slide">
+            <h1>为什么需要优化</h1>
+            <div class="content">
+                <h3>常见问题</h3>
+                <ul style="font-size: 1.2em;">
+                    <li><strong>时间复杂度过高(TLE)：</strong>算法运行超时，无法在规定时间内完成</li>
+                    <li><strong>空间复杂度过高(MLE)：</strong>内存超限，数组过大导致内存不足</li>
+                    <li><strong>状态转移计算重复：</strong>相同的计算被多次执行，浪费资源</li>
+                </ul>
+
+                <h3 style="margin-top: 30px;">优化方向</h3>
+                <div class="example-box">
+                    <p><strong>空间优化：</strong>滚动数组、状态压缩</p>
+                    <p><strong>时间优化：</strong>单调队列、前缀和、斜率优化、四边形不等式</p>
+                </div>
+
+                <div class="highlight" style="margin-top: 30px;">
+                    <h3>优化原则</h3>
+                    <ul>
+                        <li>不改变算法正确性</li>
+                        <li>优化复杂度，提高效率</li>
+                        <li>代码保持清晰可读</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 4: DP优化分类 -->
+        <div class="slide">
+            <h1>DP优化分类</h1>
+            <div class="content">
+                <table>
+                    <tr>
+                        <th>优化类型</th>
+                        <th>优化目标</th>
+                        <th>复杂度改进</th>
+                        <th>适用场景</th>
+                    </tr>
+                    <tr>
+                        <td>滚动数组</td>
+                        <td>空间</td>
+                        <td>O(n²)→O(n)</td>
+                        <td>只依赖前几个状态</td>
+                    </tr>
+                    <tr>
+                        <td>单调队列</td>
+                        <td>时间</td>
+                        <td>O(n³)→O(n²)</td>
+                        <td>滑动窗口最值</td>
+                    </tr>
+                    <tr>
+                        <td>斜率优化</td>
+                        <td>时间</td>
+                        <td>O(n³)→O(n²)</td>
+                        <td>决策单调性</td>
+                    </tr>
+                    <tr>
+                        <td>四边形不等式</td>
+                        <td>时间</td>
+                        <td>O(n³)→O(n²)</td>
+                        <td>区间DP</td>
+                    </tr>
+                    <tr>
+                        <td>前缀和</td>
+                        <td>时间</td>
+                        <td>O(n²)→O(n)</td>
+                        <td>连续区间求和</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- Slide 5: 滚动数组基本思想 -->
+        <div class="slide">
+            <h1>滚动数组优化</h1>
+            <div class="content">
+                <div class="summary-box">
+                    <h3>核心思想</h3>
+                    <p>当前状态只依赖于前面有限的几个状态时，不需要保存所有历史状态。</p>
+                </div>
+
+                <h3>适用条件</h3>
+                <ul style="font-size: 1.2em;">
+                    <li>dp[i]只依赖dp[i-1]或dp[i-k]</li>
+                    <li>状态转移没有后效性</li>
+                    <li>可以覆盖旧状态</li>
+                </ul>
+
+                <h3 style="margin-top: 30px;">优化效果</h3>
+                <div class="example-box">
+                    <p><strong>未优化：</strong>dp[n][m]需要O(n×m)空间</p>
+                    <p><strong>优化后：</strong>dp[2][m]或dp[m]只需O(m)空间</p>
+                    <p><strong>节省：</strong>空间复杂度降低到原来的1/n</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 6: 01背包空间优化 -->
+        <div class="slide">
+            <h1>01背包的空间优化</h1>
+            <div class="content">
+                <div class="code-example">
+                    <h3>示例1：01背包未优化版本</h3>
+                    <p class="problem-desc">
+                        有n个物品和容量为V的背包，每个物品有重量w[i]和价值v[i]，每个物品只能选择一次。求背包能装下的最大价值。使用二维数组dp[i][j]表示前i个物品，背包容量为j时的最大价值。
+                    </p>
+                    <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                    <pre><code>int knapsack_2D(int n, int V, vector&lt;int&gt;& w, vector&lt;int&gt;& v) {
+    vector&lt;vector&lt;int&gt;&gt; dp(n+1, vector&lt;int&gt;(V+1, 0));
+
+    for (int i = 1; i <= n; i++) {
+        for (int j = 0; j <= V; j++) {
+            dp[i][j] = dp[i-1][j];
+            if (j >= w[i]) {
+                dp[i][j] = max(dp[i][j], dp[i-1][j-w[i]] + v[i]);
+            }
+        }
+    }
+
+    return dp[n][V];
+}</code></pre>
+                </div>
+
+                <div class="code-example">
+                    <h3>示例2：01背包一维优化版本</h3>
+                    <p class="problem-desc">
+                        使用滚动数组优化，将二维数组压缩为一维数组。关键是倒序枚举容量，保证dp[j-w[i]]是上一轮的值。空间复杂度从O(n×V)降低到O(V)。
+                    </p>
+                    <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                    <pre><code>int knapsack_1D(int n, int V, vector&lt;int&gt;& w, vector&lt;int&gt;& v) {
+    vector&lt;int&gt; dp(V+1, 0);
+
+    for (int i = 1; i <= n; i++) {
+        // 倒序枚举，避免覆盖还需要用的值
+        for (int j = V; j >= w[i]; j--) {
+            dp[j] = max(dp[j], dp[j-w[i]] + v[i]);
+        }
+    }
+
+    return dp[V];
+}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 7: 为什么要倒序 -->
+        <div class="slide">
+            <h1>01背包倒序枚举的原因</h1>
+            <div class="content">
+                <div class="highlight">
+                    <h3>关键问题：为什么要倒序枚举？</h3>
+                    <p>正序会导致dp[j]被提前更新，使得dp[j-w[i]]变成新值，违背了"每个物品只能选一次"的约束。</p>
+                </div>
+
+                <div class="example-box">
+                    <h3>正序枚举（错误）</h3>
+                    <p>for (int j = w[i]; j <= V; j++)</p>
+                    <p>问题：dp[j-w[i]]可能已被更新为新值，导致物品i被重复选择</p>
+                </div>
+
+                <div class="example-box">
+                    <h3>倒序枚举（正确）</h3>
+                    <p>for (int j = V; j >= w[i]; j--)</p>
+                    <p>优点：保证dp[j-w[i]]是上一轮的旧值，每个物品只选一次</p>
+                </div>
+
+                <div class="summary-box" style="margin-top: 30px;">
+                    <h3>记忆要点</h3>
+                    <ul>
+                        <li>01背包：倒序枚举（每个物品只能选一次）</li>
+                        <li>完全背包：正序枚举（每个物品可以选多次）</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 8: 滚动数组的一般形式 -->
+        <div class="slide">
+            <h1>滚动数组的一般形式</h1>
+            <div class="content">
+                <div class="code-example">
+                    <h3>方法1：两个数组轮流使用</h3>
+                    <p class="problem-desc">
+                        当dp[i]只依赖dp[i-1]时，可以用两个一维数组交替使用。使用位运算i&1快速计算当前行和上一行的索引。
+                    </p>
+                    <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                    <pre><code>int dp[2][MAXN];
+
+for (int i = 1; i <= n; i++) {
+    int cur = i & 1;        // 当前行
+    int pre = (i-1) & 1;    // 上一行
+
+    for (int j = 0; j < m; j++) {
+        dp[cur][j] = f(dp[pre][...]);
+    }
+}</code></pre>
+                </div>
+
+                <div class="code-example">
+                    <h3>方法2：多行滚动</h3>
+                    <p class="problem-desc">
+                        当dp[i]依赖前k个状态时（如dp[i-1]和dp[i-2]），需要k+1个数组滚动使用。使用取模运算i%k来循环利用数组。
+                    </p>
+                    <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                    <pre><code>// 例如：dp[i]依赖dp[i-1]和dp[i-2]
+int dp[3][MAXN];
+
+for (int i = 1; i <= n; i++) {
+    for (int j = 0; j < m; j++) {
+        dp[i%3][j] = f(dp[(i-1)%3][j], dp[(i-2)%3][j]);
+    }
+}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 9: 斐波那契数列优化 -->
+        <div class="slide">
+            <h1>实例：斐波那契数列优化</h1>
+            <div class="content">
+                <div class="code-example">
+                    <h3>未优化版本：O(n)空间</h3>
+                    <p class="problem-desc">
+                        计算斐波那契数列的第n项。使用数组存储所有项，空间复杂度O(n)。
+                    </p>
+                    <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                    <pre><code>long long fib_array(int n) {
+    vector&lt;long long&gt; dp(n+1);
+    dp[0] = 0;
+    dp[1] = 1;
+
+    for (int i = 2; i <= n; i++) {
+        dp[i] = dp[i-1] + dp[i-2];
+    }
+
+    return dp[n];
+}</code></pre>
+                </div>
+
+                <div class="code-example">
+                    <h3>优化版本：O(1)空间</h3>
+                    <p class="problem-desc">
+                        由于每项只依赖前两项，只需保存两个变量即可。空间复杂度降低到O(1)。
+                    </p>
+                    <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                    <pre><code>long long fib_optimized(int n) {
+    if (n <= 1) return n;
+
+    long long prev2 = 0, prev1 = 1;
+
+    for (int i = 2; i <= n; i++) {
+        long long cur = prev1 + prev2;
+        prev2 = prev1;
+        prev1 = cur;
+    }
+
+    return prev1;
+}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 10: 单调队列优化基本思想 -->
+        <div class="slide">
+            <h1>单调队列优化DP</h1>
+            <div class="content">
+                <div class="summary-box">
+                    <h3>适用场景</h3>
+                    <p>状态转移形式为：</p>
+                    <p style="text-align: center; font-size: 1.3em; margin: 15px 0;">
+                        <strong>dp[i] = min/max{dp[j] + cost[i]}</strong>  (i-k ≤ j < i)
+                    </p>
+                    <p>其中j在一个滑动窗口内，需要快速找到窗口内的最值。</p>
+                </div>
+
+                <h3>核心技巧</h3>
+                <ul style="font-size: 1.2em;">
+                    <li>使用双端队列(deque)维护候选决策点</li>
+                    <li>保持队列的单调性（递增或递减）</li>
+                    <li>队首元素是当前最优决策</li>
+                    <li>每个元素最多入队出队一次</li>
+                </ul>
+
+                <h3 style="margin-top: 30px;">优化效果</h3>
+                <div class="example-box">
+                    <p><strong>未优化：</strong>每次需要遍历窗口找最值，时间复杂度O(n×k)</p>
+                    <p><strong>优化后：</strong>使用单调队列，时间复杂度O(n)</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 11: 滑动窗口最大值 -->
+        <div class="slide">
+            <h1>例题：滑动窗口最大值</h1>
+            <div class="content">
+                <div class="code-example">
+                    <h3>完整代码实现</h3>
+                    <p class="problem-desc">
+                        给定数组nums和窗口大小k，求每个滑动窗口内的最大值。例如nums=[1,3,-1,-3,5,3,6,7], k=3，输出[3,3,5,5,6,7]。使用单调递减队列，队首始终是窗口最大值。
+                    </p>
+                    <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                    <pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;deque&gt;
+using namespace std;
+
+vector&lt;int&gt; maxSlidingWindow(vector&lt;int&gt;& nums, int k) {
+    deque&lt;int&gt; dq;  // 存储索引
+    vector&lt;int&gt; result;
+
+    for (int i = 0; i < nums.size(); i++) {
+        // 移除窗口外的元素
+        while (!dq.empty() && dq.front() <= i - k) {
+            dq.pop_front();
+        }
+
+        // 保持单调递减性
+        while (!dq.empty() && nums[dq.back()] < nums[i]) {
+            dq.pop_back();
+        }
+
+        dq.push_back(i);
+
+        // 窗口形成后开始记录结果
+        if (i >= k - 1) {
+            result.push_back(nums[dq.front()]);
+        }
+    }
+
+    return result;
+}
+
+int main() {
+    vector&lt;int&gt; nums = {1,3,-1,-3,5,3,6,7};
+    int k = 3;
+
+    vector&lt;int&gt; result = maxSlidingWindow(nums, k);
+
+    for (int val : result) {
+        cout << val << " ";
+    }
+    cout << endl;
+
+    return 0;
+}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 12: 单调队列性质 -->
+        <div class="slide">
+            <h1>单调队列的性质</h1>
+            <div class="content">
+                <div class="summary-box">
+                    <h3>单调递减队列（求最大值）</h3>
+                    <ul style="font-size: 1.2em;">
+                        <li>队列内索引递增</li>
+                        <li>队列内值递减</li>
+                        <li>队首是窗口最大值</li>
+                    </ul>
+                </div>
+
+                <div class="example-box" style="margin-top: 20px;">
+                    <h3>维护过程示例</h3>
+                    <p>nums = [1, 3, -1, -3, 5], k = 3</p>
+                    <ul>
+                        <li>i=0: dq=[0], nums[0]=1</li>
+                        <li>i=1: dq=[1], nums[1]=3 (弹出0，因为1>3)</li>
+                        <li>i=2: dq=[1,2], nums[1]=3, nums[2]=-1</li>
+                        <li>i=3: dq=[1,2,3], 窗口最大值=nums[1]=3</li>
+                        <li>i=4: dq=[4], nums[4]=5 (弹出所有，因为5最大)</li>
+                    </ul>
+                </div>
+
+                <div class="highlight" style="margin-top: 30px;">
+                    <h3>时间复杂度分析</h3>
+                    <p>每个元素最多入队一次、出队一次，总时间复杂度O(n)。</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 13: 跳跃游戏VI -->
+        <div class="slide">
+            <h1>例题：跳跃游戏VI</h1>
+            <div class="content">
+                <div class="code-example">
+                    <h3>完整代码实现</h3>
+                    <p class="problem-desc">
+                        给定数组nums，从索引0开始，每次可以向前跳1到k步，求到达终点的最大得分。状态转移：dp[i] = nums[i] + max{dp[j]} (i-k ≤ j < i)。使用单调队列优化，时间复杂度O(n)。
+                    </p>
+                    <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                    <pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;deque&gt;
+using namespace std;
+
+int maxResult(vector&lt;int&gt;& nums, int k) {
+    int n = nums.size();
+    deque&lt;int&gt; dq;
+    dq.push_back(0);
+
+    vector&lt;int&gt; dp(n);
+    dp[0] = nums[0];
+
+    for (int i = 1; i < n; i++) {
+        // 移除窗口外的元素
+        while (!dq.empty() && dq.front() < i - k) {
+            dq.pop_front();
+        }
+
+        // 状态转移：从窗口内最优位置跳过来
+        dp[i] = dp[dq.front()] + nums[i];
+
+        // 维护单调递减性
+        while (!dq.empty() && dp[dq.back()] <= dp[i]) {
+            dq.pop_back();
+        }
+
+        dq.push_back(i);
+    }
+
+    return dp[n-1];
+}
+
+int main() {
+    vector&lt;int&gt; nums = {1,-1,-2,4,-7,3};
+    int k = 2;
+
+    cout << maxResult(nums, k) << endl;  // 输出：7
+
+    return 0;
+}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 14: 单调队列优化模板 -->
+        <div class="slide">
+            <h1>单调队列优化模板</h1>
+            <div class="content">
+                <div class="code-example">
+                    <h3>通用模板代码</h3>
+                    <p class="problem-desc">
+                        单调队列优化DP的通用模板。适用于在窗口[i-k, i-1]中找最值的问题。维护单调递减队列求最大值，维护单调递增队列求最小值。
+                    </p>
+                    <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                    <pre><code>// 通用模板：在窗口[i-k, i-1]中找最值
+deque&lt;int&gt; dq;
+
+for (int i = 0; i < n; i++) {
+    // 1. 移除窗口外的元素
+    while (!dq.empty() && dq.front() < i - k) {
+        dq.pop_front();
+    }
+
+    // 2. 计算dp[i]
+    if (!dq.empty()) {
+        dp[i] = dp[dq.front()] + cost[i];
+    }
+
+    // 3. 维护单调性（递减队列求最大值）
+    while (!dq.empty() && dp[dq.back()] <= dp[i]) {
+        dq.pop_back();
+    }
+
+    // 4. 将i加入队列
+    dq.push_back(i);
+}</code></pre>
+                </div>
+
+                <div class="highlight" style="margin-top: 20px;">
+                    <h3>使用要点</h3>
+                    <ul>
+                        <li>求最大值：维护单调递减队列</li>
+                        <li>求最小值：维护单调递增队列</li>
+                        <li>队列存储索引，不是值</li>
+                        <li>先移除过期元素，再计算dp，最后维护单调性</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 15: 前缀和优化 -->
+        <div class="slide">
+            <h1>前缀和优化DP</h1>
+            <div class="content">
+                <div class="summary-box">
+                    <h3>适用场景</h3>
+                    <p>状态转移需要累加一段连续的dp值：</p>
+                    <p style="text-align: center; font-size: 1.3em; margin: 15px 0;">
+                        <strong>dp[i] = sum{dp[j]} + cost[i]</strong>
+                    </p>
+                    <p>使用前缀和可以O(1)时间计算区间和。</p>
+                </div>
+
+                <h3>一维前缀和</h3>
+                <div class="example-box">
+                    <p><strong>定义：</strong>sum[i] = nums[0] + nums[1] + ... + nums[i-1]</p>
+                    <p><strong>区间和：</strong>rangeSum(l, r) = sum[r+1] - sum[l]</p>
+                    <p><strong>时间复杂度：</strong>预处理O(n)，查询O(1)</p>
+                </div>
+
+                <h3 style="margin-top: 30px;">二维前缀和</h3>
+                <div class="example-box">
+                    <p><strong>定义：</strong>sum[i][j] = 左上角到(i-1, j-1)的矩阵和</p>
+                    <p><strong>子矩阵和：</strong>使用容斥原理计算</p>
+                    <p><strong>时间复杂度：</strong>预处理O(n×m)，查询O(1)</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 16: 一维前缀和实现 -->
+        <div class="slide">
+            <h1>一维前缀和实现</h1>
+            <div class="content">
+                <div class="code-example">
+                    <h3>完整代码</h3>
+                    <p class="problem-desc">
+                        给定数组nums，快速查询区间[l, r]的和。使用前缀和数组sum，sum[i]表示前i个元素的和。区间[l, r]的和等于sum[r+1] - sum[l]。
+                    </p>
+                    <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                    <pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+using namespace std;
+
+class PrefixSum {
+private:
+    vector&lt;int&gt; sum;
+
+public:
+    PrefixSum(vector&lt;int&gt;& nums) {
+        int n = nums.size();
+        sum.resize(n + 1, 0);
+
+        // 构建前缀和
+        for (int i = 1; i <= n; i++) {
+            sum[i] = sum[i-1] + nums[i-1];
+        }
+    }
+
+    // 查询区间[l, r]的和(0-indexed)
+    int rangeSum(int l, int r) {
+        return sum[r+1] - sum[l];
+    }
+};
+
+int main() {
+    vector&lt;int&gt; nums = {1, 2, 3, 4, 5};
+    PrefixSum ps(nums);
+
+    cout << ps.rangeSum(1, 3) << endl;  // 输出：9 (2+3+4)
+
+    return 0;
+}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 17: 二维前缀和实现 -->
+        <div class="slide">
+            <h1>二维前缀和实现</h1>
+            <div class="content">
+                <div class="code-example">
+                    <h3>完整代码</h3>
+                    <p class="problem-desc">
+                        给定二维矩阵，快速查询子矩阵的和。sum[i][j]表示从(0,0)到(i-1,j-1)的矩阵和。子矩阵和使用容斥原理：sum[x2][y2] - sum[x1-1][y2] - sum[x2][y1-1] + sum[x1-1][y1-1]。
+                    </p>
+                    <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                    <pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+using namespace std;
+
+class Matrix2D {
+private:
+    vector&lt;vector&lt;int&gt;&gt; sum;
+
+public:
+    Matrix2D(vector&lt;vector&lt;int&gt;&gt;& matrix) {
+        int n = matrix.size();
+        int m = matrix[0].size();
+        sum.assign(n+1, vector&lt;int&gt;(m+1, 0));
+
+        // 构建二维前缀和
+        for (int i = 1; i <= n; i++) {
+            for (int j = 1; j <= m; j++) {
+                sum[i][j] = matrix[i-1][j-1]
+                          + sum[i-1][j]
+                          + sum[i][j-1]
+                          - sum[i-1][j-1];
+            }
+        }
+    }
+
+    // 查询子矩阵[x1,y1]到[x2,y2]的和(0-indexed)
+    int rangeSum(int x1, int y1, int x2, int y2) {
+        x1++; y1++; x2++; y2++;  // 转换为1-indexed
+        return sum[x2][y2]
+             - sum[x1-1][y2]
+             - sum[x2][y1-1]
+             + sum[x1-1][y1-1];
+    }
+};</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 18: 最大子数组和 -->
+        <div class="slide">
+            <h1>例题：最大子数组和</h1>
+            <div class="content">
+                <div class="code-example">
+                    <h3>方法1：DP解法</h3>
+                    <p class="problem-desc">
+                        给定数组nums，找出具有最大和的连续子数组。dp[i]表示以i结尾的最大子数组和，状态转移：dp[i] = max(nums[i], dp[i-1] + nums[i])。
+                    </p>
+                    <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                    <pre><code>int maxSubArray_DP(vector&lt;int&gt;& nums) {
+    int n = nums.size();
+    vector&lt;int&gt; dp(n);  // dp[i] = 以i结尾的最大子数组和
+
+    dp[0] = nums[0];
+    int maxSum = dp[0];
+
+    for (int i = 1; i < n; i++) {
+        dp[i] = max(nums[i], dp[i-1] + nums[i]);
+        maxSum = max(maxSum, dp[i]);
+    }
+
+    return maxSum;
+}</code></pre>
+                </div>
+
+                <div class="code-example">
+                    <h3>方法2：空间优化（Kadane算法）</h3>
+                    <p class="problem-desc">
+                        使用滚动变量优化空间，只需保存当前最大和。这就是著名的Kadane算法，空间复杂度O(1)。
+                    </p>
+                    <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                    <pre><code>int maxSubArray(vector&lt;int&gt;& nums) {
+    int maxSum = nums[0];
+    int curSum = nums[0];
+
+    for (int i = 1; i < nums.size(); i++) {
+        curSum = max(nums[i], curSum + nums[i]);
+        maxSum = max(maxSum, curSum);
+    }
+
+    return maxSum;
+}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 19: 斜率优化入门 -->
+        <div class="slide">
+            <h1>斜率优化入门</h1>
+            <div class="content">
+                <div class="summary-box">
+                    <h3>斜率优化的适用条件</h3>
+                    <p>一般形式：</p>
+                    <p style="text-align: center; font-size: 1.3em; margin: 15px 0;">
+                        <strong>dp[i] = min/max{dp[j] + cost(j, i)}</strong>
+                    </p>
+                    <p>其中cost(j, i)可以拆分成与i和j分别相关的部分。</p>
+                </div>
+
+                <h3>适用条件</h3>
+                <ul style="font-size: 1.2em;">
+                    <li>决策具有单调性</li>
+                    <li>cost函数可以转化为斜率形式</li>
+                    <li>决策点满足凸壳性质</li>
+                </ul>
+
+                <div class="highlight" style="margin-top: 30px;">
+                    <h3>核心思想</h3>
+                    <p>将状态转移方程变形为y = kx + b的直线形式，维护决策点的凸包，使用单调队列或二分查找最优决策点。</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 20: 多重背包二进制优化 -->
+        <div class="slide">
+            <h1>多重背包二进制优化</h1>
+            <div class="content">
+                <div class="code-example">
+                    <h3>完整实现</h3>
+                    <p class="problem-desc">
+                        多重背包问题：每个物品有num[i]个。二进制优化思想：将物品数量进行二进制拆分，转化为01背包。例如num=10拆分为1,2,4,3。时间复杂度从O(n×V×num)降低到O(n×V×log(num))。
+                    </p>
+                    <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                    <pre><code>void multipleKnapsack(int V, vector&lt;int&gt;& w, vector&lt;int&gt;& v, vector&lt;int&gt;& num) {
+    vector&lt;int&gt; dp(V+1, 0);
+    vector&lt;int&gt; new_w, new_v;
+
+    // 二进制拆分
+    for (int i = 0; i < w.size(); i++) {
+        int cnt = num[i];
+        for (int k = 1; k <= cnt; k *= 2) {
+            new_w.push_back(k * w[i]);
+            new_v.push_back(k * v[i]);
+            cnt -= k;
+        }
+
+        if (cnt > 0) {
+            new_w.push_back(cnt * w[i]);
+            new_v.push_back(cnt * v[i]);
+        }
+    }
+
+    // 01背包
+    for (int i = 0; i < new_w.size(); i++) {
+        for (int j = V; j >= new_w[i]; j--) {
+            dp[j] = max(dp[j], dp[j - new_w[i]] + new_v[i]);
+        }
+    }
+}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 21: 课堂练习 -->
+        <div class="slide">
+            <h1>课堂练习</h1>
+            <div class="content">
+                <div class="example-box">
+                    <h3>练习1：01背包空间优化</h3>
+                    <p>实现01背包的一维数组优化，体会倒序枚举的必要性。</p>
+                </div>
+
+                <div class="example-box">
+                    <h3>练习2：滑动窗口最大值</h3>
+                    <p>使用单调队列解决滑动窗口最大值问题，理解单调队列的维护过程。</p>
+                </div>
+
+                <div class="example-box">
+                    <h3>练习3：最大子数组和</h3>
+                    <p>实现Kadane算法求最大子数组和，掌握滚动变量的使用。</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 22: 课后作业 -->
+        <div class="slide">
+            <h1>课后作业</h1>
+            <div class="content">
+                <h3>基础题</h3>
+                <ul>
+                    <li><strong>滑动窗口最大值(LeetCode 239)</strong> - 链接：https://leetcode.cn/problems/sliding-window-maximum/ - 难度：困难 - 知识点：单调队列</li>
+                    <li><strong>跳跃游戏VI(LeetCode 1696)</strong> - 链接：https://leetcode.cn/problems/jump-game-vi/ - 难度：中等 - 知识点：单调队列优化DP</li>
+                    <li><strong>最大子数组和(LeetCode 53)</strong> - 链接：https://leetcode.cn/problems/maximum-subarray/ - 难度：简单 - 知识点：Kadane算法</li>
+                    <li><strong>区域和检索-二维不可变(LeetCode 304)</strong> - 链接：https://leetcode.cn/problems/range-sum-query-2d-immutable/ - 难度：中等 - 知识点：二维前缀和</li>
+                </ul>
+
+                <h3 style="margin-top: 30px;">进阶题</h3>
+                <ul>
+                    <li><strong>完全平方数(LeetCode 279)</strong> - 链接：https://leetcode.cn/problems/perfect-squares/ - 难度：中等 - 知识点：完全背包优化</li>
+                    <li><strong>多重背包问题(洛谷 P1776)</strong> - 链接：https://www.luogu.com.cn/problem/P1776 - 难度：提高+ - 知识点：二进制优化</li>
+                    <li><strong>石子合并(洛谷 P1880)</strong> - 链接：https://www.luogu.com.cn/problem/P1880 - 难度：提高+ - 知识点：四边形不等式</li>
+                </ul>
+
+                <h3 style="margin-top: 30px;">挑战题</h3>
+                <ul>
+                    <li><strong>任务安排(洛谷 P3515)</strong> - 链接：https://www.luogu.com.cn/problem/P3515 - 难度：省选/NOI- - 知识点：斜率优化</li>
+                    <li><strong>最大矩形(LeetCode 85)</strong> - 链接：https://leetcode.cn/problems/maximal-rectangle/ - 难度：困难 - 知识点：单调栈优化</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 23: 重点总结 -->
+        <div class="slide">
+            <h1>重点总结</h1>
+            <div class="content">
+                <table>
+                    <tr>
+                        <th>优化方法</th>
+                        <th>复杂度改进</th>
+                        <th>关键技巧</th>
+                        <th>适用场景</th>
+                    </tr>
+                    <tr>
+                        <td>滚动数组</td>
+                        <td>O(n²)→O(n)</td>
+                        <td>只保留必要状态</td>
+                        <td>状态依赖有限</td>
+                    </tr>
+                    <tr>
+                        <td>单调队列</td>
+                        <td>O(n³)→O(n²)</td>
+                        <td>维护单调性</td>
+                        <td>滑动窗口最值</td>
+                    </tr>
+                    <tr>
+                        <td>前缀和</td>
+                        <td>O(n²)→O(n)</td>
+                        <td>预处理区间和</td>
+                        <td>连续区间求和</td>
+                    </tr>
+                    <tr>
+                        <td>斜率优化</td>
+                        <td>O(n³)→O(n²)</td>
+                        <td>凸壳性质</td>
+                        <td>决策单调</td>
+                    </tr>
+                    <tr>
+                        <td>四边形不等式</td>
+                        <td>O(n³)→O(n²)</td>
+                        <td>决策区间缩小</td>
+                        <td>区间DP</td>
+                    </tr>
+                </table>
+
+                <div class="highlight" style="margin-top: 30px;">
+                    <h3>记忆要点</h3>
+                    <ul style="font-size: 1.1em;">
+                        <li>滚动数组：节省空间，适用于只依赖前几个状态的DP</li>
+                        <li>单调队列：优化滑动窗口最值查询，每个元素最多入队出队一次</li>
+                        <li>前缀和：快速计算区间和，预处理O(n)，查询O(1)</li>
+                        <li>01背包必须倒序，完全背包必须正序</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 24: 课后思考 -->
+        <div class="slide">
+            <h1>课后思考</h1>
+            <div class="content">
+                <div class="example-box">
+                    <h3>思考题1</h3>
+                    <p>什么样的DP可以用滚动数组优化？举例说明。</p>
+                </div>
+
+                <div class="example-box">
+                    <h3>思考题2</h3>
+                    <p>单调队列优化的本质是什么？为什么能提高效率？</p>
+                </div>
+
+                <div class="example-box">
+                    <h3>思考题3</h3>
+                    <p>斜率优化适用于什么类型的DP？需要满足哪些条件？</p>
+                </div>
+
+                <div class="example-box">
+                    <h3>思考题4</h3>
+                    <p>如何判断一个DP问题能否优化？有哪些优化方向？</p>
+                </div>
+
+                <div class="example-box">
+                    <h3>思考题5</h3>
+                    <p>二进制优化多重背包的原理是什么？为什么能降低复杂度？</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 25: 下节预告 -->
+        <div class="slide">
+            <div style="text-align: center; padding: 80px 0;">
+                <h2 style="font-size: 2.5em; color: #667eea; border: none;">下节预告</h2>
+                <h3 style="font-size: 2em; margin-top: 30px;">第59课：DP综合练习</h3>
+                <div class="summary-box" style="margin-top: 50px; text-align: left;">
+                    <p style="font-size: 1.2em;">下节课我们将：</p>
+                    <ul style="font-size: 1.1em;">
+                        <li>综合运用各种DP技巧</li>
+                        <li>解决复杂的实际问题</li>
+                        <li>掌握DP题目的分析方法</li>
+                        <li>提升编程实现能力</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 26: Q&A -->
+        <div class="slide">
+            <div style="text-align: center; padding: 100px 0;">
+                <h1 style="font-size: 4em; margin-bottom: 50px;">Q & A</h1>
+                <h2 style="font-size: 2em; color: #764ba2; border: none;">答疑时间</h2>
+                <p style="font-size: 1.3em; color: #666; margin-top: 50px;">有任何问题，欢迎提问！</p>
+            </div>
+        </div>
+
+        <!-- Slide 27: 结束页 -->
+        <div class="slide">
+            <div style="text-align: center; padding: 100px 0;">
+                <h1 style="font-size: 3.5em; margin-bottom: 30px;">感谢学习！</h1>
+                <p style="font-size: 1.5em; color: #666; margin-top: 50px;">优化DP，让算法更高效</p>
+                <p style="font-size: 1.2em; color: #999; margin-top: 30px;">记得完成课后作业哦~</p>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="navigation">
+            <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">上一页</button>
+            <span class="page-indicator">
+                <span id="currentSlide">1</span> / <span id="totalSlides">27</span>
+            </span>
+            <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">下一页</button>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+
+        document.getElementById('totalSlides').textContent = totalSlides;
+
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + totalSlides) % totalSlides;
+            slides[currentSlide].classList.add('active');
+
+            document.getElementById('currentSlide').textContent = currentSlide + 1;
+
+            document.getElementById('prevBtn').disabled = currentSlide === 0;
+            document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+        }
+
+        function changeSlide(direction) {
+            showSlide(currentSlide + direction);
+        }
+
+        function toggleCode(button) {
+            const codeBlock = button.nextElementSibling;
+            if (codeBlock.style.display === 'none' || codeBlock.style.display === '') {
+                codeBlock.style.display = 'block';
+                button.textContent = '隐藏代码 ▲';
+            } else {
+                codeBlock.style.display = 'none';
+                button.textContent = '显示代码 ▼';
+            }
+        }
+
+        // 键盘控制
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'ArrowLeft') {
+                if (currentSlide > 0) changeSlide(-1);
+            } else if (event.key === 'ArrowRight') {
+                if (currentSlide < totalSlides - 1) changeSlide(1);
+            }
+        });
+
+        // 初始化
+        showSlide(0);
+    </script>
+</body>
+</html>

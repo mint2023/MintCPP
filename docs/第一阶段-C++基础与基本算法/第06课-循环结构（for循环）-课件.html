@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第06课：循环结构（for循环）</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Microsoft YaHei', Arial, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); overflow: hidden; }
+        .slide-container { width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; }
+        .slide { display: none; background: white; width: 90%; max-width: 1200px; height: 90%; border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); padding: 60px 80px; overflow-y: auto; }
+        .slide.active { display: block; animation: slideIn 0.5s ease; }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        h1 { color: #667eea; font-size: 3em; margin-bottom: 30px; text-align: center; }
+        h2 { color: #764ba2; font-size: 2.2em; margin: 30px 0 20px 0; border-left: 5px solid #667eea; padding-left: 20px; }
+        h3 { color: #555; font-size: 1.6em; margin: 20px 0 15px 0; }
+        p, li { font-size: 1.3em; line-height: 1.8; color: #333; margin: 10px 0; }
+        ul { margin-left: 40px; }
+        code { background: #f4f4f4; padding: 2px 8px; border-radius: 4px; font-family: 'Consolas', monospace; color: #e83e8c; }
+        pre { background: #2d2d2d; color: #f8f8f2; padding: 20px; border-radius: 10px; overflow-x: auto; margin: 20px 0; font-size: 1.1em; }
+        pre code { background: none; color: inherit; padding: 0; }
+        .navigation { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); display: flex; gap: 20px; z-index: 1000; }
+        .nav-button { background: white; border: none; padding: 15px 30px; border-radius: 30px; font-size: 1.1em; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.2); transition: all 0.3s; color: #667eea; font-weight: bold; }
+        .nav-button:hover { transform: translateY(-3px); box-shadow: 0 6px 20px rgba(0,0,0,0.3); }
+        .nav-button:disabled { opacity: 0.5; cursor: not-allowed; }
+        .slide-number { position: fixed; top: 30px; right: 30px; background: rgba(255,255,255,0.9); padding: 10px 20px; border-radius: 20px; font-size: 1.1em; color: #667eea; font-weight: bold; }
+        .box { background: #f8f9fa; border-left: 4px solid #667eea; padding: 20px; margin: 20px 0; border-radius: 5px; }
+        .center { text-align: center; }
+        .goals { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin: 20px 0; }
+        .goal-item { background: #f0f4ff; padding: 15px; border-radius: 10px; border: 2px solid #667eea; }
+        .show-code-btn { background: #667eea; color: white; border: none; padding: 12px 25px; border-radius: 8px; cursor: pointer; font-size: 1.1em; margin: 15px 0; transition: all 0.3s; display: block; }
+        .show-code-btn:hover { background: #764ba2; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+        .problem-desc { background: #f0f4ff; padding: 20px; border-left: 5px solid #667eea; margin: 15px 0; border-radius: 5px; line-height: 1.8; }
+        .code-example { margin: 25px 0; }
+        /* 左侧导航栏样式 */
+        .side-nav { position: fixed; left: 0; top: 0; width: 280px; height: 100vh; background: rgba(255, 255, 255, 0.98); box-shadow: 2px 0 15px rgba(0, 0, 0, 0.1); z-index: 1001; transform: translateX(-280px); transition: transform 0.3s ease; display: flex; flex-direction: column; }
+        .side-nav:hover, .side-nav.expanded { transform: translateX(0); }
+        .side-nav-toggle { position: absolute; right: -32px; top: 50%; transform: translateY(-50%); width: 32px; height: 60px; background: rgba(102, 126, 234, 0.9); border: none; border-radius: 0 8px 8px 0; cursor: pointer; box-shadow: 2px 0 10px rgba(0, 0, 0, 0.15); display: flex; align-items: center; justify-content: center; font-size: 1em; color: white; }
+        .side-nav-toggle:hover { background: #764ba2; width: 36px; }
+        .side-nav-header { padding: 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; font-size: 1.1em; font-weight: bold; text-align: center; }
+        .side-nav-list { flex: 1; overflow-y: auto; padding: 10px 0; }
+        .side-nav-item { padding: 12px 20px; cursor: pointer; border-left: 4px solid transparent; transition: all 0.2s; font-size: 0.95em; color: #333; display: flex; align-items: center; gap: 10px; }
+        .side-nav-item:hover { background: #f0f4ff; border-left-color: #667eea; }
+        .side-nav-item.active { background: #e8eeff; border-left-color: #667eea; color: #667eea; font-weight: bold; }
+        .side-nav-item .page-num { background: #667eea; color: white; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.8em; flex-shrink: 0; }
+        .side-nav-item.active .page-num { background: #764ba2; }
+        .side-nav-item .page-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .slide-container { transition: margin-left 0.3s ease; }
+    </style>
+</head>
+<body>
+    <!-- 左侧导航栏 -->
+    <nav class="side-nav" id="sideNav">
+        <button class="side-nav-toggle" onclick="toggleNav()" title="展开/收起导航"><span id="navToggleIcon">☰</span></button>
+        <div class="side-nav-header">📑 页面导航</div>
+        <div class="side-nav-list" id="navList"></div>
+    </nav>
+    <div class="slide-number"><span id="currentSlide">1</span> / <span id="totalSlides">23</span></div>
+
+    <div class="slide-container">
+        <div class="slide active">
+            <div class="center" style="height: 100%; display: flex; flex-direction: column; justify-content: center;">
+                <h1 style="font-size: 4em; margin-bottom: 40px;">第06课</h1>
+                <h2 style="font-size: 3em; border: none; color: #667eea;">循环结构（for循环）</h2>
+                <p style="font-size: 1.5em; margin-top: 60px; color: #666;">掌握最常用的循环</p>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h1>课程目标</h1>
+            <div class="goals">
+                <div class="goal-item"><h3>循环概念</h3><p>理解循环的作用</p></div>
+                <div class="goal-item"><h3>for语法</h3><p>掌握for循环语法</p></div>
+                <div class="goal-item"><h3>循环应用</h3><p>学会累加累乘</p></div>
+                <div class="goal-item"><h3>双重循环</h3><p>处理二维问题</p></div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h1>为什么需要循环？</h1>
+            <h2>不使用循环（太麻烦）</h2>
+            <pre><code>cout << 1 << endl;
+cout << 2 << endl;
+cout << 3 << endl;
+// ... 写100行？</code></pre>
+
+            <h2>使用循环（简洁高效）</h2>
+            <pre><code>for (int i = 1; i <= 100; i++) {
+    cout << i << endl;
+}</code></pre>
+        </div>
+
+        <div class="slide">
+            <h1>for循环的三要素</h1>
+            <h2>1. 初始化：设置起始值</h2>
+            <p>int i = 1</p>
+            <h2>2. 条件判断：何时继续</h2>
+            <p>i <= 10</p>
+            <h2>3. 更新：每次循环如何改变</h2>
+            <p>i++</p>
+        </div>
+
+        <div class="slide">
+            <h1>for循环的基本语法</h1>
+            <pre><code>for (初始化; 条件; 更新) {
+    循环体;
+}</code></pre>
+
+            <h2>执行流程</h2>
+            <div class="box">
+                <p>1. 执行初始化（只执行一次）</p>
+                <p>2. 判断条件，为真则继续，为假则跳出</p>
+                <p>3. 执行循环体</p>
+                <p>4. 执行更新语句</p>
+                <p>5. 回到步骤2</p>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h1>for循环示例1：输出1-10</h1>
+            <div class="code-example">
+                <p class="problem-desc">
+                    使用for循环输出1到10的所有整数。循环从1开始,每次加1,直到10。
+                    <br><strong>输入：</strong>无输入
+                    <br><strong>输出：</strong>1 2 3 4 5 6 7 8 9 10
+                    <br><strong>示例：</strong>运行程序后在一行内输出1到10,用空格分隔
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre style="display: none;"><code>#include <iostream>
+using namespace std;
+
+int main() {
+    for (int i = 1; i <= 10; i++) {
+        cout << i << " ";
+    }
+    cout << endl;
+    return 0;
+}
+// 输出：1 2 3 4 5 6 7 8 9 10</code></pre>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h1>for循环示例2：求和</h1>
+            <pre><code>int sum = 0;
+for (int i = 1; i <= 100; i++) {
+    sum += i;  // 累加
+}
+cout << sum << endl;  // 输出5050</code></pre>
+
+            <h2>执行过程</h2>
+            <div class="box">
+                <p>初始：sum=0, i=1</p>
+                <p>循环：sum += 1, sum += 2, ..., sum += 100</p>
+                <p>结果：sum = 1+2+...+100 = 5050</p>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h1>累加的模式</h1>
+            <h2>计算和</h2>
+            <pre><code>int sum = 0;  // 初始化为0
+for (int i = 1; i <= n; i++) {
+    sum += i;  // 每次加一个数
+}
+cout << sum << endl;</code></pre>
+
+            <h2>计算积</h2>
+            <pre><code>int product = 1;  // 初始化为1
+for (int i = 1; i <= n; i++) {
+    product *= i;  // 每次乘一个数
+}
+cout << product << endl;</code></pre>
+        </div>
+
+        <div class="slide">
+            <h1>for循环的变形</h1>
+            <h2>倒序循环</h2>
+            <pre><code>for (int i = 10; i >= 1; i--) {
+    cout << i << " ";
+}
+// 输出：10 9 8 7 6 5 4 3 2 1</code></pre>
+
+            <h2>步长不为1</h2>
+            <pre><code>for (int i = 0; i <= 100; i += 10) {
+    cout << i << " ";
+}
+// 输出：0 10 20 30 ... 100</code></pre>
+        </div>
+
+        <div class="slide">
+            <h1>双重循环</h1>
+            <h2>嵌套for循环</h2>
+            <pre><code>for (int i = 1; i <= 3; i++) {
+    for (int j = 1; j <= 3; j++) {
+        cout << i << " " << j << endl;
+    }
+}</code></pre>
+
+            <h2>输出结果</h2>
+            <pre><code>1 1
+1 2
+1 3
+2 1
+2 2
+...</code></pre>
+        </div>
+
+        <div class="slide">
+            <h1>双重循环打印乘法表</h1>
+            <pre><code>for (int i = 1; i <= 9; i++) {
+    for (int j = 1; j <= i; j++) {
+        cout << i << "*" << j << "=" << i*j << " ";
+    }
+    cout << endl;
+}</code></pre>
+
+            <h2>输出结果</h2>
+            <pre><code>1*1=1
+2*1=2 2*2=4
+3*1=3 3*2=6 3*3=9
+...</code></pre>
+        </div>
+
+        <div class="slide">
+            <h1>循环计数器的作用</h1>
+            <h2>计数器 i 有多个用途</h2>
+            <pre><code>// 1. 控制循环次数
+for (int i = 1; i <= n; i++) {
+    // 循环n次
+}
+
+// 2. 作为数据使用
+for (int i = 1; i <= 10; i++) {
+    cout << i * 2 << endl;  // 输出2, 4, 6, ...
+}
+
+// 3. 作为数组下标
+for (int i = 0; i < 10; i++) {
+    arr[i] = i + 1;  // 给数组赋值
+}</code></pre>
+        </div>
+
+        <div class="slide">
+            <h1>课堂练习1：求和</h1>
+            <div class="box">
+                <h3>练习：计算1到100的和</h3>
+                <p>使用for循环计算从1到100的所有整数的和</p>
+                <p><strong>期望输出：</strong> 5050</p>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h1>课堂练习2：打印倒三角</h1>
+            <div class="box">
+                <h3>练习：打印图案</h3>
+                <p>使用双重循环打印倒三角</p>
+                <pre><code>*****
+****
+***
+**
+*</code></pre>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h1>课堂练习3：求阶乘</h1>
+            <div class="box">
+                <h3>练习：计算n的阶乘</h3>
+                <p>输入一个正整数n，求n!（n的阶乘）</p>
+                <pre><code>输入：5
+输出：120（5!=1*2*3*4*5）</code></pre>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h1>常见错误</h1>
+            <h2>错误1：初始条件不匹配</h2>
+            <pre><code>for (int i = 1; i < 10; i++) {  // 是<不是<=
+    // 会执行9次（1到9），不会执行第10次
+}</code></pre>
+
+            <h2>错误2：忘记更新循环变量</h2>
+            <pre><code>for (int i = 1; i <= 10; ) {  // 没有i++
+    cout << i << endl;  // 无限循环！
+}</code></pre>
+        </div>
+
+        <div class="slide">
+            <h1>常见错误（续）</h1>
+            <h2>错误3：累加初值不对</h2>
+            <pre><code>int sum = 1;  // ❌ 应该是0
+for (int i = 1; i <= 10; i++) {
+    sum += i;
+}</code></pre>
+
+            <h2>错误4：累乘初值不对</h2>
+            <pre><code>int product = 0;  // ❌ 应该是1
+for (int i = 1; i <= 5; i++) {
+    product *= i;
+}</code></pre>
+        </div>
+
+        <div class="slide">
+            <h1>课堂小结</h1>
+            <h2>今天学习了</h2>
+            <ul>
+                <li>for循环的三个要素</li>
+                <li>for循环的基本用法</li>
+                <li>累加和累乘的模式</li>
+                <li>双重循环和嵌套</li>
+                <li>常见的错误和陷阱</li>
+            </ul>
+        </div>
+
+        <div class="slide">
+            <h1>课后作业</h1>
+            <div class="box">
+                <ul>
+                    <li>完成三个课堂练习</li>
+                    <li>练习双重循环</li>
+                    <li>研究各种图案打印</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div class="center" style="height: 100%; display: flex; flex-direction: column; justify-content: center;">
+                <h1 style="font-size: 3em;">下节预告</h1>
+                <h2 style="font-size: 2em; border: none; margin-top: 40px;">第07课：while和do-while</h2>
+                <p style="font-size: 1.5em; margin-top: 60px; color: #666;">学习其他循环结构</p>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div class="center" style="height: 100%; display: flex; flex-direction: column; justify-content: center;">
+                <h1 style="font-size: 4em;">Q&A</h1>
+                <p style="font-size: 2em; margin-top: 50px; color: #666;">有问题请举手！</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="navigation">
+        <button class="nav-button" id="prevBtn" onclick="changeSlide(-1)">上一页</button>
+        <button class="nav-button" id="nextBtn" onclick="changeSlide(1)">下一页</button>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        document.getElementById('totalSlides').textContent = totalSlides;
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + totalSlides) % totalSlides;
+            slides[currentSlide].classList.add('active');
+            document.getElementById('currentSlide').textContent = currentSlide + 1;
+            document.getElementById('prevBtn').disabled = currentSlide === 0;
+            document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+        }
+        function changeSlide(direction) { showSlide(currentSlide + direction); }
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'ArrowLeft') changeSlide(-1);
+            if (e.key === 'ArrowRight') changeSlide(1);
+        });
+        document.getElementById('prevBtn').disabled = true;
+        function toggleCode(btn) {
+            const codeBlock = btn.nextElementSibling;
+            if (codeBlock.style.display === 'none') {
+                codeBlock.style.display = 'block';
+                btn.textContent = '隐藏代码 ▲';
+                btn.style.background = '#764ba2';
+            } else {
+                codeBlock.style.display = 'none';
+                btn.textContent = '显示代码 ▼';
+                btn.style.background = '#667eea';
+            }
+        }
+
+        // 左侧导航栏功能
+        const slideTitles = [
+            "首页",
+            "课程目标",
+            "为什么需要循环",
+            "for循环的三要素",
+            "for循环的基本语法",
+            "for循环示例1：输出1-10",
+            "for循环示例2：求和",
+            "累加的模式",
+            "for循环的变形",
+            "双重循环",
+            "双重循环打印乘法表",
+            "循环计数器的作用",
+            "课堂练习1：求和",
+            "课堂练习2：打印倒三角",
+            "课堂练习3：求阶乘",
+            "常见错误",
+            "常见错误（续）",
+            "课堂小结",
+            "课后作业",
+            "下节预告",
+            "Q&A"
+        ];
+
+        function generateNavList() {
+            const navList = document.getElementById('navList');
+            navList.innerHTML = '';
+            slideTitles.forEach((title, index) => {
+                const item = document.createElement('div');
+                item.className = 'side-nav-item' + (index === currentSlide ? ' active' : '');
+                item.innerHTML = `<span class="page-num">${index + 1}</span><span class="page-title">${title}</span>`;
+                item.onclick = () => goToSlide(index);
+                navList.appendChild(item);
+            });
+        }
+
+        function goToSlide(index) {
+            showSlide(index);
+            updateNavHighlight();
+        }
+
+        function updateNavHighlight() {
+            const items = document.querySelectorAll('.side-nav-item');
+            items.forEach((item, index) => {
+                if (index === currentSlide) {
+                    item.classList.add('active');
+                    item.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                } else {
+                    item.classList.remove('active');
+                }
+            });
+        }
+
+        let navExpanded = false;
+        function toggleNav() {
+            const nav = document.getElementById('sideNav');
+            const icon = document.getElementById('navToggleIcon');
+            navExpanded = !navExpanded;
+            if (navExpanded) {
+                nav.classList.add('expanded');
+                icon.textContent = '✕';
+            } else {
+                nav.classList.remove('expanded');
+                icon.textContent = '☰';
+            }
+        }
+
+        const originalShowSlide = showSlide;
+        showSlide = function(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + totalSlides) % totalSlides;
+            if (n < 0) currentSlide = 0;
+            if (n >= totalSlides) currentSlide = totalSlides - 1;
+            slides[currentSlide].classList.add('active');
+            document.getElementById('currentSlide').textContent = currentSlide + 1;
+            document.getElementById('prevBtn').disabled = currentSlide === 0;
+            document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+            updateNavHighlight();
+        };
+
+        generateNavList();
+    </script>
+</body>
+</html>

@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第63课-树状数组基础-课件</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .slide-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 1000px;
+            min-height: 600px;
+            padding: 60px;
+            position: relative;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .slide {
+            display: none;
+        }
+
+        .slide.active {
+            display: block;
+            animation: slideIn 0.5s;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        h2 {
+            color: #764ba2;
+            font-size: 2em;
+            margin-bottom: 25px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        h3 {
+            color: #667eea;
+            font-size: 1.5em;
+            margin: 25px 0 15px 0;
+        }
+
+        p {
+            line-height: 1.8;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+            color: #333;
+        }
+
+        ul {
+            margin: 20px 0;
+            padding-left: 30px;
+        }
+
+        li {
+            margin: 12px 0;
+            line-height: 1.8;
+            font-size: 1.1em;
+            color: #444;
+        }
+
+        .problem-desc {
+            background: #f0f4ff;
+            padding: 20px;
+            border-left: 5px solid #667eea;
+            margin: 20px 0;
+            border-radius: 5px;
+            font-size: 1.05em;
+            line-height: 1.8;
+        }
+
+        .code-example {
+            margin: 25px 0;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #e0e0e0;
+        }
+
+        .show-code-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1.05em;
+            margin: 15px 0;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .show-code-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        pre {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 0.95em;
+            line-height: 1.6;
+            margin: 15px 0;
+        }
+
+        code {
+            font-family: 'Consolas', 'Monaco', monospace;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .nav-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .nav-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .page-number {
+            color: #667eea;
+            font-size: 1.1em;
+            font-weight: bold;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th, td {
+            border: 2px solid #667eea;
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            font-weight: bold;
+        }
+
+        tr:nth-child(even) {
+            background: #f0f4ff;
+        }
+
+        .highlight {
+            background: #fff3cd;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+
+        .note {
+            background: #d1ecf1;
+            border-left: 5px solid #0c5460;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="slide-container">
+        <!-- Slide 1: 封面 -->
+        <div class="slide active">
+            <h1>第63课</h1>
+            <h1>树状数组基础</h1>
+            <h1>Binary Indexed Tree</h1>
+            <p style="text-align: center; margin-top: 50px; font-size: 1.3em; color: #764ba2;">
+                高效的动态区间查询数据结构
+            </p>
+            <p style="text-align: center; margin-top: 30px; font-size: 1.1em; color: #666;">
+                CSP-J 第三阶段 - 数据结构专题
+            </p>
+        </div>
+
+        <!-- Slide 2: 课程目标 -->
+        <div class="slide">
+            <h2>课程目标</h2>
+            <ul>
+                <li><strong>理解树状数组的基本原理</strong>：掌握树状数组的数据结构设计思想</li>
+                <li><strong>掌握lowbit操作</strong>：理解x & (-x)的位运算原理</li>
+                <li><strong>单点修改和区间查询</strong>：实现动态区间和问题的高效解决</li>
+                <li><strong>区间修改和单点查询</strong>：掌握差分树状数组的应用</li>
+                <li><strong>逆序对问题</strong>：使用树状数组解决经典问题</li>
+                <li><strong>对比线段树</strong>：了解两种数据结构的优劣和适用场景</li>
+            </ul>
+        </div>
+
+        <!-- Slide 3: 问题引入 -->
+        <div class="slide">
+            <h2>问题引入</h2>
+            <div class="problem-desc">
+                <strong>动态区间和问题：</strong><br><br>
+                给定一个长度为n的数组a[]，需要支持两种操作：<br>
+                1. 修改操作：将a[i]的值修改为val<br>
+                2. 查询操作：查询区间[l, r]的元素和<br><br>
+                操作次数可能达到10^5次，如何高效实现？
+            </div>
+            <h3>朴素解法的问题</h3>
+            <ul>
+                <li><strong>直接修改：</strong>修改O(1)，查询O(n) - 查询太慢</li>
+                <li><strong>前缀和数组：</strong>查询O(1)，修改O(n) - 修改太慢</li>
+                <li><strong>矛盾：</strong>两种操作无法同时高效</li>
+            </ul>
+        </div>
+
+        <!-- Slide 4: 树状数组简介 -->
+        <div class="slide">
+            <h2>树状数组 (Binary Indexed Tree)</h2>
+            <h3>定义</h3>
+            <p>树状数组是一种支持<span class="highlight">动态修改</span>和<span class="highlight">区间查询</span>的数据结构，由Peter M. Fenwick在1994年提出。</p>
+
+            <h3>优势</h3>
+            <ul>
+                <li><strong>时间复杂度：</strong>修改和查询都是O(log n)</li>
+                <li><strong>空间复杂度：</strong>O(n)，比线段树节省空间</li>
+                <li><strong>代码简洁：</strong>核心代码仅10-20行</li>
+                <li><strong>常数小：</strong>实际运行速度快</li>
+            </ul>
+
+            <div class="note">
+                <strong>注意：</strong>树状数组的下标从1开始，这是由其数据结构特性决定的。
+            </div>
+        </div>
+
+        <!-- Slide 5: lowbit操作 -->
+        <div class="slide">
+            <h2>lowbit操作</h2>
+            <h3>定义</h3>
+            <pre><code>int lowbit(int x) {
+    return x & (-x);
+}</code></pre>
+
+            <h3>含义</h3>
+            <p>返回x的二进制表示中，<span class="highlight">最低位的1及其后面的0</span>所组成的数。</p>
+
+            <h3>示例</h3>
+            <pre><code>lowbit(1) = 1    (0001)
+lowbit(2) = 2    (0010)
+lowbit(3) = 1    (0011 → 0001)
+lowbit(4) = 4    (0100)
+lowbit(5) = 1    (0101 → 0001)
+lowbit(6) = 2    (0110 → 0010)
+lowbit(7) = 1    (0111 → 0001)
+lowbit(8) = 8    (1000)</code></pre>
+        </div>
+
+        <!-- Slide 6: lowbit原理 -->
+        <div class="slide">
+            <h2>lowbit的数学原理</h2>
+            <h3>补码表示</h3>
+            <p>在计算机中，负数用补码表示：-x = ~x + 1</p>
+
+            <h3>推导过程（以x=6为例）</h3>
+            <pre><code>x = 6 = (0110)₂
+
+步骤1：取反
+~x = (1001)₂
+
+步骤2：加1
+-x = ~x + 1 = (1010)₂
+
+步骤3：按位与
+x & (-x) = (0110)₂ & (1010)₂ = (0010)₂ = 2</code></pre>
+
+            <div class="problem-desc">
+                <strong>关键性质：</strong>x和-x只有最低位的1相同，其他位都相反，因此按位与的结果就是最低位的1。
+            </div>
+        </div>
+
+        <!-- Slide 7: 树状数组的结构 -->
+        <div class="slide">
+            <h2>树状数组的结构</h2>
+            <h3>核心思想</h3>
+            <p><code>tree[i]</code>表示区间<code>[i - lowbit(i) + 1, i]</code>的元素和</p>
+
+            <h3>示例（n=8）</h3>
+            <pre><code>tree[1] = a[1]                    管辖[1, 1]，长度1
+tree[2] = a[1] + a[2]             管辖[1, 2]，长度2
+tree[3] = a[3]                    管辖[3, 3]，长度1
+tree[4] = a[1] + a[2] + a[3] + a[4]  管辖[1, 4]，长度4
+tree[5] = a[5]                    管辖[5, 5]，长度1
+tree[6] = a[5] + a[6]             管辖[5, 6]，长度2
+tree[7] = a[7]                    管辖[7, 7]，长度1
+tree[8] = a[1] + ... + a[8]       管辖[1, 8]，长度8</code></pre>
+
+            <p><strong>规律：</strong>tree[i]管辖的区间长度等于lowbit(i)</p>
+        </div>
+
+        <!-- Slide 8: 单点修改原理 -->
+        <div class="slide">
+            <h2>单点修改操作</h2>
+            <div class="problem-desc">
+                <strong>操作：</strong>将a[x]增加delta（可以是负数）
+            </div>
+
+            <h3>核心思想</h3>
+            <p>从x开始，不断加上lowbit(x)，更新所有包含x的区间。</p>
+
+            <h3>示例：修改a[5]（n=8）</h3>
+            <pre><code>i = 5:  tree[5] += delta  (管辖[5, 5])
+i = 6:  tree[6] += delta  (管辖[5, 6])
+i = 8:  tree[8] += delta  (管辖[1, 8])
+i = 16 > 8，结束</code></pre>
+
+            <h3>代码实现</h3>
+            <pre><code>void update(int x, int delta) {
+    for (int i = x; i <= n; i += lowbit(i)) {
+        tree[i] += delta;
+    }
+}</code></pre>
+        </div>
+
+        <!-- Slide 9: 前缀和查询原理 -->
+        <div class="slide">
+            <h2>前缀和查询操作</h2>
+            <div class="problem-desc">
+                <strong>操作：</strong>查询区间[1, x]的元素和
+            </div>
+
+            <h3>核心思想</h3>
+            <p>从x开始，不断减去lowbit(x)，累加对应的tree值。</p>
+
+            <h3>示例：查询[1, 7]的和（n=8）</h3>
+            <pre><code>i = 7:  sum += tree[7]  (管辖[7, 7])
+i = 6:  sum += tree[6]  (管辖[5, 6])
+i = 4:  sum += tree[4]  (管辖[1, 4])
+i = 0，结束
+
+结果：sum = tree[7] + tree[6] + tree[4]
+     = a[7] + (a[5]+a[6]) + (a[1]+a[2]+a[3]+a[4])
+     = a[1] + a[2] + ... + a[7]</code></pre>
+        </div>
+
+        <!-- Slide 10: 代码示例1 - 基本实现 -->
+        <div class="slide">
+            <h2>代码示例：基本树状数组</h2>
+            <div class="code-example">
+                <h3>示例1：树状数组基本实现</h3>
+                <p class="problem-desc">
+                    实现一个树状数组类，支持单点修改和区间查询操作。包含lowbit函数、update函数和query函数。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>class BIT {
+private:
+    vector&lt;int&gt; tree;  // 树状数组
+    int n;             // 数组大小
+
+public:
+    // 构造函数
+    BIT(int n) : n(n), tree(n + 1, 0) {}
+
+    // lowbit操作
+    int lowbit(int x) {
+        return x & (-x);
+    }
+
+    // 单点修改：给位置x加上delta
+    void update(int x, int delta) {
+        for (int i = x; i <= n; i += lowbit(i)) {
+            tree[i] += delta;
+        }
+    }
+
+    // 前缀和查询：[1, x]的和
+    int query(int x) {
+        int sum = 0;
+        for (int i = x; i > 0; i -= lowbit(i)) {
+            sum += tree[i];
+        }
+        return sum;
+    }
+
+    // 区间查询：[l, r]的和
+    int query(int l, int r) {
+        return query(r) - query(l - 1);
+    }
+};</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 11: 代码示例2 - 动态区间和 -->
+        <div class="slide">
+            <h2>应用：动态区间和</h2>
+            <div class="code-example">
+                <h3>示例2：动态区间和问题</h3>
+                <p class="problem-desc">
+                    给定一个长度为n的数组，支持两种操作：<br>
+                    1. 操作1：将a[x]修改为val<br>
+                    2. 操作2：查询区间[l, r]的和<br><br>
+                    输入第一行n个整数，接下来q次操作，每次操作格式为"1 x val"或"2 l r"。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>int main() {
+    int n;
+    cin >> n;
+
+    vector&lt;int&gt; a(n + 1);
+    BIT bit(n);
+
+    for (int i = 1; i <= n; i++) {
+        cin >> a[i];
+        bit.update(i, a[i]);
+    }
+
+    int q;
+    cin >> q;
+
+    while (q--) {
+        int op;
+        cin >> op;
+
+        if (op == 1) {
+            int x, val;
+            cin >> x >> val;
+            int delta = val - a[x];
+            a[x] = val;
+            bit.update(x, delta);
+        } else {
+            int l, r;
+            cin >> l >> r;
+            cout << bit.query(l, r) << endl;
+        }
+    }
+
+    return 0;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 12: 逆序对问题 -->
+        <div class="slide">
+            <h2>应用：逆序对问题</h2>
+            <div class="problem-desc">
+                <strong>逆序对定义：</strong><br>
+                在数组中，如果i < j且a[i] > a[j]，则(i, j)称为一个逆序对。<br><br>
+                <strong>问题：</strong>统计数组中逆序对的数量。<br><br>
+                <strong>示例：</strong><br>
+                输入：[5, 2, 6, 1]<br>
+                输出：4<br>
+                逆序对：(5,2), (5,1), (2,1), (6,1)
+            </div>
+
+            <h3>核心思想</h3>
+            <ul>
+                <li>从后向前遍历数组</li>
+                <li>对于当前元素a[i]，查询有多少个已处理的元素比它小</li>
+                <li>将a[i]加入树状数组</li>
+            </ul>
+        </div>
+
+        <!-- Slide 13: 逆序对代码 -->
+        <div class="slide">
+            <h2>逆序对代码实现</h2>
+            <div class="code-example">
+                <h3>示例3：逆序对统计</h3>
+                <p class="problem-desc">
+                    给定一个长度为n的数组，元素可能重复，统计逆序对的数量。使用离散化处理大数值，使用树状数组统计比当前元素小的数的个数。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>int reversePairs(vector&lt;int&gt;& nums) {
+    int n = nums.size();
+    if (n == 0) return 0;
+
+    // 离散化
+    vector&lt;int&gt; sorted = nums;
+    sort(sorted.begin(), sorted.end());
+    sorted.erase(unique(sorted.begin(), sorted.end()), sorted.end());
+
+    map&lt;int, int&gt; rank;
+    for (int i = 0; i < sorted.size(); i++) {
+        rank[sorted[i]] = i + 1;
+    }
+
+    // 树状数组统计
+    BIT bit(sorted.size());
+    int count = 0;
+
+    // 从后向前遍历
+    for (int i = n - 1; i >= 0; i--) {
+        int r = rank[nums[i]];
+        // 查询有多少个比nums[i]小的数已经出现过
+        count += bit.query(r - 1);
+        // 将nums[i]加入树状数组
+        bit.update(r, 1);
+    }
+
+    return count;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 14: 差分数组 -->
+        <div class="slide">
+            <h2>区间修改：差分数组</h2>
+            <div class="problem-desc">
+                <strong>新问题：</strong><br>
+                1. 区间修改：将区间[l, r]的所有元素加上delta<br>
+                2. 单点查询：查询a[x]的值
+            </div>
+
+            <h3>差分数组定义</h3>
+            <pre><code>diff[i] = a[i] - a[i-1]  (a[0] = 0)</code></pre>
+
+            <h3>性质</h3>
+            <pre><code>a[i] = diff[1] + diff[2] + ... + diff[i]</code></pre>
+
+            <h3>区间修改实现</h3>
+            <p>将[l, r]加上delta，只需：</p>
+            <pre><code>diff[l] += delta
+diff[r+1] -= delta</code></pre>
+        </div>
+
+        <!-- Slide 15: 差分树状数组代码 -->
+        <div class="slide">
+            <h2>差分树状数组</h2>
+            <div class="code-example">
+                <h3>示例4：区间修改+单点查询</h3>
+                <p class="problem-desc">
+                    给定一个长度为n的数组，支持两种操作：<br>
+                    1. 操作1：将区间[l, r]的所有元素加上delta<br>
+                    2. 操作2：查询a[x]的当前值<br><br>
+                    使用差分数组转化为树状数组问题。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>class BITDiff {
+private:
+    vector&lt;int&gt; tree;
+    int n;
+
+public:
+    BITDiff(int n) : n(n), tree(n + 1, 0) {}
+
+    int lowbit(int x) {
+        return x & (-x);
+    }
+
+    void update(int x, int delta) {
+        for (int i = x; i <= n; i += lowbit(i)) {
+            tree[i] += delta;
+        }
+    }
+
+    int query(int x) {
+        int sum = 0;
+        for (int i = x; i > 0; i -= lowbit(i)) {
+            sum += tree[i];
+        }
+        return sum;
+    }
+
+    // 区间[l, r]加上delta
+    void rangeUpdate(int l, int r, int delta) {
+        update(l, delta);
+        if (r + 1 <= n) {
+            update(r + 1, -delta);
+        }
+    }
+
+    // 查询位置x的值
+    int queryPoint(int x) {
+        return query(x);
+    }
+};</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 16: 树状数组vs线段树 -->
+        <div class="slide">
+            <h2>树状数组 vs 线段树</h2>
+            <table>
+                <tr>
+                    <th>特性</th>
+                    <th>树状数组</th>
+                    <th>线段树</th>
+                </tr>
+                <tr>
+                    <td>单点修改</td>
+                    <td>O(log n)</td>
+                    <td>O(log n)</td>
+                </tr>
+                <tr>
+                    <td>区间查询</td>
+                    <td>O(log n)</td>
+                    <td>O(log n)</td>
+                </tr>
+                <tr>
+                    <td>区间修改</td>
+                    <td>O(log n)（需差分）</td>
+                    <td>O(log n)（懒标记）</td>
+                </tr>
+                <tr>
+                    <td>空间复杂度</td>
+                    <td>O(n)</td>
+                    <td>O(4n)</td>
+                </tr>
+                <tr>
+                    <td>代码复杂度</td>
+                    <td>简单（10-20行）</td>
+                    <td>中等（50-100行）</td>
+                </tr>
+                <tr>
+                    <td>支持操作</td>
+                    <td>加法、异或等可逆运算</td>
+                    <td>任意可合并操作</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Slide 17: 选择建议 -->
+        <div class="slide">
+            <h2>数据结构选择建议</h2>
+            <h3>优先考虑树状数组</h3>
+            <ul>
+                <li>问题只涉及区间和或异或运算</li>
+                <li>代码量有限制（考试时间紧）</li>
+                <li>追求极致性能和简洁性</li>
+            </ul>
+
+            <h3>必须使用线段树</h3>
+            <ul>
+                <li>区间修改 + 区间查询（同时需要）</li>
+                <li>区间最值、GCD等不可逆运算</li>
+                <li>复杂的区间操作</li>
+            </ul>
+
+            <div class="note">
+                <strong>建议：</strong>先学会树状数组，再学习线段树。树状数组是线段树的简化版本，能解决80%的区间问题。
+            </div>
+        </div>
+
+        <!-- Slide 18: 课堂练习 -->
+        <div class="slide">
+            <h2>课堂练习</h2>
+            <h3>练习1：实现基本树状数组</h3>
+            <div class="problem-desc">
+                实现一个支持单点修改和区间查询的树状数组，测试以下操作：<br>
+                初始数组：[1, 3, 5, 7, 9]<br>
+                1. 查询[1, 5]的和<br>
+                2. 将a[3]修改为10<br>
+                3. 查询[1, 5]的和<br>
+                4. 查询[2, 4]的和
+            </div>
+
+            <h3>练习2：逆序对统计</h3>
+            <div class="problem-desc">
+                统计数组[3, 1, 4, 1, 5]中的逆序对数量。
+            </div>
+        </div>
+
+        <!-- Slide 19: 课堂小结 -->
+        <div class="slide">
+            <h2>课堂小结</h2>
+            <h3>核心知识点</h3>
+            <ul>
+                <li><strong>树状数组本质：</strong>利用二进制性质，将数组分成多个区间</li>
+                <li><strong>lowbit操作：</strong>x & (-x)，提取最低位的1</li>
+                <li><strong>单点修改：</strong>向上更新，i += lowbit(i)</li>
+                <li><strong>前缀和查询：</strong>向左求和，i -= lowbit(i)</li>
+                <li><strong>差分技巧：</strong>区间修改转化为单点修改</li>
+            </ul>
+
+            <h3>重点记忆</h3>
+            <ul>
+                <li>树状数组下标从<span class="highlight">1</span>开始</li>
+                <li>时间复杂度：修改和查询都是<span class="highlight">O(log n)</span></li>
+                <li>空间复杂度：<span class="highlight">O(n)</span></li>
+            </ul>
+        </div>
+
+        <!-- Slide 20: 课后作业 -->
+        <div class="slide">
+            <h2>课后作业</h2>
+            <h3>必做题</h3>
+            <ul>
+                <li><strong>P3374：【模板】树状数组 1</strong><br>
+                    链接：https://www.luogu.com.cn/problem/P3374<br>
+                    难度：普及+/提高<br>
+                    知识点：单点修改、区间查询</li>
+                <li><strong>P3368：【模板】树状数组 2</strong><br>
+                    链接：https://www.luogu.com.cn/problem/P3368<br>
+                    难度：普及+/提高<br>
+                    知识点：区间修改、单点查询</li>
+                <li><strong>P1908：逆序对</strong><br>
+                    链接：https://www.luogu.com.cn/problem/P1908<br>
+                    难度：普及+/提高<br>
+                    知识点：逆序对、离散化</li>
+            </ul>
+        </div>
+
+        <!-- Slide 21: 选做题 -->
+        <div class="slide">
+            <h2>选做题和挑战题</h2>
+            <h3>选做题</h3>
+            <ul>
+                <li><strong>P2345：[USACO04OPEN] MooFest G</strong><br>
+                    难度：提高+/省选-</li>
+                <li><strong>P1966：火柴排队</strong><br>
+                    难度：提高+/省选-<br>
+                    知识点：逆序对、贪心</li>
+            </ul>
+
+            <h3>挑战题</h3>
+            <ul>
+                <li><strong>P4390：[BOI2007] Mokia</strong><br>
+                    难度：省选/NOI-<br>
+                    知识点：二维树状数组</li>
+                <li><strong>P3605：[USACO17JAN] Promotion Counting P</strong><br>
+                    难度：提高+/省选-<br>
+                    知识点：树状数组、DFS序</li>
+            </ul>
+        </div>
+
+        <!-- Slide 22: 下节预告 -->
+        <div class="slide">
+            <h2>下节预告</h2>
+            <h1 style="text-align: center; margin: 50px 0;">第64课</h1>
+            <h1 style="text-align: center; color: #764ba2;">线段树基础</h1>
+            <h3 style="margin-top: 50px;">下节课内容</h3>
+            <ul>
+                <li>线段树的数据结构和建树过程</li>
+                <li>单点修改和区间查询</li>
+                <li>区间修改和懒标记（Lazy Propagation）</li>
+                <li>区间最值查询</li>
+                <li>线段树的高级应用</li>
+            </ul>
+            <p style="margin-top: 30px; color: #666;">
+                线段树是功能更强大的区间操作数据结构，可以同时支持区间修改和区间查询。
+            </p>
+        </div>
+
+        <!-- Slide 23: Q&A -->
+        <div class="slide">
+            <h2>Q&A 答疑环节</h2>
+            <h3>常见问题</h3>
+            <div class="problem-desc">
+                <strong>Q1：为什么树状数组的下标从1开始？</strong><br>
+                A：因为lowbit(0) = 0，会导致死循环。从1开始可以保证算法正确性。
+            </div>
+
+            <div class="problem-desc">
+                <strong>Q2：树状数组能否支持区间最值查询？</strong><br>
+                A：不能。树状数组只支持可逆运算（如加法、异或），最值运算不可逆。区间最值应使用线段树或ST表。
+            </div>
+
+            <div class="problem-desc">
+                <strong>Q3：什么时候用树状数组，什么时候用线段树？</strong><br>
+                A：区间和问题优先树状数组（代码简单），区间最值或需要懒标记的复杂操作用线段树。
+            </div>
+        </div>
+
+        <!-- Slide 24: 结束页 -->
+        <div class="slide">
+            <h1 style="text-align: center; margin-top: 100px;">感谢学习！</h1>
+            <p style="text-align: center; font-size: 1.5em; margin-top: 50px; color: #764ba2;">
+                树状数组是竞赛中的重要数据结构
+            </p>
+            <p style="text-align: center; font-size: 1.2em; margin-top: 30px; color: #666;">
+                多练习，多思考，掌握位运算的精妙之处
+            </p>
+            <p style="text-align: center; font-size: 1.1em; margin-top: 50px; color: #667eea;">
+                完成课后作业，下节课见！
+            </p>
+        </div>
+
+        <!-- 导航栏 -->
+        <div class="navigation">
+            <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">上一页</button>
+            <span class="page-number"><span id="currentSlide">1</span> / <span id="totalSlides">24</span></span>
+            <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">下一页</button>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+
+        document.getElementById('totalSlides').textContent = totalSlides;
+
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + totalSlides) % totalSlides;
+            slides[currentSlide].classList.add('active');
+
+            document.getElementById('currentSlide').textContent = currentSlide + 1;
+
+            // 更新按钮状态
+            document.getElementById('prevBtn').disabled = currentSlide === 0;
+            document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+        }
+
+        function changeSlide(direction) {
+            showSlide(currentSlide + direction);
+        }
+
+        // 键盘事件
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'ArrowLeft') {
+                changeSlide(-1);
+            } else if (event.key === 'ArrowRight') {
+                changeSlide(1);
+            }
+        });
+
+        // 代码显示/隐藏
+        function toggleCode(btn) {
+            const codeBlock = btn.nextElementSibling;
+            if (codeBlock.style.display === 'none') {
+                codeBlock.style.display = 'block';
+                btn.textContent = '隐藏代码 ▲';
+            } else {
+                codeBlock.style.display = 'none';
+                btn.textContent = '显示代码 ▼';
+            }
+        }
+
+        // 初始化
+        showSlide(0);
+    </script>
+</body>
+</html>

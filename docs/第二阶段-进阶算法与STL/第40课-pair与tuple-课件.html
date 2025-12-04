@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第40课：pair与tuple</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .slide {
+            background: white;
+            border-radius: 20px;
+            padding: 60px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            min-height: 600px;
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 3em;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        h2 {
+            color: #667eea;
+            font-size: 2em;
+            margin: 30px 0 20px 0;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        h3 {
+            color: #764ba2;
+            font-size: 1.5em;
+            margin: 25px 0 15px 0;
+        }
+
+        .objectives, .content, .summary {
+            background: #f8f9ff;
+            padding: 30px;
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+
+        .objectives li, .summary li {
+            font-size: 1.3em;
+            margin: 15px 0;
+            line-height: 1.8;
+            color: #333;
+        }
+
+        .code-example {
+            margin: 20px 0;
+            background: #f8f9ff;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 5px solid #667eea;
+        }
+
+        .problem-desc {
+            background: #e8f0ff;
+            padding: 20px;
+            border-left: 4px solid #667eea;
+            margin: 15px 0;
+            border-radius: 5px;
+            font-size: 1.1em;
+            line-height: 1.8;
+        }
+
+        .show-code-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1em;
+            margin: 15px 0;
+            transition: all 0.3s;
+        }
+
+        .show-code-btn:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        pre {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 25px;
+            border-radius: 10px;
+            overflow-x: auto;
+            font-size: 1.1em;
+            line-height: 1.6;
+            display: none;
+            margin-top: 15px;
+        }
+
+        .code-block {
+            display: none;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 40px;
+            padding: 0 20px;
+        }
+
+        .nav-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            background: #764ba2;
+            transform: translateX(5px);
+        }
+
+        .nav-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .page-info {
+            color: white;
+            font-size: 1.3em;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px 25px;
+            border-radius: 10px;
+        }
+
+        .cover {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 500px;
+            text-align: center;
+        }
+
+        .cover h1 {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+
+        .cover p {
+            font-size: 1.8em;
+            color: #666;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+        }
+
+        th, td {
+            border: 2px solid #667eea;
+            padding: 15px;
+            text-align: left;
+            font-size: 1.1em;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f8f9ff;
+        }
+
+        .practice-item {
+            background: white;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 10px;
+            border-left: 5px solid #764ba2;
+        }
+
+        .practice-item h3 {
+            color: #764ba2;
+            margin-bottom: 10px;
+        }
+
+        ul {
+            margin-left: 30px;
+        }
+
+        ul li {
+            margin: 10px 0;
+            line-height: 1.8;
+            font-size: 1.1em;
+        }
+
+        .highlight {
+            background: #fff3cd;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .end-slide {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 500px;
+            text-align: center;
+        }
+
+        .end-slide h1 {
+            font-size: 3.5em;
+            margin-bottom: 30px;
+        }
+
+        .end-slide p {
+            font-size: 1.5em;
+            color: #666;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Slide 1: 封面 -->
+        <div class="slide active">
+            <div class="cover">
+                <h1>第40课：pair与tuple</h1>
+                <p>掌握C++的组合数据类型</p>
+            </div>
+        </div>
+
+        <!-- Slide 2: 课程目标 -->
+        <div class="slide">
+            <h1>课程目标</h1>
+            <div class="objectives">
+                <ul>
+                    <li>掌握pair的基本用法和声明方式</li>
+                    <li>理解pair在排序中的默认规则</li>
+                    <li>掌握tuple的基本操作</li>
+                    <li>了解tie解包和结构化绑定（C++17）</li>
+                    <li>能够根据需求选择合适的数据结构（pair、tuple、struct）</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 3: pair基础 -->
+        <div class="slide">
+            <h2>一、pair基础</h2>
+            <div class="content">
+                <h3>什么是pair？</h3>
+                <p style="font-size: 1.2em; line-height: 2; margin: 20px 0;">
+                    <strong>pair</strong>是C++标准库提供的一个模板类，用于存储两个值：
+                </p>
+                <ul>
+                    <li><span class="highlight">first</span>：第一个元素</li>
+                    <li><span class="highlight">second</span>：第二个元素</li>
+                    <li>两个元素可以是不同类型</li>
+                    <li>常用于返回两个值或作为map的元素类型</li>
+                </ul>
+                <p style="font-size: 1.2em; margin-top: 30px;">
+                    需要包含头文件：<code style="background: #f0f0f0; padding: 5px 10px; border-radius: 5px;">#include &lt;utility&gt;</code>
+                </p>
+            </div>
+        </div>
+
+        <!-- Slide 4: pair声明 -->
+        <div class="slide">
+            <h2>pair的声明与初始化</h2>
+            <div class="code-example">
+                <h3>示例1：pair的多种声明方式</h3>
+                <p class="problem-desc">
+                    演示pair的各种声明和初始化方法：<br>
+                    1. 默认构造<br>
+                    2. 带参数构造<br>
+                    3. 列表初始化<br>
+                    4. 使用make_pair函数<br>
+                    5. 访问pair的元素
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block"><code>#include &lt;utility&gt;
+#include &lt;string&gt;
+#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    // 声明
+    pair&lt;int, string&gt; p1;
+
+    // 初始化
+    pair&lt;int, string&gt; p2(1, "apple");
+    pair&lt;int, string&gt; p3 = {2, "banana"};
+
+    // make_pair
+    auto p4 = make_pair(3, "orange");
+
+    // 访问元素
+    cout &lt;&lt; p2.first &lt;&lt; ", " &lt;&lt; p2.second &lt;&lt; endl;
+    // 输出: 1, apple
+
+    return 0;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 5: pair比较 -->
+        <div class="slide">
+            <h2>二、pair比较规则</h2>
+            <div class="code-example">
+                <h3>示例2：pair的比较</h3>
+                <p class="problem-desc">
+                    pair支持比较运算符（&lt;、&gt;、==、!=等）。<br>
+                    比较规则：先比较first，如果first相等，再比较second。<br>
+                    这个规则在排序时非常有用，可以实现多关键字排序。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block"><code>#include &lt;utility&gt;
+#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    pair&lt;int, int&gt; p1(1, 2);
+    pair&lt;int, int&gt; p2(1, 3);
+    pair&lt;int, int&gt; p3(2, 1);
+
+    // 先比较first，再比较second
+    cout &lt;&lt; (p1 &lt; p2) &lt;&lt; endl;  // true (first相同，比较second)
+    cout &lt;&lt; (p1 &lt; p3) &lt;&lt; endl;  // true (first不同，1<2)
+    cout &lt;&lt; (p1 == p2) &lt;&lt; endl;  // false
+
+    return 0;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 6: pair排序 -->
+        <div class="slide">
+            <h2>pair排序应用</h2>
+            <div class="code-example">
+                <h3>示例3：对pair数组排序</h3>
+                <p class="problem-desc">
+                    给定pair数组：{(3,1), (1,2), (2,3), (1,1)}<br>
+                    要求：<br>
+                    1. 使用默认排序（先按first升序，再按second升序）<br>
+                    2. 自定义排序（first升序，second降序）
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block"><code>#include &lt;algorithm&gt;
+#include &lt;vector&gt;
+#include &lt;utility&gt;
+#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    vector&lt;pair&lt;int, int&gt;&gt; vec = {
+        {3, 1},
+        {1, 2},
+        {2, 3},
+        {1, 1}
+    };
+
+    // 默认排序：先按first升序，再按second升序
+    sort(vec.begin(), vec.end());
+    // 结果: {(1,1), (1,2), (2,3), (3,1)}
+
+    // 自定义排序
+    sort(vec.begin(), vec.end(), [](auto& a, auto& b) {
+        if (a.first != b.first) return a.first &lt; b.first;
+        return a.second &gt; b.second;  // second降序
+    });
+
+    for (auto& p : vec) {
+        cout &lt;&lt; "(" &lt;&lt; p.first &lt;&lt; "," &lt;&lt; p.second &lt;&lt; ") ";
+    }
+
+    return 0;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 7: pair返回多值 -->
+        <div class="slide">
+            <h2>三、pair应用场景</h2>
+            <div class="code-example">
+                <h3>应用1：函数返回多个值</h3>
+                <p class="problem-desc">
+                    编写一个divmod函数，同时返回两个数的商和余数。<br>
+                    输入：17, 5<br>
+                    输出：商=3, 余数=2<br>
+                    使用pair可以优雅地返回多个值，配合C++17的结构化绑定更加简洁。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block"><code>#include &lt;utility&gt;
+#include &lt;iostream&gt;
+using namespace std;
+
+pair&lt;int, int&gt; divmod(int a, int b) {
+    return {a / b, a % b};  // 返回商和余数
+}
+
+int main() {
+    // C++17结构化绑定
+    auto [quotient, remainder] = divmod(17, 5);
+    cout &lt;&lt; "商: " &lt;&lt; quotient &lt;&lt; endl;      // 3
+    cout &lt;&lt; "余数: " &lt;&lt; remainder &lt;&lt; endl;   // 2
+
+    // 传统方式
+    auto result = divmod(17, 5);
+    cout &lt;&lt; result.first &lt;&lt; ", " &lt;&lt; result.second &lt;&lt; endl;
+
+    return 0;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 8: pair遍历map -->
+        <div class="slide">
+            <h2>应用2：遍历map容器</h2>
+            <div class="code-example">
+                <h3>示例4：map遍历的两种方式</h3>
+                <p class="problem-desc">
+                    map容器的每个元素都是一个pair&lt;key, value&gt;。<br>
+                    遍历map时，可以使用传统的.first和.second访问，<br>
+                    也可以使用C++17的结构化绑定让代码更清晰。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block"><code>#include &lt;map&gt;
+#include &lt;string&gt;
+#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    map&lt;string, int&gt; m = {{"apple", 3}, {"banana", 2}};
+
+    // 传统方式
+    for (const auto& p : m) {
+        cout &lt;&lt; p.first &lt;&lt; ": " &lt;&lt; p.second &lt;&lt; endl;
+    }
+
+    // C++17结构化绑定（更清晰）
+    for (const auto& [key, value] : m) {
+        cout &lt;&lt; key &lt;&lt; ": " &lt;&lt; value &lt;&lt; endl;
+    }
+
+    return 0;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 9: pair优先队列 -->
+        <div class="slide">
+            <h2>应用3：优先队列</h2>
+            <div class="code-example">
+                <h3>示例5：pair在优先队列中的应用</h3>
+                <p class="problem-desc">
+                    优先队列可以存储pair，默认按first降序排列（大顶堆）。<br>
+                    插入元素：{(3,1), (1,2), (2,3)}<br>
+                    输出顺序：(3,1) → (2,3) → (1,2)<br>
+                    这在需要按多个关键字排序的场景非常有用。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block"><code>#include &lt;queue&gt;
+#include &lt;utility&gt;
+#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    // 按first降序排列的优先队列
+    priority_queue&lt;pair&lt;int, int&gt;&gt; pq;
+
+    pq.push({3, 1});
+    pq.push({1, 2});
+    pq.push({2, 3});
+
+    while (!pq.empty()) {
+        auto [first, second] = pq.top();
+        pq.pop();
+        cout &lt;&lt; first &lt;&lt; ", " &lt;&lt; second &lt;&lt; endl;
+    }
+    // 输出：
+    // 3, 1
+    // 2, 3
+    // 1, 2
+
+    return 0;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 10: tuple基础 -->
+        <div class="slide">
+            <h2>四、tuple基础</h2>
+            <div class="content">
+                <h3>什么是tuple？</h3>
+                <p style="font-size: 1.2em; line-height: 2; margin: 20px 0;">
+                    <strong>tuple</strong>是pair的泛化，可以存储任意数量的元素：
+                </p>
+                <ul>
+                    <li>可以存储2个、3个、4个...任意数量的元素</li>
+                    <li>元素类型可以不同</li>
+                    <li>使用get&lt;N&gt;()访问第N个元素（从0开始）</li>
+                    <li>适合临时组合多个值</li>
+                </ul>
+                <p style="font-size: 1.2em; margin-top: 30px;">
+                    需要包含头文件：<code style="background: #f0f0f0; padding: 5px 10px; border-radius: 5px;">#include &lt;tuple&gt;</code>
+                </p>
+            </div>
+        </div>
+
+        <!-- Slide 11: tuple操作 -->
+        <div class="slide">
+            <h2>tuple的声明与操作</h2>
+            <div class="code-example">
+                <h3>示例6：tuple基本操作</h3>
+                <p class="problem-desc">
+                    演示tuple的声明、初始化和访问：<br>
+                    1. 声明三元组（int, string, double）<br>
+                    2. 使用构造函数和make_tuple初始化<br>
+                    3. 使用get&lt;N&gt;()访问和修改元素<br>
+                    注意：get的索引必须是编译期常量
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block"><code>#include &lt;tuple&gt;
+#include &lt;string&gt;
+#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    // 声明
+    tuple&lt;int, string, double&gt; t1;
+
+    // 初始化
+    tuple&lt;int, string, double&gt; t2(1, "apple", 3.14);
+    auto t3 = make_tuple(2, "banana", 2.71);
+
+    // 访问元素
+    cout &lt;&lt; get&lt;0&gt;(t2) &lt;&lt; endl;  // 1
+    cout &lt;&lt; get&lt;1&gt;(t2) &lt;&lt; endl;  // "apple"
+    cout &lt;&lt; get&lt;2&gt;(t2) &lt;&lt; endl;  // 3.14
+
+    // 修改元素
+    get&lt;0&gt;(t2) = 10;
+    cout &lt;&lt; get&lt;0&gt;(t2) &lt;&lt; endl;  // 10
+
+    return 0;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 12: tie解包 -->
+        <div class="slide">
+            <h2>五、tuple解包</h2>
+            <div class="code-example">
+                <h3>示例7：使用tie解包tuple</h3>
+                <p class="problem-desc">
+                    tie函数可以将tuple的元素解包到独立的变量中。<br>
+                    这在需要将tuple的值赋给已存在的变量时很有用。<br>
+                    使用ignore可以忽略不需要的元素。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block"><code>#include &lt;tuple&gt;
+#include &lt;string&gt;
+#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    tuple&lt;int, string, double&gt; t(1, "apple", 3.14);
+
+    // tie解包
+    int num;
+    string str;
+    double val;
+
+    tie(num, str, val) = t;
+    cout &lt;&lt; num &lt;&lt; ", " &lt;&lt; str &lt;&lt; ", " &lt;&lt; val &lt;&lt; endl;
+
+    // 忽略某些元素
+    tie(num, ignore, val) = t;
+    cout &lt;&lt; num &lt;&lt; ", " &lt;&lt; val &lt;&lt; endl;
+
+    return 0;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 13: 结构化绑定 -->
+        <div class="slide">
+            <h2>结构化绑定（C++17）</h2>
+            <div class="code-example">
+                <h3>示例8：C++17结构化绑定</h3>
+                <p class="problem-desc">
+                    C++17引入的结构化绑定提供了更简洁的语法来解包tuple。<br>
+                    使用auto关键字配合方括号语法，可以一行完成声明和赋值。<br>
+                    这是现代C++推荐的写法。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block"><code>#include &lt;tuple&gt;
+#include &lt;string&gt;
+#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    tuple&lt;int, string, double&gt; t(1, "apple", 3.14);
+
+    // 结构化绑定（C++17）
+    auto [num, str, val] = t;
+    cout &lt;&lt; num &lt;&lt; ", " &lt;&lt; str &lt;&lt; ", " &lt;&lt; val &lt;&lt; endl;
+
+    // 也适用于pair
+    pair&lt;int, string&gt; p(42, "answer");
+    auto [id, text] = p;
+    cout &lt;&lt; id &lt;&lt; ": " &lt;&lt; text &lt;&lt; endl;
+
+    return 0;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 14: 实战应用 -->
+        <div class="slide">
+            <h2>六、实战应用</h2>
+            <div class="code-example">
+                <h3>例题：多关键字排序</h3>
+                <p class="problem-desc">
+                    有一组学生，每个学生有姓名、分数、年龄三个属性。<br>
+                    要求：按分数降序排序，分数相同按年龄升序，年龄相同按姓名升序。<br>
+                    使用tuple可以简化多关键字排序的代码实现。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block"><code>#include &lt;algorithm&gt;
+#include &lt;vector&gt;
+#include &lt;tuple&gt;
+#include &lt;string&gt;
+using namespace std;
+
+struct Student {
+    string name;
+    int score;
+    int age;
+};
+
+int main() {
+    vector&lt;Student&gt; students = {
+        {"Alice", 90, 20},
+        {"Bob", 85, 19},
+        {"Charlie", 90, 19}
+    };
+
+    // 使用tuple实现多关键字排序
+    sort(students.begin(), students.end(), [](const Student& a, const Student& b) {
+        return make_tuple(-a.score, a.age, a.name) &lt;
+               make_tuple(-b.score, b.age, b.name);
+    });
+    // 分数降序（取负），年龄升序，姓名升序
+
+    return 0;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 15: 性能对比 -->
+        <div class="slide">
+            <h2>七、数据结构选择指南</h2>
+            <div class="content">
+                <table>
+                    <tr>
+                        <th>类型</th>
+                        <th>存储元素数</th>
+                        <th>访问方式</th>
+                        <th>适用场景</th>
+                    </tr>
+                    <tr>
+                        <td>pair</td>
+                        <td>2个</td>
+                        <td>.first, .second</td>
+                        <td>存储两个相关的值</td>
+                    </tr>
+                    <tr>
+                        <td>tuple</td>
+                        <td>任意个</td>
+                        <td>get&lt;N&gt;()</td>
+                        <td>临时组合多个值</td>
+                    </tr>
+                    <tr>
+                        <td>struct</td>
+                        <td>任意个</td>
+                        <td>.成员名</td>
+                        <td>复杂数据结构</td>
+                    </tr>
+                </table>
+                <h3 style="margin-top: 40px;">选择建议</h3>
+                <ul>
+                    <li><strong>两个值</strong>：优先用pair，代码最简洁</li>
+                    <li><strong>3-5个值</strong>：可以用tuple，但考虑是否应该定义struct</li>
+                    <li><strong>复杂结构</strong>：定义struct，提高代码可读性</li>
+                    <li><strong>临时使用</strong>：pair和tuple更合适</li>
+                    <li><strong>需要复用</strong>：定义struct更好</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 16: 课堂练习 -->
+        <div class="slide">
+            <h2>课堂练习</h2>
+            <div class="practice-item">
+                <h3>练习1：pair排序练习</h3>
+                <p>给定pair数组表示坐标点：{(3,4), (1,2), (3,1), (1,5)}<br>
+                要求：<br>
+                1. 按x坐标升序排序<br>
+                2. 按到原点的距离升序排序<br>
+                3. 按x+y的值降序排序</p>
+            </div>
+            <div class="practice-item">
+                <h3>练习2：tuple应用</h3>
+                <p>使用tuple存储书籍信息（书名、作者、价格、页数），实现按价格降序、页数升序的排序。</p>
+            </div>
+            <div class="practice-item">
+                <h3>练习3：返回多值</h3>
+                <p>编写一个统计函数，输入一个整数数组，返回：最大值、最小值、平均值。</p>
+            </div>
+        </div>
+
+        <!-- Slide 17: 课后作业 -->
+        <div class="slide">
+            <h2>课后作业</h2>
+            <div class="content">
+                <h3>必做题</h3>
+                <ul>
+                    <li><strong>P1093：奖学金</strong> - 洛谷，难度：普及-，知识点：结构体、pair排序</li>
+                    <li><strong>P1428：小鱼比可爱</strong> - 洛谷，难度：普及-，知识点：pair的应用</li>
+                </ul>
+                <h3>选做题</h3>
+                <ul>
+                    <li><strong>LeetCode 56：合并区间</strong> - 难度：中等，知识点：pair排序、区间合并</li>
+                    <li><strong>LeetCode 435：无重叠区间</strong> - 难度：中等，知识点：pair排序、贪心</li>
+                    <li><strong>LeetCode 973：最接近原点的K个点</strong> - 难度：中等，知识点：pair、优先队列</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 18: 课堂小结 -->
+        <div class="slide">
+            <h2>课堂小结</h2>
+            <div class="summary">
+                <ul>
+                    <li><span class="highlight">pair基础</span>：存储两个值，访问使用.first和.second</li>
+                    <li><span class="highlight">pair比较</span>：先比first再比second，适合多关键字排序</li>
+                    <li><span class="highlight">pair应用</span>：返回多值、map遍历、优先队列等场景</li>
+                    <li><span class="highlight">tuple基础</span>：存储任意数量的值，使用get&lt;N&gt;()访问</li>
+                    <li><span class="highlight">tuple解包</span>：使用tie或结构化绑定提取元素</li>
+                    <li><span class="highlight">选择建议</span>：两个值用pair，多个值考虑tuple或struct</li>
+                    <li><span class="highlight">现代语法</span>：C++17的结构化绑定让代码更简洁</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 19: 下节预告 -->
+        <div class="slide">
+            <h2>下节预告</h2>
+            <div class="content" style="text-align: center; padding: 100px 50px;">
+                <h3 style="font-size: 2.5em; color: #667eea; margin-bottom: 40px;">第二阶段课程完结</h3>
+                <p style="font-size: 1.5em; line-height: 2; color: #666;">
+                    恭喜完成第二阶段的学习！<br><br>
+                    你已经掌握了：<br>
+                    ✓ 高级排序与二分查找<br>
+                    ✓ 前缀和、差分、双指针<br>
+                    ✓ DFS与BFS搜索算法<br>
+                    ✓ 贪心算法基础<br>
+                    ✓ 完整的STL容器和算法<br><br>
+                    接下来进入第三阶段：动态规划与数据结构
+                </p>
+            </div>
+        </div>
+
+        <!-- Slide 20: Q&A -->
+        <div class="slide">
+            <h2>Q&A 答疑时间</h2>
+            <div class="content" style="text-align: center; padding: 80px 50px;">
+                <h3 style="font-size: 2.5em; color: #667eea; margin-bottom: 50px;">常见问题</h3>
+                <div style="text-align: left; font-size: 1.3em; line-height: 2.5;">
+                    <p><strong>Q: pair和tuple什么时候用？</strong><br>
+                    A: 两个值用pair，多个值用tuple，需要复用的定义struct。</p>
+
+                    <p><strong>Q: 为什么tuple用get&lt;N&gt;而不是[]？</strong><br>
+                    A: 因为tuple可以存储不同类型，需要编译期确定类型。</p>
+
+                    <p><strong>Q: 结构化绑定必须用C++17吗？</strong><br>
+                    A: 是的，结构化绑定是C++17新特性。旧版本用tie。</p>
+
+                    <p><strong>Q: pair排序能自定义吗？</strong><br>
+                    A: 可以，在sort的第三个参数传入自定义比较函数。</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 21: 结束页 -->
+        <div class="slide">
+            <div class="end-slide">
+                <h1>感谢学习！</h1>
+                <p>pair和tuple是C++的实用工具</p>
+                <p>合理使用可以让代码更简洁</p>
+                <p style="margin-top: 50px; font-size: 1.2em; color: #667eea;">请完成课后作业，准备进入第三阶段！</p>
+            </div>
+        </div>
+
+        <!-- 导航按钮 -->
+        <div class="navigation">
+            <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">← 上一页</button>
+            <span class="page-info"><span id="currentSlide">1</span> / <span id="totalSlides">21</span></span>
+            <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">下一页 →</button>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+
+        document.getElementById('totalSlides').textContent = totalSlides;
+
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + totalSlides) % totalSlides;
+            slides[currentSlide].classList.add('active');
+
+            document.getElementById('currentSlide').textContent = currentSlide + 1;
+
+            document.getElementById('prevBtn').disabled = currentSlide === 0;
+            document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+        }
+
+        function changeSlide(direction) {
+            showSlide(currentSlide + direction);
+        }
+
+        function toggleCode(btn) {
+            const codeBlock = btn.nextElementSibling;
+            if (codeBlock.style.display === 'none' || codeBlock.style.display === '') {
+                codeBlock.style.display = 'block';
+                btn.textContent = '隐藏代码 ▲';
+            } else {
+                codeBlock.style.display = 'none';
+                btn.textContent = '显示代码 ▼';
+            }
+        }
+
+        // 键盘事件
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'ArrowLeft' && currentSlide > 0) {
+                changeSlide(-1);
+            } else if (event.key === 'ArrowRight' && currentSlide < totalSlides - 1) {
+                changeSlide(1);
+            }
+        });
+
+        // 初始化
+        showSlide(0);
+    </script>
+</body>
+</html>

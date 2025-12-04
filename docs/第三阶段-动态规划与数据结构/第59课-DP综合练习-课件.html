@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第59课：DP综合练习</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .slide {
+            display: none;
+            padding: 60px;
+            min-height: 600px;
+            animation: fadeIn 0.5s;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        h2 {
+            color: #764ba2;
+            font-size: 2em;
+            margin: 30px 0 20px 0;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        h3 {
+            color: #667eea;
+            font-size: 1.5em;
+            margin: 25px 0 15px 0;
+        }
+
+        .content {
+            font-size: 1.2em;
+            line-height: 1.8;
+            color: #333;
+        }
+
+        .code-example {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .problem-desc {
+            background: #f0f4ff;
+            padding: 15px;
+            border-left: 4px solid #667eea;
+            margin: 10px 0;
+            line-height: 1.6;
+        }
+
+        .show-code-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            margin: 10px 0;
+            transition: background 0.3s;
+        }
+
+        .show-code-btn:hover {
+            background: #764ba2;
+        }
+
+        pre {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin: 10px 0;
+            display: none;
+        }
+
+        code {
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.9em;
+        }
+
+        ul, ol {
+            margin: 20px 0;
+            padding-left: 40px;
+        }
+
+        li {
+            margin: 10px 0;
+            line-height: 1.6;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .highlight {
+            background: #fff3cd;
+            padding: 15px;
+            border-left: 4px solid #ffc107;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 60px;
+            background: #f8f9fa;
+            border-top: 2px solid #e9ecef;
+        }
+
+        .nav-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background 0.3s;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            background: #764ba2;
+        }
+
+        .nav-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .page-indicator {
+            color: #667eea;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .summary-box {
+            background: #e7f3ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .example-box {
+            background: #f0f4ff;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Slide 1: 封面 -->
+        <div class="slide active">
+            <div style="text-align: center; padding: 100px 0;">
+                <h1 style="font-size: 3.5em; margin-bottom: 30px;">第59课</h1>
+                <h2 style="font-size: 2.5em; border: none; color: #764ba2;">DP综合练习</h2>
+                <p style="font-size: 1.3em; color: #666; margin-top: 50px;">巩固和综合运用各种DP技巧</p>
+            </div>
+        </div>
+
+        <!-- Slide 2: 课程目标 -->
+        <div class="slide">
+            <h1>课程目标</h1>
+            <div class="content">
+                <ul style="font-size: 1.3em; line-height: 2;">
+                    <li>巩固前面学习的各类DP算法</li>
+                    <li>提高DP问题的识别能力</li>
+                    <li>掌握DP问题的系统分析方法</li>
+                    <li>能够综合运用多种DP技巧解决复杂问题</li>
+                    <li>提高代码实现能力和调试技巧</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 3: DP问题分类回顾 -->
+        <div class="slide">
+            <h1>DP问题分类回顾</h1>
+            <div class="content">
+                <table>
+                    <tr>
+                        <th>类型</th>
+                        <th>特点</th>
+                        <th>典型问题</th>
+                        <th>状态维度</th>
+                    </tr>
+                    <tr>
+                        <td>线性DP</td>
+                        <td>一维或多维序列</td>
+                        <td>LIS, LCS, 编辑距离</td>
+                        <td>1-2维</td>
+                    </tr>
+                    <tr>
+                        <td>背包DP</td>
+                        <td>有容量限制</td>
+                        <td>01背包, 完全背包</td>
+                        <td>2维</td>
+                    </tr>
+                    <tr>
+                        <td>区间DP</td>
+                        <td>区间合并</td>
+                        <td>石子合并, 矩阵链乘</td>
+                        <td>2维</td>
+                    </tr>
+                    <tr>
+                        <td>树形DP</td>
+                        <td>树结构</td>
+                        <td>树的直径, 最大独立集</td>
+                        <td>树上状态</td>
+                    </tr>
+                    <tr>
+                        <td>状态压缩DP</td>
+                        <td>集合状态</td>
+                        <td>TSP, 棋盘覆盖</td>
+                        <td>状态压缩</td>
+                    </tr>
+                    <tr>
+                        <td>数位DP</td>
+                        <td>数字统计</td>
+                        <td>数字计数问题</td>
+                        <td>数位状态</td>
+                    </tr>
+                    <tr>
+                        <td>计数DP</td>
+                        <td>方案数统计</td>
+                        <td>路径计数, 组合数</td>
+                        <td>计数状态</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- Slide 4: 股票买卖系列 - I -->
+        <div class="slide">
+            <h1>股票买卖系列（一）</h1>
+            <div class="content">
+                <div class="code-example">
+                    <h3>问题1：买卖股票的最佳时机 I（只能买卖一次）</h3>
+                    <p class="problem-desc">
+                        给定一个数组prices，其中prices[i]表示第i天的股票价格。你只能选择某一天买入股票，并在未来的某一天卖出该股票。求能获得的最大利润。如果无法获利，返回0。<br>
+                        <strong>示例：</strong>输入prices = [7,1,5,3,6,4]，输出5（在第2天买入价格1，第5天卖出价格6，利润=6-1=5）
+                    </p>
+                    <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                    <pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+
+int maxProfit(vector&lt;int&gt;& prices) {
+    if (prices.empty()) return 0;
+
+    int minPrice = prices[0];
+    int maxProfit = 0;
+
+    for (int i = 1; i < prices.size(); i++) {
+        maxProfit = max(maxProfit, prices[i] - minPrice);
+        minPrice = min(minPrice, prices[i]);
+    }
+
+    return maxProfit;
+}
+
+int main() {
+    vector&lt;int&gt; prices = {7,1,5,3,6,4};
+    cout << maxProfit(prices) << endl;  // 输出:5
+    return 0;
+}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 5: 股票买卖系列 - II -->
+        <div class="slide">
+            <h1>股票买卖系列（二）</h1>
+            <div class="content">
+                <div class="code-example">
+                    <h3>问题2：买卖股票的最佳时机 II（可以多次买卖）</h3>
+                    <p class="problem-desc">
+                        可以多次买卖股票，但同一时间最多持有一股。求能获得的最大利润。<br>
+                        <strong>方法1：</strong>贪心算法 - 只要第二天价格更高，就在前一天买入并在第二天卖出。<br>
+                        <strong>方法2：</strong>动态规划 - 用dp[i][0]表示第i天不持股的最大利润，dp[i][1]表示第i天持股的最大利润。
+                    </p>
+                    <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                    <pre><code>// 方法1：贪心
+int maxProfit(vector&lt;int&gt;& prices) {
+    int profit = 0;
+    for (int i = 1; i < prices.size(); i++) {
+        if (prices[i] > prices[i-1]) {
+            profit += prices[i] - prices[i-1];
+        }
+    }
+    return profit;
+}
+
+// 方法2：DP
+int maxProfit_DP(vector&lt;int&gt;& prices) {
+    int n = prices.size();
+    if (n == 0) return 0;
+
+    int dp0 = 0;  // 不持股
+    int dp1 = -prices[0];  // 持股
+
+    for (int i = 1; i < n; i++) {
+        int newDp0 = max(dp0, dp1 + prices[i]);
+        int newDp1 = max(dp1, dp0 - prices[i]);
+        dp0 = newDp0;
+        dp1 = newDp1;
+    }
+
+    return dp0;
+}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 6: 股票买卖系列 - III -->
+        <div class="slide">
+            <h1>股票买卖系列（三）</h1>
+            <div class="content">
+                <div class="code-example">
+                    <h3>问题3：买卖股票的最佳时机 III（最多两次交易）</h3>
+                    <p class="problem-desc">
+                        最多完成两次交易，求最大利润。定义四个状态：buy1（第一次买入后的最大收益）、sell1（第一次卖出后的最大收益）、buy2（第二次买入后的最大收益）、sell2（第二次卖出后的最大收益）。<br>
+                        <strong>示例：</strong>prices = [3,3,5,0,0,3,1,4]，最大利润为6（买入0卖出3，再买入1卖出4）
+                    </p>
+                    <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                    <pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+
+int maxProfit(vector&lt;int&gt;& prices) {
+    if (prices.empty()) return 0;
+
+    int buy1 = -prices[0], sell1 = 0;
+    int buy2 = -prices[0], sell2 = 0;
+
+    for (int i = 1; i < prices.size(); i++) {
+        buy1 = max(buy1, -prices[i]);
+        sell1 = max(sell1, buy1 + prices[i]);
+        buy2 = max(buy2, sell1 - prices[i]);
+        sell2 = max(sell2, buy2 + prices[i]);
+    }
+
+    return sell2;
+}
+
+int main() {
+    vector&lt;int&gt; prices = {3,3,5,0,0,3,1,4};
+    cout << maxProfit(prices) << endl;  // 输出:6
+    return 0;
+}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 7: 股票买卖系列 - IV -->
+        <div class="slide">
+            <h1>股票买卖系列（四）</h1>
+            <div class="content">
+                <div class="code-example">
+                    <h3>问题4：买卖股票的最佳时机 IV（最多k次交易）</h3>
+                    <p class="problem-desc">
+                        最多完成k次交易，求最大利润。状态定义：dp[j][0]表示完成j次交易且当前不持股的最大利润，dp[j][1]表示完成j次交易且当前持股的最大利润。<br>
+                        <strong>优化：</strong>当k≥n/2时，相当于可以无限次交易（退化为问题2）
+                    </p>
+                    <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                    <pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+
+int maxProfit(int k, vector&lt;int&gt;& prices) {
+    if (prices.empty()) return 0;
+    int n = prices.size();
+
+    // 如果k >= n/2，相当于无限次交易
+    if (k >= n / 2) {
+        int profit = 0;
+        for (int i = 1; i < n; i++) {
+            profit += max(0, prices[i] - prices[i-1]);
+        }
+        return profit;
+    }
+
+    // dp[j][0] = 完成j次交易，当前不持股
+    // dp[j][1] = 完成j次交易，当前持股
+    vector&lt;vector&lt;int&gt;&gt; dp(k+1, vector&lt;int&gt;(2, 0));
+
+    for (int j = 0; j <= k; j++) {
+        dp[j][1] = -prices[0];
+    }
+
+    for (int i = 1; i < n; i++) {
+        for (int j = k; j >= 1; j--) {
+            dp[j][0] = max(dp[j][0], dp[j][1] + prices[i]);
+            dp[j][1] = max(dp[j][1], dp[j-1][0] - prices[i]);
+        }
+    }
+
+    return dp[k][0];
+}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 8: 打家劫舍系列 - I -->
+        <div class="slide">
+            <h1>打家劫舍系列（一）</h1>
+            <div class="content">
+                <div class="code-example">
+                    <h3>问题5：打家劫舍 I（线性）</h3>
+                    <p class="problem-desc">
+                        一排房屋，每家有一定金额。不能抢劫相邻的两家，求能抢到的最大金额。<br>
+                        <strong>示例：</strong>nums = [2,7,9,3,1]，最大金额为12（抢第1、3、5家：2+9+1=12）<br>
+                        <strong>状态转移：</strong>dp[i] = max(dp[i-1], dp[i-2] + nums[i])
+                    </p>
+                    <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                    <pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+
+int rob(vector&lt;int&gt;& nums) {
+    if (nums.empty()) return 0;
+    if (nums.size() == 1) return nums[0];
+
+    int prev2 = nums[0];
+    int prev1 = max(nums[0], nums[1]);
+
+    for (int i = 2; i < nums.size(); i++) {
+        int cur = max(prev1, prev2 + nums[i]);
+        prev2 = prev1;
+        prev1 = cur;
+    }
+
+    return prev1;
+}
+
+int main() {
+    vector&lt;int&gt; nums = {2,7,9,3,1};
+    cout << rob(nums) << endl;  // 输出:12
+    return 0;
+}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 9: 打家劫舍系列 - II -->
+        <div class="slide">
+            <h1>打家劫舍系列（二）</h1>
+            <div class="content">
+                <div class="code-example">
+                    <h3>问题6：打家劫舍 II（环形）</h3>
+                    <p class="problem-desc">
+                        房屋排成一圈，第一家和最后一家相邻，不能同时抢。需要分两种情况：<br>
+                        <strong>情况1：</strong>不抢第一家，可以抢最后一家（范围[1, n-1]）<br>
+                        <strong>情况2：</strong>可以抢第一家，不抢最后一家（范围[0, n-2]）<br>
+                        取两种情况的最大值。
+                    </p>
+                    <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                    <pre><code>int rob_circular(vector&lt;int&gt;& nums) {
+    if (nums.size() == 1) return nums[0];
+    if (nums.size() == 2) return max(nums[0], nums[1]);
+
+    auto robRange = [](vector&lt;int&gt;& nums, int start, int end) {
+        int prev2 = 0, prev1 = 0;
+
+        for (int i = start; i <= end; i++) {
+            int cur = max(prev1, prev2 + nums[i]);
+            prev2 = prev1;
+            prev1 = cur;
+        }
+
+        return prev1;
+    };
+
+    // 情况1：不抢第一家
+    int case1 = robRange(nums, 1, nums.size()-1);
+
+    // 情况2：不抢最后一家
+    int case2 = robRange(nums, 0, nums.size()-2);
+
+    return max(case1, case2);
+}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 10: 打家劫舍系列 - III -->
+        <div class="slide">
+            <h1>打家劫舍系列（三）</h1>
+            <div class="content">
+                <div class="code-example">
+                    <h3>问题7：打家劫舍 III（树形）</h3>
+                    <p class="problem-desc">
+                        房屋排列成二叉树结构，不能抢相连的两个节点。用树形DP解决，定义状态：<br>
+                        <strong>pair.first：</strong>不抢当前节点的最大金额<br>
+                        <strong>pair.second：</strong>抢当前节点的最大金额<br>
+                        递归处理左右子树，合并结果。
+                    </p>
+                    <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                    <pre><code>struct TreeNode {
+    int val;
+    TreeNode *left, *right;
+    TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}
+};
+
+pair&lt;int, int&gt; robTree(TreeNode* root) {
+    if (!root) return {0, 0};
+
+    auto [leftNo, leftYes] = robTree(root->left);
+    auto [rightNo, rightYes] = robTree(root->right);
+
+    // 不抢当前节点
+    int no = max(leftNo, leftYes) + max(rightNo, rightYes);
+
+    // 抢当前节点
+    int yes = root->val + leftNo + rightNo;
+
+    return {no, yes};
+}
+
+int rob(TreeNode* root) {
+    auto [no, yes] = robTree(root);
+    return max(no, yes);
+}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 11: 字符串DP - 编辑距离 -->
+        <div class="slide">
+            <h1>字符串DP：编辑距离</h1>
+            <div class="content">
+                <div class="code-example">
+                    <h3>问题8：编辑距离</h3>
+                    <p class="problem-desc">
+                        将字符串word1转换为word2，每次可以插入、删除或替换一个字符，求最少操作数。<br>
+                        <strong>示例：</strong>word1="horse", word2="ros"，最少需要3次操作<br>
+                        <strong>状态定义：</strong>dp[i][j]表示word1[0..i-1]转换为word2[0..j-1]的最少操作数
+                    </p>
+                    <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                    <pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;string&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+
+int minDistance(string word1, string word2) {
+    int m = word1.length();
+    int n = word2.length();
+
+    vector&lt;vector&lt;int&gt;&gt; dp(m+1, vector&lt;int&gt;(n+1));
+
+    // 初始化
+    for (int i = 0; i <= m; i++) dp[i][0] = i;
+    for (int j = 0; j <= n; j++) dp[0][j] = j;
+
+    // 状态转移
+    for (int i = 1; i <= m; i++) {
+        for (int j = 1; j <= n; j++) {
+            if (word1[i-1] == word2[j-1]) {
+                dp[i][j] = dp[i-1][j-1];
+            } else {
+                dp[i][j] = min({
+                    dp[i-1][j] + 1,    // 删除
+                    dp[i][j-1] + 1,    // 插入
+                    dp[i-1][j-1] + 1   // 替换
+                });
+            }
+        }
+    }
+
+    return dp[m][n];
+}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 12: 字符串DP - 正则表达式匹配 -->
+        <div class="slide">
+            <h1>字符串DP：正则表达式匹配</h1>
+            <div class="content">
+                <div class="code-example">
+                    <h3>问题9：正则表达式匹配</h3>
+                    <p class="problem-desc">
+                        实现正则表达式匹配，支持'.'（匹配任意单个字符）和'*'（匹配零个或多个前面的字符）。<br>
+                        <strong>状态定义：</strong>dp[i][j]表示s[0..i-1]是否匹配p[0..j-1]<br>
+                        <strong>关键：</strong>处理'*'时需要考虑匹配0次、1次或多次的情况
+                    </p>
+                    <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                    <pre><code>bool isMatch(string s, string p) {
+    int m = s.length();
+    int n = p.length();
+
+    vector&lt;vector&lt;bool&gt;&gt; dp(m+1, vector&lt;bool&gt;(n+1, false));
+    dp[0][0] = true;
+
+    // 初始化第一行(处理a*这种模式)
+    for (int j = 2; j <= n; j += 2) {
+        if (p[j-1] == '*') {
+            dp[0][j] = dp[0][j-2];
+        }
+    }
+
+    // 状态转移
+    for (int i = 1; i <= m; i++) {
+        for (int j = 1; j <= n; j++) {
+            if (p[j-1] == '*') {
+                // *匹配0次
+                dp[i][j] = dp[i][j-2];
+
+                // *匹配1次或多次
+                if (p[j-2] == s[i-1] || p[j-2] == '.') {
+                    dp[i][j] = dp[i][j] || dp[i-1][j];
+                }
+            } else {
+                // 普通字符或.
+                if (p[j-1] == s[i-1] || p[j-1] == '.') {
+                    dp[i][j] = dp[i-1][j-1];
+                }
+            }
+        }
+    }
+
+    return dp[m][n];
+}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 13: 字符串DP - 单词拆分 -->
+        <div class="slide">
+            <h1>字符串DP：单词拆分</h1>
+            <div class="content">
+                <div class="code-example">
+                    <h3>问题10：单词拆分</h3>
+                    <p class="problem-desc">
+                        给定字符串s和单词字典wordDict，判断s是否可以被拆分成字典中的单词（可以重复使用）。<br>
+                        <strong>示例：</strong>s="leetcode", wordDict=["leet","code"]，返回true<br>
+                        <strong>状态定义：</strong>dp[i]表示s[0..i-1]是否可以被拆分
+                    </p>
+                    <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                    <pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;string&gt;
+#include &lt;unordered_set&gt;
+using namespace std;
+
+bool wordBreak(string s, vector&lt;string&gt;& wordDict) {
+    unordered_set&lt;string&gt; wordSet(wordDict.begin(), wordDict.end());
+    int n = s.length();
+    vector&lt;bool&gt; dp(n+1, false);
+    dp[0] = true;
+
+    for (int i = 1; i <= n; i++) {
+        for (int j = 0; j < i; j++) {
+            if (dp[j] && wordSet.count(s.substr(j, i-j))) {
+                dp[i] = true;
+                break;
+            }
+        }
+    }
+
+    return dp[n];
+}
+
+int main() {
+    string s = "leetcode";
+    vector&lt;string&gt; wordDict = {"leet", "code"};
+    cout << (wordBreak(s, wordDict) ? "true" : "false") << endl;
+    return 0;
+}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 14: 二维DP - 最大正方形 -->
+        <div class="slide">
+            <h1>二维DP：最大正方形</h1>
+            <div class="content">
+                <div class="code-example">
+                    <h3>问题11：最大正方形</h3>
+                    <p class="problem-desc">
+                        在01矩阵中找到只包含1的最大正方形，返回其面积。<br>
+                        <strong>状态定义：</strong>dp[i][j]表示以(i,j)为右下角的最大正方形边长<br>
+                        <strong>状态转移：</strong>dp[i][j] = min(dp[i-1][j], dp[i][j-1], dp[i-1][j-1]) + 1
+                    </p>
+                    <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                    <pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+
+int maximalSquare(vector&lt;vector&lt;char&gt;&gt;& matrix) {
+    if (matrix.empty()) return 0;
+
+    int n = matrix.size();
+    int m = matrix[0].size();
+    vector&lt;vector&lt;int&gt;&gt; dp(n+1, vector&lt;int&gt;(m+1, 0));
+    int maxSide = 0;
+
+    for (int i = 1; i <= n; i++) {
+        for (int j = 1; j <= m; j++) {
+            if (matrix[i-1][j-1] == '1') {
+                dp[i][j] = min({dp[i-1][j], dp[i][j-1], dp[i-1][j-1]}) + 1;
+                maxSide = max(maxSide, dp[i][j]);
+            }
+        }
+    }
+
+    return maxSide * maxSide;
+}
+
+int main() {
+    vector&lt;vector&lt;char&gt;&gt; matrix = {
+        {'1','0','1','0','0'},
+        {'1','0','1','1','1'},
+        {'1','1','1','1','1'},
+        {'1','0','0','1','0'}
+    };
+    cout << maximalSquare(matrix) << endl;  // 输出:4
+    return 0;
+}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 15: 二维DP - 俄罗斯套娃信封 -->
+        <div class="slide">
+            <h1>二维DP：俄罗斯套娃信封</h1>
+            <div class="content">
+                <div class="code-example">
+                    <h3>问题12：俄罗斯套娃信封</h3>
+                    <p class="problem-desc">
+                        给定信封数组，每个信封[w,h]表示宽和高。小信封可以放入大信封中（宽高都严格小）。求最多能套多少个信封。<br>
+                        <strong>思路：</strong>按宽度升序排序（宽度相同按高度降序），然后对高度求LIS<br>
+                        <strong>为什么高度降序？</strong>防止宽度相同的信封被计入同一个序列
+                    </p>
+                    <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                    <pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+
+int maxEnvelopes(vector&lt;vector&lt;int&gt;&gt;& envelopes) {
+    // 按宽度升序,宽度相同按高度降序
+    sort(envelopes.begin(), envelopes.end(),
+         [](auto& a, auto& b) {
+             return a[0] < b[0] || (a[0] == b[0] && a[1] > b[1]);
+         });
+
+    // 对高度做LIS(二分查找优化)
+    vector&lt;int&gt; lis;
+    for (auto& e : envelopes) {
+        int h = e[1];
+        auto it = lower_bound(lis.begin(), lis.end(), h);
+        if (it == lis.end()) {
+            lis.push_back(h);
+        } else {
+            *it = h;
+        }
+    }
+
+    return lis.size();
+}
+
+int main() {
+    vector&lt;vector&lt;int&gt;&gt; envelopes = {{5,4},{6,4},{6,7},{2,3}};
+    cout << maxEnvelopes(envelopes) << endl;  // 输出:3
+    return 0;
+}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 16: DP问题分析方法 -->
+        <div class="slide">
+            <h1>DP问题分析方法</h1>
+            <div class="content">
+                <div class="summary-box">
+                    <h3>步骤1：识别DP特征</h3>
+                    <ul>
+                        <li><strong>最优子结构：</strong>问题的最优解包含子问题的最优解</li>
+                        <li><strong>重叠子问题：</strong>相同子问题被多次计算</li>
+                        <li><strong>无后效性：</strong>当前状态不受未来状态影响</li>
+                    </ul>
+
+                    <h3>步骤2：定义状态</h3>
+                    <ul>
+                        <li>确定维度（1维、2维、多维）</li>
+                        <li>明确含义（每个维度表示什么）</li>
+                        <li>考虑边界（初始状态和特殊情况）</li>
+                    </ul>
+
+                    <h3>步骤3：推导转移方程</h3>
+                    <ul>
+                        <li>列举决策（当前状态可以从哪些状态转移来）</li>
+                        <li>写出方程（状态转移的数学表达式）</li>
+                        <li>检查正确性（验证边界和特殊情况）</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 17: 状态设计技巧 -->
+        <div class="slide">
+            <h1>状态设计技巧</h1>
+            <div class="content">
+                <div class="example-box">
+                    <h3>技巧1：增加维度记录额外信息</h3>
+                    <p><code>dp[i][j][k]</code> - i位置，j状态，k约束</p>
+                </div>
+
+                <div class="example-box">
+                    <h3>技巧2：用状态表示"是否"</h3>
+                    <p><code>dp[i][0/1]</code> - 0表示不选，1表示选</p>
+                </div>
+
+                <div class="example-box">
+                    <h3>技巧3：记录最优决策位置</h3>
+                    <p><code>dp[i] + choice[i]</code></p>
+                </div>
+
+                <div class="example-box">
+                    <h3>技巧4：前缀/后缀结合</h3>
+                    <p><code>left[i] + right[i]</code></p>
+                </div>
+
+                <div class="example-box">
+                    <h3>技巧5：正向和反向DP</h3>
+                    <p><code>forward[i] + backward[i]</code></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 18: 常见错误分析 -->
+        <div class="slide">
+            <h1>常见错误分析</h1>
+            <div class="content">
+                <div class="highlight">
+                    <h3>错误1：状态定义不完整</h3>
+                    <p><strong>错误：</strong>只记录最大利润，忘记记录是否持股</p>
+                    <p><strong>正确：</strong>dp[i][0]不持股，dp[i][1]持股</p>
+                </div>
+
+                <div class="highlight">
+                    <h3>错误2：边界条件遗漏</h3>
+                    <p><strong>错误：</strong>没有处理第一天的情况</p>
+                    <p><strong>正确：</strong>初始化dp[0]，然后从i=1开始循环</p>
+                </div>
+
+                <div class="highlight">
+                    <h3>错误3：转移方向错误</h3>
+                    <p><strong>错误：</strong>01背包使用正序遍历</p>
+                    <p><strong>正确：</strong>01背包必须倒序遍历（避免重复使用）</p>
+                </div>
+
+                <div class="highlight">
+                    <h3>错误4：溢出问题</h3>
+                    <p><strong>错误：</strong>使用int可能溢出</p>
+                    <p><strong>正确：</strong>使用long long或对结果取模</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 19: 课堂练习 -->
+        <div class="slide">
+            <h1>课堂练习</h1>
+            <div class="content">
+                <div class="example-box">
+                    <h3>练习1：最长公共子序列（LCS）</h3>
+                    <p>给定两个字符串，求最长公共子序列的长度。</p>
+                    <p><strong>提示：</strong>定义dp[i][j]表示s1[0..i-1]和s2[0..j-1]的LCS长度</p>
+                </div>
+
+                <div class="example-box">
+                    <h3>练习2：不同的二叉搜索树</h3>
+                    <p>给定n，求有多少种不同的BST。</p>
+                    <p><strong>提示：</strong>卡特兰数，dp[i] = Σ dp[j] × dp[i-j-1]</p>
+                </div>
+
+                <div class="example-box">
+                    <h3>练习3：分割回文串II</h3>
+                    <p>求将字符串分割成回文串的最少分割次数。</p>
+                    <p><strong>提示：</strong>先预处理回文串判断，再DP求最少分割</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 20: 课后作业 - 基础题 -->
+        <div class="slide">
+            <h1>课后作业：基础题</h1>
+            <div class="content">
+                <h3>必做题</h3>
+                <ul style="font-size: 1.1em;">
+                    <li><strong>LeetCode 70：爬楼梯</strong>
+                        <br>难度：简单 | 知识点：线性DP
+                        <br>链接：https://leetcode.cn/problems/climbing-stairs/
+                    </li>
+                    <li><strong>LeetCode 64：最小路径和</strong>
+                        <br>难度：中等 | 知识点：网格DP
+                        <br>链接：https://leetcode.cn/problems/minimum-path-sum/
+                    </li>
+                    <li><strong>LeetCode 62：不同路径</strong>
+                        <br>难度：中等 | 知识点：路径计数DP
+                        <br>链接：https://leetcode.cn/problems/unique-paths/
+                    </li>
+                    <li><strong>LeetCode 91：解码方法</strong>
+                        <br>难度：中等 | 知识点：线性DP
+                        <br>链接：https://leetcode.cn/problems/decode-ways/
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 21: 课后作业 - 进阶题 -->
+        <div class="slide">
+            <h1>课后作业：进阶题和挑战题</h1>
+            <div class="content">
+                <h3>进阶题</h3>
+                <ul style="font-size: 1.1em;">
+                    <li><strong>LeetCode 72：编辑距离</strong> - 难度：困难 | 字符串DP</li>
+                    <li><strong>LeetCode 1143：最长公共子序列</strong> - 难度：中等 | 双序列DP</li>
+                    <li><strong>LeetCode 10：正则表达式匹配</strong> - 难度：困难 | 字符串DP</li>
+                    <li><strong>LeetCode 139：单词拆分</strong> - 难度：中等 | 字符串DP</li>
+                </ul>
+
+                <h3 style="margin-top: 30px;">挑战题</h3>
+                <ul style="font-size: 1.1em;">
+                    <li><strong>LeetCode 887：鸡蛋掉落</strong> - 难度：困难 | DP+二分</li>
+                    <li><strong>LeetCode 44：通配符匹配</strong> - 难度：困难 | 字符串DP</li>
+                    <li><strong>LeetCode 97：交错字符串</strong> - 难度：中等 | 双序列DP</li>
+                    <li><strong>LeetCode 132：分割回文串II</strong> - 难度：困难 | 区间DP</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 22: 重点总结 -->
+        <div class="slide">
+            <h1>重点总结</h1>
+            <div class="content">
+                <div class="summary-box">
+                    <h3>DP核心要点</h3>
+                    <ul style="font-size: 1.2em;">
+                        <li><strong>状态定义：</strong>明确、完整、无后效性</li>
+                        <li><strong>转移方程：</strong>正确、高效</li>
+                        <li><strong>边界条件：</strong>全面、准确</li>
+                        <li><strong>优化技巧：</strong>空间优化（滚动数组）、时间优化</li>
+                        <li><strong>代码实现：</strong>清晰、简洁、健壮</li>
+                    </ul>
+                </div>
+
+                <div class="highlight" style="margin-top: 30px;">
+                    <h3>提高建议</h3>
+                    <ol style="font-size: 1.1em;">
+                        <li>多做题，多总结，积累经验</li>
+                        <li>理解本质，不死记硬背</li>
+                        <li>掌握分析方法，举一反三</li>
+                        <li>学会优化技巧，提升效率</li>
+                        <li>培养代码能力，注重细节</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 23: DP知识体系总结 -->
+        <div class="slide">
+            <h1>DP知识体系总结</h1>
+            <div class="content">
+                <table>
+                    <tr>
+                        <th>DP类型</th>
+                        <th>代表问题</th>
+                        <th>状态维度</th>
+                        <th>难度</th>
+                        <th>优化方法</th>
+                    </tr>
+                    <tr>
+                        <td>线性DP</td>
+                        <td>LIS, LCS</td>
+                        <td>1-2维</td>
+                        <td>基础</td>
+                        <td>滚动数组</td>
+                    </tr>
+                    <tr>
+                        <td>背包DP</td>
+                        <td>01背包, 完全背包</td>
+                        <td>2维</td>
+                        <td>基础-中等</td>
+                        <td>滚动数组, 二进制优化</td>
+                    </tr>
+                    <tr>
+                        <td>区间DP</td>
+                        <td>石子合并</td>
+                        <td>2维</td>
+                        <td>中等</td>
+                        <td>四边形不等式</td>
+                    </tr>
+                    <tr>
+                        <td>树形DP</td>
+                        <td>树的直径</td>
+                        <td>树上状态</td>
+                        <td>中等-困难</td>
+                        <td>换根DP</td>
+                    </tr>
+                    <tr>
+                        <td>状态压缩DP</td>
+                        <td>TSP</td>
+                        <td>状态压缩</td>
+                        <td>困难</td>
+                        <td>预处理</td>
+                    </tr>
+                    <tr>
+                        <td>计数DP</td>
+                        <td>路径计数</td>
+                        <td>1-2维</td>
+                        <td>中等</td>
+                        <td>组合数学</td>
+                    </tr>
+                    <tr>
+                        <td>数位DP</td>
+                        <td>数字统计</td>
+                        <td>数位状态</td>
+                        <td>困难</td>
+                        <td>记忆化搜索</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- Slide 24: 下节预告 -->
+        <div class="slide">
+            <h1>下节预告</h1>
+            <div class="content" style="text-align: center; padding-top: 80px;">
+                <h2 style="font-size: 2.5em; color: #667eea; border: none;">第60课</h2>
+                <h3 style="font-size: 2em; margin-top: 30px;">并查集</h3>
+                <div class="summary-box" style="margin-top: 50px; text-align: left;">
+                    <p style="font-size: 1.2em;">下节课我们将学习：</p>
+                    <ul style="font-size: 1.1em;">
+                        <li>并查集的基本概念和应用场景</li>
+                        <li>路径压缩和按秩合并优化</li>
+                        <li>连通性问题的高效解决</li>
+                        <li>并查集的经典应用题</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 25: Q&A -->
+        <div class="slide">
+            <div style="text-align: center; padding: 100px 0;">
+                <h1 style="font-size: 4em; margin-bottom: 50px;">Q & A</h1>
+                <h2 style="font-size: 2em; color: #764ba2; border: none;">答疑时间</h2>
+                <p style="font-size: 1.3em; color: #666; margin-top: 50px;">有任何问题，欢迎提问！</p>
+            </div>
+        </div>
+
+        <!-- Slide 26: 结束页 -->
+        <div class="slide">
+            <div style="text-align: center; padding: 100px 0;">
+                <h1 style="font-size: 3.5em; margin-bottom: 30px;">感谢学习！</h1>
+                <p style="font-size: 1.5em; color: #666; margin-top: 50px;">勤加练习，熟能生巧</p>
+                <p style="font-size: 1.2em; color: #999; margin-top: 30px;">记得完成课后作业哦~</p>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="navigation">
+            <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">上一页</button>
+            <span class="page-indicator">
+                <span id="currentSlide">1</span> / <span id="totalSlides">26</span>
+            </span>
+            <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">下一页</button>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+
+        document.getElementById('totalSlides').textContent = totalSlides;
+
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + totalSlides) % totalSlides;
+            slides[currentSlide].classList.add('active');
+
+            document.getElementById('currentSlide').textContent = currentSlide + 1;
+
+            document.getElementById('prevBtn').disabled = currentSlide === 0;
+            document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+        }
+
+        function changeSlide(direction) {
+            showSlide(currentSlide + direction);
+        }
+
+        function toggleCode(button) {
+            const codeBlock = button.nextElementSibling;
+            if (codeBlock.style.display === 'none' || codeBlock.style.display === '') {
+                codeBlock.style.display = 'block';
+                button.textContent = '隐藏代码 ▲';
+            } else {
+                codeBlock.style.display = 'none';
+                button.textContent = '显示代码 ▼';
+            }
+        }
+
+        // 键盘控制
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'ArrowLeft') {
+                if (currentSlide > 0) changeSlide(-1);
+            } else if (event.key === 'ArrowRight') {
+                if (currentSlide < totalSlides - 1) changeSlide(1);
+            }
+        });
+
+        // 初始化
+        showSlide(0);
+    </script>
+</body>
+</html>

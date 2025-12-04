@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第32课 - 搜索优化与剪枝</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .slide {
+            display: none;
+            padding: 60px;
+            min-height: 600px;
+            animation: fadeIn 0.5s;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        h2 {
+            color: #764ba2;
+            font-size: 2em;
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        h3 {
+            color: #667eea;
+            font-size: 1.5em;
+            margin-top: 25px;
+            margin-bottom: 15px;
+        }
+
+        p, li {
+            font-size: 1.1em;
+            line-height: 1.8;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        ul, ol {
+            margin-left: 30px;
+            margin-bottom: 20px;
+        }
+
+        .code-example {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .problem-desc {
+            background: #f0f4ff;
+            padding: 15px;
+            border-left: 4px solid #667eea;
+            margin: 10px 0;
+            border-radius: 5px;
+            font-size: 1.05em;
+            line-height: 1.6;
+        }
+
+        .show-code-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            margin: 10px 0;
+            transition: background 0.3s;
+        }
+
+        .show-code-btn:hover {
+            background: #764ba2;
+        }
+
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin-top: 10px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.95em;
+            line-height: 1.5;
+        }
+
+        .highlight {
+            background: #fff3cd;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+
+        .important {
+            background: #f8d7da;
+            padding: 15px;
+            border-left: 4px solid #dc3545;
+            border-radius: 5px;
+            margin: 15px 0;
+        }
+
+        .tip {
+            background: #d1ecf1;
+            padding: 15px;
+            border-left: 4px solid #17a2b8;
+            border-radius: 5px;
+            margin: 15px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 60px;
+            background: #f8f9fa;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .nav-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background 0.3s;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            background: #764ba2;
+        }
+
+        .nav-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .page-number {
+            color: #667eea;
+            font-size: 1.1em;
+            font-weight: bold;
+            position: absolute;
+            top: 20px;
+            right: 60px;
+        }
+
+        .cover {
+            text-align: center;
+            padding: 100px 60px;
+        }
+
+        .cover h1 {
+            font-size: 3.5em;
+            margin-bottom: 20px;
+        }
+
+        .cover p {
+            font-size: 1.5em;
+            color: #666;
+        }
+
+        .objectives {
+            background: #f0f4ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .objectives li {
+            margin: 10px 0;
+        }
+
+        .practice {
+            background: #fff3cd;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .summary-box {
+            background: #d4edda;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 5px solid #28a745;
+            margin: 20px 0;
+        }
+
+        .homework {
+            background: #f8d7da;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .homework h3 {
+            color: #dc3545;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="page-number" id="pageNumber">1 / 25</div>
+
+        <!-- Slide 1: 封面 -->
+        <div class="slide active">
+            <div class="cover">
+                <h1>第32课</h1>
+                <h1>搜索优化与剪枝</h1>
+                <p>Search Optimization and Pruning</p>
+                <p style="margin-top: 50px; font-size: 1.2em;">CSP-J课程 · 第二阶段</p>
+            </div>
+        </div>
+
+        <!-- Slide 2: 课程目标 -->
+        <div class="slide">
+            <h2>课程目标</h2>
+            <div class="objectives">
+                <ul>
+                    <li><strong>理解剪枝的基本思想</strong> - 掌握如何通过剪枝减少搜索空间</li>
+                    <li><strong>掌握可行性剪枝</strong> - 学会判断和跳过不可行的分支</li>
+                    <li><strong>掌握最优性剪枝</strong> - 学会利用最优解信息进行剪枝</li>
+                    <li><strong>理解记忆化搜索</strong> - 掌握避免重复计算的技巧</li>
+                    <li><strong>掌握搜索顺序优化</strong> - 学会通过合理顺序提高效率</li>
+                    <li><strong>能够分析剪枝效果</strong> - 评估不同剪枝策略的优化效果</li>
+                </ul>
+            </div>
+            <div class="tip">
+                <strong>核心思想：</strong>剪枝就像修剪树枝一样，去掉那些不会结果的分支，让搜索更加高效！
+            </div>
+        </div>
+
+        <!-- Slide 3: 剪枝基本概念 -->
+        <div class="slide">
+            <h2>一、剪枝基本概念</h2>
+            <h3>什么是剪枝（Pruning）？</h3>
+            <p>在搜索过程中，<span class="highlight">提前判断某些分支不可能产生最优解或可行解</span>，直接跳过这些分支。</p>
+
+            <h3>剪枝的目的</h3>
+            <ul>
+                <li>减少搜索空间</li>
+                <li>提高搜索效率</li>
+                <li>节省时间和内存</li>
+            </ul>
+
+            <h3>剪枝的分类</h3>
+            <table>
+                <tr>
+                    <th>剪枝类型</th>
+                    <th>描述</th>
+                    <th>应用场景</th>
+                </tr>
+                <tr>
+                    <td><strong>可行性剪枝</strong></td>
+                    <td>当前状态不可能得到可行解</td>
+                    <td>约束条件检查</td>
+                </tr>
+                <tr>
+                    <td><strong>最优性剪枝</strong></td>
+                    <td>当前状态不可能得到更优解</td>
+                    <td>优化问题</td>
+                </tr>
+                <tr>
+                    <td><strong>重复性剪枝</strong></td>
+                    <td>避免重复搜索相同状态</td>
+                    <td>记忆化搜索</td>
+                </tr>
+                <tr>
+                    <td><strong>顺序剪枝</strong></td>
+                    <td>通过合理搜索顺序减少分支</td>
+                    <td>启发式搜索</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Slide 4: 可行性剪枝 - 概念 -->
+        <div class="slide">
+            <h2>二、可行性剪枝</h2>
+            <h3>基本思想</h3>
+            <p>判断当前状态是否满足<span class="highlight">约束条件</span>，不满足则直接返回，不再继续搜索。</p>
+
+            <div class="important">
+                <strong>关键点：</strong>尽早检查约束条件，在搜索树的上层就剪掉不可行分支！
+            </div>
+
+            <h3>典型应用场景</h3>
+            <ul>
+                <li><strong>N皇后问题：</strong>检查皇后放置是否冲突</li>
+                <li><strong>数独问题：</strong>检查数字是否合法</li>
+                <li><strong>图的着色：</strong>检查颜色是否冲突</li>
+                <li><strong>任务分配：</strong>检查资源是否充足</li>
+            </ul>
+
+            <div class="tip">
+                <strong>优化技巧：</strong>使用辅助数组或位运算，将可行性检查的时间复杂度从O(n)降到O(1)！
+            </div>
+        </div>
+
+        <!-- Slide 5: N皇后可行性剪枝 -->
+        <div class="slide">
+            <h2>可行性剪枝示例：N皇后问题</h2>
+            <div class="code-example">
+                <h3>示例1：N皇后优化版本</h3>
+                <p class="problem-desc">
+                    <strong>问题描述：</strong>在N×N的棋盘上放置N个皇后，使得任意两个皇后都不能互相攻击（即不能在同一行、同一列或同一对角线上）。使用数组标记法进行可行性剪枝，将检查时间从O(n)优化到O(1)。
+                    <br><br>
+                    <strong>输入：</strong>整数n，表示棋盘大小
+                    <br>
+                    <strong>输出：</strong>所有可行的皇后放置方案
+                    <br><br>
+                    <strong>优化思路：</strong>使用三个布尔数组分别记录列、主对角线、副对角线的占用情况，实现O(1)的冲突检查。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>#include &lt;iostream&gt;
+using namespace std;
+
+bool cols[20];      // 列标记
+bool diag1[40];     // 主对角线标记 (row + col)
+bool diag2[40];     // 副对角线标记 (row - col + n)
+int count = 0;
+
+void backtrack(int row, int n) {
+    if (row == n) {
+        count++;  // 找到一个解
+        return;
+    }
+
+    for (int col = 0; col < n; col++) {
+        int d1 = row + col;       // 主对角线编号
+        int d2 = row - col + n;   // 副对角线编号
+
+        // 可行性剪枝：O(1)判断是否冲突
+        if (cols[col] || diag1[d1] || diag2[d2]) {
+            continue;  // 跳过不可行的位置
+        }
+
+        // 标记占用
+        cols[col] = diag1[d1] = diag2[d2] = true;
+
+        backtrack(row + 1, n);
+
+        // 恢复标记
+        cols[col] = diag1[d1] = diag2[d2] = false;
+    }
+}
+
+int main() {
+    int n = 8;
+    backtrack(0, n);
+    cout << n << "皇后问题解的个数: " << count << endl;
+    return 0;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 6: 最优性剪枝 - 概念 -->
+        <div class="slide">
+            <h2>三、最优性剪枝</h2>
+            <h3>基本思想</h3>
+            <p>在搜索过程中<span class="highlight">维护当前最优解</span>，如果当前分支不可能产生更优解，则剪枝。</p>
+
+            <div class="important">
+                <strong>核心要点：</strong>
+                <ul>
+                    <li>维护全局最优解（bestSolution）</li>
+                    <li>估算当前分支的最好可能结果</li>
+                    <li>如果当前 ≥ best，直接剪枝</li>
+                </ul>
+            </div>
+
+            <h3>典型应用场景</h3>
+            <ul>
+                <li><strong>旅行商问题（TSP）：</strong>当前路径长度已超过最优解</li>
+                <li><strong>背包问题：</strong>剩余容量无法获得更优价值</li>
+                <li><strong>组合优化：</strong>当前步数已不可能更少</li>
+            </ul>
+
+            <div class="tip">
+                <strong>技巧：</strong>越早找到较优解，剪枝效果越好！可以先用贪心算法找一个初始解。
+            </div>
+        </div>
+
+        <!-- Slide 7: 最优性剪枝示例1 -->
+        <div class="slide">
+            <h2>最优性剪枝示例：数字组合</h2>
+            <div class="code-example">
+                <h3>示例2：最少数字组合</h3>
+                <p class="problem-desc">
+                    <strong>问题描述：</strong>给定一个正整数数组nums和目标值target，找出所有和为target的组合中，使用数字个数最少的方案。数组中的数字可以重复使用。
+                    <br><br>
+                    <strong>输入：</strong>nums = {2, 3, 5}, target = 8
+                    <br>
+                    <strong>输出：</strong>最少使用数字个数（例如：5+3=8，需要2个数字）
+                    <br><br>
+                    <strong>剪枝策略：</strong>
+                    <br>1. 维护全局最优解bestCount
+                    <br>2. 当前路径长度 ≥ bestCount时剪枝
+                    <br>3. 剩余数字不够时剪枝
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;climits&gt;
+using namespace std;
+
+int bestCount = INT_MAX;
+vector&lt;int&gt; path;
+
+void backtrack(vector&lt;int&gt;& nums, int target, int start) {
+    if (target == 0) {
+        bestCount = min(bestCount, (int)path.size());
+        return;
+    }
+
+    // 最优性剪枝1：当前已经不可能更优
+    if (path.size() >= bestCount) {
+        return;
+    }
+
+    // 最优性剪枝2：剩余数字不够
+    if (target > 0 && start >= nums.size()) {
+        return;
+    }
+
+    for (int i = start; i < nums.size(); i++) {
+        if (nums[i] > target) continue;
+
+        path.push_back(nums[i]);
+        backtrack(nums, target - nums[i], i);
+        path.pop_back();
+    }
+}
+
+int main() {
+    vector&lt;int&gt; nums = {2, 3, 5};
+    int target = 8;
+    backtrack(nums, target, 0);
+    cout << "最少使用数字个数: " << bestCount << endl;
+    return 0;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 8: 最优性剪枝示例2 -->
+        <div class="slide">
+            <h2>最优性剪枝示例：旅行商问题</h2>
+            <div class="code-example">
+                <h3>示例3：旅行商问题（TSP）</h3>
+                <p class="problem-desc">
+                    <strong>问题描述：</strong>一个旅行商要访问n个城市，每两个城市之间有已知的距离。从起点出发，访问所有城市恰好一次后返回起点，求最短路径长度。
+                    <br><br>
+                    <strong>输入：</strong>城市数量n和距离矩阵dist[i][j]
+                    <br>
+                    <strong>输出：</strong>最短路径的总距离
+                    <br><br>
+                    <strong>剪枝策略：</strong>
+                    <br>1. 维护全局最短距离bestDist
+                    <br>2. 当前路径距离已超过bestDist时立即剪枝
+                    <br>3. 这样可以大幅减少搜索空间
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>#include &lt;iostream&gt;
+#include &lt;climits&gt;
+using namespace std;
+
+int n;
+int dist[20][20];   // 距离矩阵
+bool visited[20];
+int bestDist = INT_MAX;
+
+void tsp(int cur, int count, int currentDist) {
+    if (count == n) {
+        // 回到起点
+        bestDist = min(bestDist, currentDist + dist[cur][0]);
+        return;
+    }
+
+    // 最优性剪枝：当前距离已经超过最优解
+    if (currentDist >= bestDist) {
+        return;  // 不可能更优，直接返回
+    }
+
+    for (int i = 0; i < n; i++) {
+        if (!visited[i]) {
+            visited[i] = true;
+            tsp(i, count + 1, currentDist + dist[cur][i]);
+            visited[i] = false;
+        }
+    }
+}
+
+int main() {
+    n = 4;
+    // 初始化距离矩阵...
+    visited[0] = true;
+    tsp(0, 1, 0);
+    cout << "最短路径长度: " << bestDist << endl;
+    return 0;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 9: 记忆化搜索 - 概念 -->
+        <div class="slide">
+            <h2>四、记忆化搜索</h2>
+            <h3>基本思想</h3>
+            <p>将<span class="highlight">已经计算过的状态结果保存</span>起来，避免重复计算。</p>
+
+            <div class="important">
+                <strong>记忆化 vs 普通递归：</strong>
+                <ul>
+                    <li><strong>普通递归：</strong>相同状态可能被计算多次</li>
+                    <li><strong>记忆化搜索：</strong>每个状态只计算一次</li>
+                    <li><strong>效果：</strong>时间复杂度从指数级降到多项式级</li>
+                </ul>
+            </div>
+
+            <h3>实现方法</h3>
+            <table>
+                <tr>
+                    <th>存储方式</th>
+                    <th>适用场景</th>
+                    <th>优缺点</th>
+                </tr>
+                <tr>
+                    <td><strong>数组</strong></td>
+                    <td>状态空间小且连续</td>
+                    <td>快速，但占用空间固定</td>
+                </tr>
+                <tr>
+                    <td><strong>map</strong></td>
+                    <td>状态空间大或离散</td>
+                    <td>灵活，但查询稍慢</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Slide 10: 记忆化搜索示例 -->
+        <div class="slide">
+            <h2>记忆化搜索示例：斐波那契数列</h2>
+            <div class="code-example">
+                <h3>示例4：斐波那契数列优化</h3>
+                <p class="problem-desc">
+                    <strong>问题描述：</strong>计算斐波那契数列的第n项，其中fib(n) = fib(n-1) + fib(n-2)，fib(0)=0, fib(1)=1。
+                    <br><br>
+                    <strong>输入：</strong>整数n (n ≤ 40)
+                    <br>
+                    <strong>输出：</strong>第n项斐波那契数
+                    <br><br>
+                    <strong>对比分析：</strong>
+                    <br>• 普通递归：O(2^n)，n=40时需要数十亿次计算
+                    <br>• 记忆化搜索：O(n)，n=40时只需40次计算
+                    <br>• 性能提升：从指数级优化到线性级！
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>#include &lt;iostream&gt;
+#include &lt;cstring&gt;
+using namespace std;
+
+// 普通递归：O(2^n) - 效率低
+int fib(int n) {
+    if (n <= 1) return n;
+    return fib(n - 1) + fib(n - 2);
+}
+
+// 记忆化搜索：O(n) - 高效
+int memo[100];
+
+int fibMemo(int n) {
+    if (n <= 1) return n;
+
+    // 如果已经计算过，直接返回
+    if (memo[n] != -1) {
+        return memo[n];
+    }
+
+    // 计算并保存结果
+    memo[n] = fibMemo(n - 1) + fibMemo(n - 2);
+    return memo[n];
+}
+
+int main() {
+    memset(memo, -1, sizeof(memo));
+
+    int n = 40;
+    cout << "fib(" << n << ") = " << fibMemo(n) << endl;
+
+    // 对比：普通递归在n=40时会非常慢
+    // cout << fib(40) << endl;  // 不推荐运行
+
+    return 0;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 11: 记忆化搜索示例2 -->
+        <div class="slide">
+            <h2>记忆化搜索示例：最长递增子序列</h2>
+            <div class="code-example">
+                <h3>示例5：最长递增子序列（LIS）</h3>
+                <p class="problem-desc">
+                    <strong>问题描述：</strong>给定一个整数数组，找出其中最长的严格递增子序列的长度。子序列是由数组派生而来的序列，删除（或不删除）数组中的元素而不改变其余元素的顺序。
+                    <br><br>
+                    <strong>输入：</strong>数组 arr[] = {10, 9, 2, 5, 3, 7, 101, 18}
+                    <br>
+                    <strong>输出：</strong>4（最长递增子序列是 [2,3,7,101]）
+                    <br><br>
+                    <strong>思路：</strong>memo[i]表示以arr[i]结尾的最长递增子序列长度，通过记忆化避免重复计算。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>#include &lt;iostream&gt;
+#include &lt;cstring&gt;
+using namespace std;
+
+int arr[1005];
+int memo[1005];
+int n;
+
+// memo[i] 表示以i结尾的最长递增子序列长度
+int dfs(int i) {
+    // 如果已经计算过，直接返回
+    if (memo[i] != -1) {
+        return memo[i];
+    }
+
+    memo[i] = 1;  // 至少包含自己
+
+    // 尝试接在之前的递增序列后面
+    for (int j = 0; j < i; j++) {
+        if (arr[j] < arr[i]) {
+            memo[i] = max(memo[i], dfs(j) + 1);
+        }
+    }
+
+    return memo[i];
+}
+
+int main() {
+    n = 8;
+    int input[] = {10, 9, 2, 5, 3, 7, 101, 18};
+    for (int i = 0; i < n; i++) arr[i] = input[i];
+
+    memset(memo, -1, sizeof(memo));
+
+    int maxLen = 0;
+    for (int i = 0; i < n; i++) {
+        maxLen = max(maxLen, dfs(i));
+    }
+
+    cout << "最长递增子序列长度: " << maxLen << endl;
+    return 0;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 12: 排除等效冗余 -->
+        <div class="slide">
+            <h2>五、排除等效冗余</h2>
+            <h3>基本思想</h3>
+            <p>在搜索过程中<span class="highlight">避免生成重复的解</span>，通过限制搜索顺序或跳过重复元素来实现。</p>
+
+            <h3>典型场景</h3>
+            <div class="important">
+                <strong>1. 组合问题（避免重复组合）</strong>
+                <ul>
+                    <li>使用start参数，确保后续只选择start之后的元素</li>
+                    <li>例如：从[1,2,3]中选2个数，只生成[1,2]、[1,3]、[2,3]，不生成[2,1]</li>
+                </ul>
+            </div>
+
+            <div class="tip">
+                <strong>2. 有重复元素的数组</strong>
+                <ul>
+                    <li>先对数组排序</li>
+                    <li>跳过相同层级的重复元素：if (i > start && nums[i] == nums[i-1]) continue;</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 13: 排除等效冗余示例 -->
+        <div class="slide">
+            <h2>排除等效冗余示例</h2>
+            <div class="code-example">
+                <h3>示例6：避免重复组合</h3>
+                <p class="problem-desc">
+                    <strong>问题描述：</strong>从数组nums中选出k个数的所有组合。注意是组合不是排列，[1,2]和[2,1]视为同一个组合。
+                    <br><br>
+                    <strong>输入：</strong>nums = {1, 2, 3, 4}, k = 2
+                    <br>
+                    <strong>输出：</strong>所有2个数的组合：[1,2]、[1,3]、[1,4]、[2,3]、[2,4]、[3,4]
+                    <br><br>
+                    <strong>关键技巧：</strong>使用start参数，确保每次只选择start及之后的元素，避免生成[2,1]这样的重复组合。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+using namespace std;
+
+vector&lt;vector&lt;int&gt;&gt; result;
+vector&lt;int&gt; path;
+
+void backtrack(vector&lt;int&gt;& nums, int k, int start) {
+    if (path.size() == k) {
+        result.push_back(path);
+        return;
+    }
+
+    // 从start开始，避免重复组合
+    for (int i = start; i < nums.size(); i++) {
+        path.push_back(nums[i]);
+        backtrack(nums, k, i + 1);  // 下一层从i+1开始
+        path.pop_back();
+    }
+}
+
+int main() {
+    vector&lt;int&gt; nums = {1, 2, 3, 4};
+    int k = 2;
+    backtrack(nums, k, 0);
+
+    cout << "所有组合:" << endl;
+    for (auto& combo : result) {
+        cout << "[";
+        for (int i = 0; i < combo.size(); i++) {
+            cout << combo[i];
+            if (i < combo.size() - 1) cout << ",";
+        }
+        cout << "]" << endl;
+    }
+
+    return 0;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 14: 搜索顺序优化 -->
+        <div class="slide">
+            <h2>六、搜索顺序优化</h2>
+            <h3>基本思想</h3>
+            <p>通过<span class="highlight">合理安排搜索顺序</span>，优先搜索更有可能找到解或更优解的分支。</p>
+
+            <h3>优化策略</h3>
+            <table>
+                <tr>
+                    <th>策略</th>
+                    <th>描述</th>
+                    <th>应用</th>
+                </tr>
+                <tr>
+                    <td><strong>约束最多优先</strong></td>
+                    <td>优先处理选择最少的节点</td>
+                    <td>数独：先填候选数最少的格子</td>
+                </tr>
+                <tr>
+                    <td><strong>贪心选择</strong></td>
+                    <td>按价值、效率等排序</td>
+                    <td>背包问题：优先选高价值物品</td>
+                </tr>
+                <tr>
+                    <td><strong>启发式估计</strong></td>
+                    <td>根据估价函数排序</td>
+                    <td>A*算法：优先扩展f值小的节点</td>
+                </tr>
+            </table>
+
+            <div class="tip">
+                <strong>效果：</strong>好的搜索顺序可以让我们更快找到解，或者更早剪枝，大幅提升效率！
+            </div>
+        </div>
+
+        <!-- Slide 15: 搜索顺序优化示例 -->
+        <div class="slide">
+            <h2>搜索顺序优化示例</h2>
+            <div class="code-example">
+                <h3>示例7：数独问题 - 最少候选数优先</h3>
+                <p class="problem-desc">
+                    <strong>问题描述：</strong>在数独问题中，不是简单地从左到右、从上到下依次填数，而是优先填写候选数字最少的格子。这样可以减少搜索分支，提高效率。
+                    <br><br>
+                    <strong>优化原理：</strong>
+                    <br>• 候选数少的格子限制更强，更容易确定
+                    <br>• 优先填写可以尽早发现矛盾，及时剪枝
+                    <br>• 最坏情况：候选数只有1个，直接填入
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+using namespace std;
+
+// 计算某个格子的候选数个数
+int countCandidates(vector&lt;vector&lt;char&gt;&gt;& board, int row, int col) {
+    bool used[10] = {false};
+
+    // 标记行中已用的数字
+    for (int j = 0; j < 9; j++) {
+        if (board[row][j] != '.') {
+            used[board[row][j] - '0'] = true;
+        }
+    }
+
+    // 标记列中已用的数字
+    for (int i = 0; i < 9; i++) {
+        if (board[i][col] != '.') {
+            used[board[i][col] - '0'] = true;
+        }
+    }
+
+    // 标记3x3宫格中已用的数字
+    int startRow = row / 3 * 3;
+    int startCol = col / 3 * 3;
+    for (int i = 0; i < 3; i++) {
+        for (int j = 0; j < 3; j++) {
+            if (board[startRow + i][startCol + j] != '.') {
+                used[board[startRow + i][startCol + j] - '0'] = true;
+            }
+        }
+    }
+
+    int count = 0;
+    for (int num = 1; num <= 9; num++) {
+        if (!used[num]) count++;
+    }
+    return count;
+}
+
+// 选择候选数最少的空格
+pair&lt;int, int&gt; selectCell(vector&lt;vector&lt;char&gt;&gt;& board) {
+    int minCandidates = 10;
+    pair&lt;int, int&gt; cell = {-1, -1};
+
+    for (int i = 0; i < 9; i++) {
+        for (int j = 0; j < 9; j++) {
+            if (board[i][j] != '.') continue;
+
+            int count = countCandidates(board, i, j);
+            if (count < minCandidates) {
+                minCandidates = count;
+                cell = {i, j};
+            }
+        }
+    }
+
+    return cell;  // 返回候选数最少的格子
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 16: 综合应用 - 解数独 -->
+        <div class="slide">
+            <h2>七、综合应用：解数独</h2>
+            <div class="code-example">
+                <h3>示例8：完整的数独求解器</h3>
+                <p class="problem-desc">
+                    <strong>问题描述：</strong>编写一个程序来解数独。数独的解法需遵循如下规则：
+                    <br>• 每一行的数字1-9各出现一次
+                    <br>• 每一列的数字1-9各出现一次
+                    <br>• 每个3×3宫内的数字1-9各出现一次
+                    <br><br>
+                    <strong>综合技巧：</strong>
+                    <br>1. 可行性剪枝：检查数字是否合法
+                    <br>2. 搜索顺序优化：优先填候选数少的格子
+                    <br>3. 回溯：找不到解时撤销选择
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+using namespace std;
+
+bool isValid(vector&lt;vector&lt;char&gt;&gt;& board, int row, int col, char num) {
+    // 检查行
+    for (int j = 0; j < 9; j++) {
+        if (board[row][j] == num) return false;
+    }
+
+    // 检查列
+    for (int i = 0; i < 9; i++) {
+        if (board[i][col] == num) return false;
+    }
+
+    // 检查3x3宫格
+    int startRow = row / 3 * 3;
+    int startCol = col / 3 * 3;
+    for (int i = 0; i < 3; i++) {
+        for (int j = 0; j < 3; j++) {
+            if (board[startRow + i][startCol + j] == num) {
+                return false;
+            }
+        }
+    }
+
+    return true;
+}
+
+bool solveSudoku(vector&lt;vector&lt;char&gt;&gt;& board) {
+    for (int i = 0; i < 9; i++) {
+        for (int j = 0; j < 9; j++) {
+            if (board[i][j] != '.') continue;
+
+            for (char num = '1'; num <= '9'; num++) {
+                // 可行性剪枝
+                if (!isValid(board, i, j, num)) continue;
+
+                board[i][j] = num;
+
+                if (solveSudoku(board)) {
+                    return true;
+                }
+
+                board[i][j] = '.';  // 回溯
+            }
+
+            return false;  // 所有数字都不行
+        }
+    }
+
+    return true;  // 所有格子都填完
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 17: IDA*算法简介 -->
+        <div class="slide">
+            <h2>八、IDA*算法简介</h2>
+            <h3>什么是IDA*？</h3>
+            <p><strong>IDA*（Iterative Deepening A*）</strong> = 迭代加深 + A*启发式搜索</p>
+
+            <h3>核心思想</h3>
+            <ul>
+                <li><strong>迭代加深：</strong>逐渐增加搜索深度限制</li>
+                <li><strong>启发函数：</strong>估计到目标的距离h(n)</li>
+                <li><strong>剪枝条件：</strong>depth + h(n) > maxDepth时剪枝</li>
+            </ul>
+
+            <div class="important">
+                <strong>优势：</strong>
+                <ul>
+                    <li>空间复杂度低（类似DFS）</li>
+                    <li>能找到最优解（类似A*）</li>
+                    <li>适合搜索深度有限的问题</li>
+                </ul>
+            </div>
+
+            <div class="tip">
+                <strong>典型应用：</strong>八数码问题、魔方还原、路径规划等
+            </div>
+        </div>
+
+        <!-- Slide 18: IDA*算法示例 -->
+        <div class="slide">
+            <h2>IDA*算法代码框架</h2>
+            <div class="code-example">
+                <h3>示例9：IDA*算法模板</h3>
+                <p class="problem-desc">
+                    <strong>问题描述：</strong>IDA*算法的通用框架，用于求解需要找到最优解的搜索问题。通过迭代加深和启发函数的结合，既保证了空间效率，又能找到最优解。
+                    <br><br>
+                    <strong>关键要素：</strong>
+                    <br>• maxDepth：当前搜索深度限制
+                    <br>• h(state)：启发函数，估计当前状态到目标的距离
+                    <br>• depth + h > maxDepth：剪枝条件
+                    <br><br>
+                    <strong>适用场景：</strong>状态空间大但最优解深度较小的问题
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>#include &lt;iostream&gt;
+using namespace std;
+
+int maxDepth;  // 当前深度限制
+
+// 启发函数：估计到目标的距离
+int heuristic(State state) {
+    // 根据具体问题设计
+    // 例如：曼哈顿距离、不在位数等
+    return estimatedDistance;
+}
+
+// DFS搜索
+bool dfs(State state, int depth, int h) {
+    // h是当前状态的启发值
+
+    // IDA*剪枝：估计总代价超过限制
+    if (depth + h > maxDepth) {
+        return false;
+    }
+
+    // 到达目标
+    if (isGoal(state)) {
+        return true;
+    }
+
+    // 尝试所有可能的转移
+    for (State next : getNextStates(state)) {
+        if (dfs(next, depth + 1, heuristic(next))) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+// IDA*主函数
+void idaStar(State start) {
+    // 从启发值开始迭代加深
+    for (maxDepth = heuristic(start); ; maxDepth++) {
+        if (dfs(start, 0, heuristic(start))) {
+            cout << "找到解，深度: " << maxDepth << endl;
+            break;
+        }
+    }
+}
+
+int main() {
+    State initialState;
+    // 初始化状态...
+    idaStar(initialState);
+    return 0;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 19: 剪枝效果分析 -->
+        <div class="slide">
+            <h2>九、剪枝效果分析</h2>
+            <h3>时间复杂度对比</h3>
+            <table>
+                <tr>
+                    <th>问题</th>
+                    <th>无剪枝</th>
+                    <th>有剪枝</th>
+                    <th>提升倍数</th>
+                </tr>
+                <tr>
+                    <td>N皇后 (N=8)</td>
+                    <td>~10<sup>8</sup></td>
+                    <td>~10<sup>4</sup></td>
+                    <td>10000倍</td>
+                </tr>
+                <tr>
+                    <td>数独</td>
+                    <td>9<sup>81</sup></td>
+                    <td>~10<sup>5</sup></td>
+                    <td>巨大提升</td>
+                </tr>
+                <tr>
+                    <td>组合问题</td>
+                    <td>2<sup>n</sup></td>
+                    <td>大幅降低</td>
+                    <td>因问题而异</td>
+                </tr>
+                <tr>
+                    <td>斐波那契 (n=40)</td>
+                    <td>2<sup>40</sup></td>
+                    <td>40</td>
+                    <td>数百亿倍</td>
+                </tr>
+            </table>
+
+            <div class="summary-box">
+                <h3>剪枝技巧总结</h3>
+                <ol>
+                    <li><strong>尽早剪枝：</strong>在递归入口处判断，越早越好</li>
+                    <li><strong>多重剪枝：</strong>同时使用多种剪枝策略</li>
+                    <li><strong>维护全局信息：</strong>记录最优解、可行域等</li>
+                    <li><strong>优化搜索顺序：</strong>先搜索可能性大的分支</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- Slide 20: 课堂练习 -->
+        <div class="slide">
+            <h2>十、课堂练习</h2>
+            <div class="practice">
+                <h3>练习1：组合总和剪枝</h3>
+                <p><strong>任务：</strong>给定数组candidates和目标值target，找出所有和为target的组合。实现可行性剪枝和排除重复剪枝。</p>
+                <p><strong>提示：</strong>先排序，使用start参数避免重复，当candidates[i] > target时剪枝。</p>
+            </div>
+
+            <div class="practice">
+                <h3>练习2：记忆化斐波那契对比</h3>
+                <p><strong>任务：</strong>分别实现普通递归和记忆化搜索版本的斐波那契数列，对比计算fib(30)的时间差异。</p>
+                <p><strong>提示：</strong>使用clock()函数测量运行时间。</p>
+            </div>
+
+            <div class="practice">
+                <h3>练习3：N皇后计数优化</h3>
+                <p><strong>任务：</strong>使用位运算进一步优化N皇后问题，使用整数的二进制位表示列和对角线的占用情况。</p>
+                <p><strong>提示：</strong>使用& | ^等位运算符。</p>
+            </div>
+        </div>
+
+        <!-- Slide 21: 课堂小结 -->
+        <div class="slide">
+            <h2>课堂小结</h2>
+            <div class="summary-box">
+                <h3>核心知识点回顾</h3>
+                <table>
+                    <tr>
+                        <th>剪枝类型</th>
+                        <th>核心思想</th>
+                        <th>典型应用</th>
+                    </tr>
+                    <tr>
+                        <td><strong>可行性剪枝</strong></td>
+                        <td>不满足约束条件直接返回</td>
+                        <td>N皇后、数独</td>
+                    </tr>
+                    <tr>
+                        <td><strong>最优性剪枝</strong></td>
+                        <td>不可能更优时剪枝</td>
+                        <td>TSP、背包问题</td>
+                    </tr>
+                    <tr>
+                        <td><strong>记忆化搜索</strong></td>
+                        <td>保存已计算状态</td>
+                        <td>递归问题、DP</td>
+                    </tr>
+                    <tr>
+                        <td><strong>排除冗余</strong></td>
+                        <td>避免重复解</td>
+                        <td>组合问题</td>
+                    </tr>
+                    <tr>
+                        <td><strong>顺序优化</strong></td>
+                        <td>优先搜索关键分支</td>
+                        <td>数独、启发式搜索</td>
+                    </tr>
+                </table>
+
+                <h3 style="margin-top: 30px;">关键收获</h3>
+                <ul>
+                    <li>剪枝是搜索优化的核心技术</li>
+                    <li>好的剪枝可以将指数级复杂度降低数个数量级</li>
+                    <li>实际应用中往往需要组合多种剪枝策略</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 22: 课后作业 -->
+        <div class="slide">
+            <h2>课后作业</h2>
+            <div class="homework">
+                <h3>基础题（必做）</h3>
+                <ol>
+                    <li><strong>记忆化斐波那契：</strong>实现记忆化搜索求斐波那契数列第n项</li>
+                    <li><strong>带剪枝的全排列：</strong>实现全排列并添加可行性剪枝</li>
+                    <li><strong>组合问题：</strong>实现带剪枝的组合生成，避免重复</li>
+                </ol>
+            </div>
+
+            <div class="homework">
+                <h3>进阶题（选做）</h3>
+                <ol>
+                    <li><strong>解数独（LeetCode 37）：</strong>实现完整的数独求解器</li>
+                    <li><strong>单词拆分II（LeetCode 140）：</strong>使用记忆化搜索</li>
+                    <li><strong>分割回文串（LeetCode 131）：</strong>找出所有回文串分割方案</li>
+                </ol>
+            </div>
+
+            <div class="homework">
+                <h3>挑战题（冲刺）</h3>
+                <ol>
+                    <li><strong>N皇后II（LeetCode 52）：</strong>使用位运算优化</li>
+                    <li><strong>正则表达式匹配（LeetCode 10）：</strong>记忆化搜索</li>
+                    <li><strong>通配符匹配（LeetCode 44）：</strong>动态规划或记忆化</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- Slide 23: 下节预告 -->
+        <div class="slide">
+            <h2>下节预告</h2>
+            <div style="text-align: center; padding: 50px 0;">
+                <h3 style="font-size: 2em; color: #667eea; margin-bottom: 30px;">第33课：贪心算法基础</h3>
+
+                <div style="text-align: left; max-width: 800px; margin: 0 auto;">
+                    <h3>下节课我们将学习：</h3>
+                    <ul style="font-size: 1.2em; line-height: 2;">
+                        <li>贪心算法的基本思想和特点</li>
+                        <li>贪心策略的设计方法</li>
+                        <li>贪心算法的正确性证明</li>
+                        <li>经典贪心问题：区间问题、活动选择</li>
+                        <li>贪心与动态规划的区别</li>
+                    </ul>
+
+                    <div class="tip" style="margin-top: 40px;">
+                        <strong>预习建议：</strong>
+                        <ul>
+                            <li>复习排序算法（贪心常需要排序）</li>
+                            <li>思考：如何证明贪心策略的正确性？</li>
+                            <li>尝试解决：找零钱问题</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 24: Q&A -->
+        <div class="slide">
+            <h2>答疑与讨论</h2>
+            <div style="padding: 40px 0;">
+                <h3 style="color: #667eea; font-size: 1.8em; margin-bottom: 30px;">课后思考题</h3>
+
+                <div class="code-example">
+                    <h3>思考1：如何设计有效的剪枝策略？</h3>
+                    <p>从以下角度考虑：</p>
+                    <ul>
+                        <li>问题的约束条件是什么？（可行性剪枝）</li>
+                        <li>能否维护当前最优解？（最优性剪枝）</li>
+                        <li>是否存在重复计算？（记忆化）</li>
+                        <li>哪个搜索顺序更优？（顺序优化）</li>
+                    </ul>
+                </div>
+
+                <div class="code-example">
+                    <h3>思考2：记忆化搜索和动态规划的关系？</h3>
+                    <p>思考要点：</p>
+                    <ul>
+                        <li>记忆化搜索：自顶向下，按需计算</li>
+                        <li>动态规划：自底向上，填表计算</li>
+                        <li>本质相同：都是避免重复计算</li>
+                        <li>实现不同：一个递归，一个迭代</li>
+                    </ul>
+                </div>
+
+                <div class="code-example">
+                    <h3>思考3：搜索顺序对效率的影响有多大？</h3>
+                    <p>以数独为例：</p>
+                    <ul>
+                        <li>顺序填写：可能尝试大量无效分支</li>
+                        <li>候选数少优先：快速发现矛盾，提前剪枝</li>
+                        <li>效率差异：可能是几十倍甚至更多</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 25: 结束页 -->
+        <div class="slide">
+            <div class="cover">
+                <h1 style="color: #667eea; margin-bottom: 40px;">感谢学习！</h1>
+                <div style="font-size: 1.3em; line-height: 2; color: #666; text-align: center;">
+                    <p style="margin: 20px 0;">剪枝是搜索优化的艺术</p>
+                    <p style="margin: 20px 0;">好的剪枝策略能让算法快上千倍万倍</p>
+                    <p style="margin: 20px 0;">多练习，多思考，掌握剪枝的精髓</p>
+                    <p style="margin: 40px 0; font-size: 1.5em; color: #764ba2;">
+                        <strong>继续加油，成为算法高手！</strong>
+                    </p>
+                </div>
+                <div class="tip" style="margin-top: 60px; text-align: left;">
+                    <strong>学习建议：</strong>
+                    <ul style="font-size: 1.1em;">
+                        <li>完成所有课后作业，巩固剪枝技巧</li>
+                        <li>尝试优化之前写过的搜索代码</li>
+                        <li>多刷LeetCode回溯和搜索专题</li>
+                        <li>总结不同问题的剪枝模式</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="navigation">
+            <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">上一页</button>
+            <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">下一页</button>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + totalSlides) % totalSlides;
+            slides[currentSlide].classList.add('active');
+
+            document.getElementById('prevBtn').disabled = currentSlide === 0;
+            document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+
+            document.getElementById('pageNumber').textContent = `${currentSlide + 1} / ${totalSlides}`;
+        }
+
+        function changeSlide(direction) {
+            showSlide(currentSlide + direction);
+        }
+
+        function toggleCode(btn) {
+            const codeBlock = btn.nextElementSibling;
+            if (codeBlock.style.display === 'none') {
+                codeBlock.style.display = 'block';
+                btn.textContent = '隐藏代码 ▲';
+            } else {
+                codeBlock.style.display = 'none';
+                btn.textContent = '显示代码 ▼';
+            }
+        }
+
+        // 键盘事件
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'ArrowLeft') {
+                if (currentSlide > 0) changeSlide(-1);
+            } else if (event.key === 'ArrowRight') {
+                if (currentSlide < totalSlides - 1) changeSlide(1);
+            }
+        });
+
+        // 初始化
+        showSlide(0);
+    </script>
+</body>
+</html>

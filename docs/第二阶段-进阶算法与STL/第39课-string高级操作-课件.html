@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第39课：string高级操作</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .slide {
+            background: white;
+            border-radius: 20px;
+            padding: 60px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            min-height: 600px;
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 3em;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        h2 {
+            color: #667eea;
+            font-size: 2em;
+            margin: 30px 0 20px 0;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        h3 {
+            color: #764ba2;
+            font-size: 1.5em;
+            margin: 25px 0 15px 0;
+        }
+
+        .objectives, .content, .summary {
+            background: #f8f9ff;
+            padding: 30px;
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+
+        .objectives li, .summary li {
+            font-size: 1.3em;
+            margin: 15px 0;
+            line-height: 1.8;
+            color: #333;
+        }
+
+        .code-example {
+            margin: 20px 0;
+            background: #f8f9ff;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 5px solid #667eea;
+        }
+
+        .problem-desc {
+            background: #e8f0ff;
+            padding: 20px;
+            border-left: 4px solid #667eea;
+            margin: 15px 0;
+            border-radius: 5px;
+            font-size: 1.1em;
+            line-height: 1.8;
+        }
+
+        .show-code-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1em;
+            margin: 15px 0;
+            transition: all 0.3s;
+        }
+
+        .show-code-btn:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        pre {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 25px;
+            border-radius: 10px;
+            overflow-x: auto;
+            font-size: 1.1em;
+            line-height: 1.6;
+            display: none;
+            margin-top: 15px;
+        }
+
+        .code-block {
+            display: none;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 40px;
+            padding: 0 20px;
+        }
+
+        .nav-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            background: #764ba2;
+            transform: translateX(5px);
+        }
+
+        .nav-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .page-info {
+            color: white;
+            font-size: 1.3em;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px 25px;
+            border-radius: 10px;
+        }
+
+        .cover {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 500px;
+            text-align: center;
+        }
+
+        .cover h1 {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+
+        .cover p {
+            font-size: 1.8em;
+            color: #666;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+        }
+
+        th, td {
+            border: 2px solid #667eea;
+            padding: 15px;
+            text-align: left;
+            font-size: 1.1em;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f8f9ff;
+        }
+
+        .practice-item {
+            background: white;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 10px;
+            border-left: 5px solid #764ba2;
+        }
+
+        .practice-item h3 {
+            color: #764ba2;
+            margin-bottom: 10px;
+        }
+
+        ul {
+            margin-left: 30px;
+        }
+
+        ul li {
+            margin: 10px 0;
+            line-height: 1.8;
+            font-size: 1.1em;
+        }
+
+        .highlight {
+            background: #fff3cd;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .end-slide {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 500px;
+            text-align: center;
+        }
+
+        .end-slide h1 {
+            font-size: 3.5em;
+            margin-bottom: 30px;
+        }
+
+        .end-slide p {
+            font-size: 1.5em;
+            color: #666;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Slide 1: 封面 -->
+        <div class="slide active">
+            <div class="cover">
+                <h1>第39课：string高级操作</h1>
+                <p>深入掌握C++字符串处理技巧</p>
+            </div>
+        </div>
+
+        <!-- Slide 2: 课程目标 -->
+        <div class="slide">
+            <h1>课程目标</h1>
+            <div class="objectives">
+                <ul>
+                    <li>掌握substr子串提取和find查找函数</li>
+                    <li>掌握replace、insert、erase等修改操作</li>
+                    <li>理解stringstream流操作在字符串处理中的应用</li>
+                    <li>掌握字符串分割的多种实现方法</li>
+                    <li>了解字符串与数字之间的类型转换</li>
+                    <li>能够解决实际的字符串处理问题</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 3: substr子串操作 -->
+        <div class="slide">
+            <h2>一、子串操作 - substr</h2>
+            <div class="code-example">
+                <h3>示例1：提取子串</h3>
+                <p class="problem-desc">
+                    给定字符串 "Hello World"，要求：<br>
+                    1. 提取前5个字符（"Hello"）<br>
+                    2. 提取从索引6开始到末尾的子串（"World"）<br>
+                    3. 提取从索引6开始，长度为3的子串（"Wor"）<br>
+                    substr函数格式：substr(pos, len)，其中len可省略
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block"><code>#include &lt;string&gt;
+#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    string s = "Hello World";
+
+    // substr(pos, len)：从pos开始，长度为len
+    string sub1 = s.substr(0, 5);  // "Hello"
+    string sub2 = s.substr(6);     // "World"（省略len，到末尾）
+    string sub3 = s.substr(6, 3);  // "Wor"
+
+    cout &lt;&lt; sub1 &lt;&lt; endl;
+    cout &lt;&lt; sub2 &lt;&lt; endl;
+    cout &lt;&lt; sub3 &lt;&lt; endl;
+
+    return 0;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 4: find查找 -->
+        <div class="slide">
+            <h2>二、查找操作 - find</h2>
+            <div class="code-example">
+                <h3>示例2：查找子串和字符</h3>
+                <p class="problem-desc">
+                    给定字符串 "Hello World"，要求：<br>
+                    1. 查找子串"World"的位置<br>
+                    2. 查找字符'o'第一次出现的位置<br>
+                    3. 从指定位置开始查找字符'o'<br>
+                    注意：find返回string::npos表示未找到
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block"><code>#include &lt;string&gt;
+#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    string s = "Hello World";
+
+    // 查找子串
+    size_t pos1 = s.find("World");
+    if (pos1 != string::npos) {
+        cout &lt;&lt; "找到，位置: " &lt;&lt; pos1 &lt;&lt; endl;  // 6
+    }
+
+    // 查找字符
+    size_t pos2 = s.find('o');
+    cout &lt;&lt; "第一个'o'位置: " &lt;&lt; pos2 &lt;&lt; endl;  // 4
+
+    // 从指定位置开始查找
+    size_t pos3 = s.find('o', 5);  // 从索引5开始
+    cout &lt;&lt; "从索引5开始的'o'位置: " &lt;&lt; pos3 &lt;&lt; endl;  // 7
+
+    return 0;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 5: rfind和find_first_of -->
+        <div class="slide">
+            <h2>查找操作（续）</h2>
+            <div class="code-example">
+                <h3>示例3：反向查找和字符集查找</h3>
+                <p class="problem-desc">
+                    给定字符串 "Hello World"，要求：<br>
+                    1. 从后向前查找字符'o'最后一次出现的位置<br>
+                    2. 查找第一个出现的元音字母（a、e、i、o、u）的位置<br>
+                    3. 查找最后一个出现的元音字母的位置
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block"><code>#include &lt;string&gt;
+#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    string s = "Hello World";
+
+    // rfind：从后向前查找
+    size_t pos = s.rfind('o');
+    cout &lt;&lt; "最后一个'o'位置: " &lt;&lt; pos &lt;&lt; endl;  // 7
+
+    // find_first_of：查找第一个出现的任意字符
+    size_t pos1 = s.find_first_of("aeiou");
+    cout &lt;&lt; "第一个元音位置: " &lt;&lt; pos1 &lt;&lt; endl;  // 1（'e'）
+
+    // find_last_of：查找最后一个出现的任意字符
+    size_t pos2 = s.find_last_of("aeiou");
+    cout &lt;&lt; "最后一个元音位置: " &lt;&lt; pos2 &lt;&lt; endl;  // 7（'o'）
+
+    return 0;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 6: replace替换 -->
+        <div class="slide">
+            <h2>三、修改操作 - replace</h2>
+            <div class="code-example">
+                <h3>示例4：替换子串</h3>
+                <p class="problem-desc">
+                    给定字符串 "Hello World" 和 "aba aba aba"，要求：<br>
+                    1. 将"World"替换为"C++"<br>
+                    2. 替换所有出现的"aba"为"xxx"<br>
+                    replace函数格式：replace(pos, len, str)
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block"><code>#include &lt;string&gt;
+#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    string s = "Hello World";
+
+    // replace(pos, len, str)
+    s.replace(6, 5, "C++");
+    cout &lt;&lt; s &lt;&lt; endl;  // "Hello C++"
+
+    // 替换所有出现的子串
+    string text = "aba aba aba";
+    size_t pos = 0;
+    while ((pos = text.find("aba", pos)) != string::npos) {
+        text.replace(pos, 3, "xxx");
+        pos += 3;
+    }
+    cout &lt;&lt; text &lt;&lt; endl;  // "xxx xxx xxx"
+
+    return 0;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 7: insert和erase -->
+        <div class="slide">
+            <h2>insert插入 与 erase删除</h2>
+            <div class="code-example">
+                <h3>示例5：插入和删除操作</h3>
+                <p class="problem-desc">
+                    给定字符串 "Hello World"，要求：<br>
+                    1. 在索引5位置插入" Beautiful"<br>
+                    2. 删除从索引5开始长度为6的子串<br>
+                    3. 删除字符串中所有的空格
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block"><code>#include &lt;string&gt;
+#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    string s = "Hello World";
+
+    // insert(pos, str)
+    s.insert(5, " Beautiful");
+    cout &lt;&lt; s &lt;&lt; endl;  // "Hello Beautiful World"
+
+    // erase(pos, len)
+    s = "Hello World";
+    s.erase(5, 6);
+    cout &lt;&lt; s &lt;&lt; endl;  // "Hello"
+
+    // 删除所有空格
+    s = "Hello World";
+    s.erase(remove(s.begin(), s.end(), ' '), s.end());
+    cout &lt;&lt; s &lt;&lt; endl;  // "HelloWorld"
+
+    return 0;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 8: stringstream分割 -->
+        <div class="slide">
+            <h2>四、stringstream流操作</h2>
+            <div class="code-example">
+                <h3>示例6：字符串分割</h3>
+                <p class="problem-desc">
+                    给定字符串 "apple banana orange"，要求将其按空格分割成单词。<br>
+                    stringstream可以像cin一样读取字符串，自动按空白字符分割。<br>
+                    需要包含头文件 #include &lt;sstream&gt;
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block"><code>#include &lt;sstream&gt;
+#include &lt;string&gt;
+#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    string s = "apple banana orange";
+    stringstream ss(s);
+    string word;
+
+    while (ss &gt;&gt; word) {
+        cout &lt;&lt; word &lt;&lt; endl;
+    }
+    // 输出：
+    // apple
+    // banana
+    // orange
+
+    return 0;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 9: stringstream拼接 -->
+        <div class="slide">
+            <h2>stringstream拼接与解析</h2>
+            <div class="code-example">
+                <h3>示例7：字符串拼接和解析</h3>
+                <p class="problem-desc">
+                    演示stringstream的两个重要应用：<br>
+                    1. 拼接字符串：将多个不同类型的数据拼接成一个字符串<br>
+                    2. 解析字符串：从格式化的字符串中提取数据（如"1,2,3,4,5"）
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block"><code>#include &lt;sstream&gt;
+#include &lt;string&gt;
+#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    // 字符串拼接
+    stringstream ss;
+    ss &lt;&lt; "Hello" &lt;&lt; " " &lt;&lt; "World" &lt;&lt; " " &lt;&lt; 2024;
+    string result = ss.str();
+    cout &lt;&lt; result &lt;&lt; endl;  // "Hello World 2024"
+
+    // 字符串解析
+    string s = "1,2,3,4,5";
+    stringstream ss2(s);
+    int num;
+    char comma;
+
+    while (ss2 &gt;&gt; num) {
+        cout &lt;&lt; num &lt;&lt; " ";
+        ss2 &gt;&gt; comma;  // 读取逗号
+    }
+
+    return 0;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 10: 类型转换 -->
+        <div class="slide">
+            <h2>五、类型转换</h2>
+            <div class="code-example">
+                <h3>示例8：数字与字符串互转</h3>
+                <p class="problem-desc">
+                    C++提供了便捷的类型转换函数：<br>
+                    1. to_string：将数字转换为字符串（C++11）<br>
+                    2. stoi、stol、stof、stod：将字符串转换为整数、长整数、浮点数、双精度浮点数<br>
+                    3. atoi：C风格的字符串转整数函数
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block"><code>#include &lt;string&gt;
+#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    // 数字转字符串
+    int num = 123;
+    string s1 = to_string(num);
+    cout &lt;&lt; s1 &lt;&lt; endl;  // "123"
+
+    double d = 3.14;
+    string s2 = to_string(d);
+    cout &lt;&lt; s2 &lt;&lt; endl;  // "3.140000"
+
+    // 字符串转数字
+    string s3 = "123";
+    int num2 = stoi(s3);
+    cout &lt;&lt; num2 &lt;&lt; endl;  // 123
+
+    string s4 = "3.14";
+    double d2 = stod(s4);
+    cout &lt;&lt; d2 &lt;&lt; endl;  // 3.14
+
+    // atoi（C风格）
+    const char* str = "456";
+    int n = atoi(str);
+    cout &lt;&lt; n &lt;&lt; endl;  // 456
+
+    return 0;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 11: 字符串分割函数 -->
+        <div class="slide">
+            <h2>六、字符串分割</h2>
+            <div class="code-example">
+                <h3>示例9：按空格分割字符串</h3>
+                <p class="problem-desc">
+                    编写一个通用的字符串分割函数，将字符串按空格分割成单词数组。<br>
+                    输入："apple banana orange"<br>
+                    输出：["apple", "banana", "orange"]<br>
+                    使用stringstream实现
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block"><code>#include &lt;sstream&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+#include &lt;iostream&gt;
+using namespace std;
+
+vector&lt;string&gt; split(const string& s) {
+    vector&lt;string&gt; result;
+    stringstream ss(s);
+    string word;
+
+    while (ss &gt;&gt; word) {
+        result.push_back(word);
+    }
+
+    return result;
+}
+
+int main() {
+    string s = "apple banana orange";
+    auto words = split(s);
+    for (const auto& word : words) {
+        cout &lt;&lt; word &lt;&lt; endl;
+    }
+
+    return 0;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 12: 按分隔符分割 -->
+        <div class="slide">
+            <h2>按指定分隔符分割</h2>
+            <div class="code-example">
+                <h3>示例10：按逗号分割字符串</h3>
+                <p class="problem-desc">
+                    编写一个更通用的字符串分割函数，支持自定义分隔符。<br>
+                    输入："1,2,3,4,5" 和分隔符','<br>
+                    输出：["1", "2", "3", "4", "5"]<br>
+                    使用getline函数的三参数版本实现
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block"><code>#include &lt;sstream&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+#include &lt;iostream&gt;
+using namespace std;
+
+vector&lt;string&gt; split(const string& s, char delim) {
+    vector&lt;string&gt; result;
+    stringstream ss(s);
+    string item;
+
+    while (getline(ss, item, delim)) {
+        result.push_back(item);
+    }
+
+    return result;
+}
+
+int main() {
+    string s = "1,2,3,4,5";
+    auto nums = split(s, ',');
+    for (const auto& num : nums) {
+        cout &lt;&lt; num &lt;&lt; endl;
+    }
+
+    return 0;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 13: 实战应用1 -->
+        <div class="slide">
+            <h2>七、实战应用</h2>
+            <div class="code-example">
+                <h3>例题1：反转字符串中的单词（LeetCode 151）</h3>
+                <p class="problem-desc">
+                    给定一个字符串，要求反转其中单词的顺序，但单词内字符顺序不变。<br>
+                    输入："the sky is blue"<br>
+                    输出："blue is sky the"<br>
+                    注意：需要去除多余空格，单词之间只保留一个空格。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block"><code>#include &lt;sstream&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+
+string reverseWords(string s) {
+    stringstream ss(s);
+    string word;
+    vector&lt;string&gt; words;
+
+    while (ss &gt;&gt; word) {
+        words.push_back(word);
+    }
+
+    reverse(words.begin(), words.end());
+
+    string result;
+    for (int i = 0; i &lt; words.size(); i++) {
+        if (i &gt; 0) result += " ";
+        result += words[i];
+    }
+
+    return result;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 14: 实战应用2 -->
+        <div class="slide">
+            <h2>实战应用（续）</h2>
+            <div class="code-example">
+                <h3>例题2：验证IPv4地址（LeetCode 468改编）</h3>
+                <p class="problem-desc">
+                    编写一个函数验证给定字符串是否为有效的IPv4地址。<br>
+                    有效IPv4地址格式：由4个用'.'分隔的整数组成，每个整数范围在0-255之间，不能有前导零。<br>
+                    例如："192.168.1.1" 有效，"192.168.01.1" 无效（前导零）
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block"><code>#include &lt;sstream&gt;
+#include &lt;string&gt;
+using namespace std;
+
+bool isIPv4(const string& s) {
+    stringstream ss(s);
+    string part;
+    int count = 0;
+
+    while (getline(ss, part, '.')) {
+        count++;
+        if (part.empty() || part.length() &gt; 3) return false;
+        if (part.length() &gt; 1 && part[0] == '0') return false;
+
+        for (char c : part) {
+            if (!isdigit(c)) return false;
+        }
+
+        int num = stoi(part);
+        if (num &lt; 0 || num &gt; 255) return false;
+    }
+
+    return count == 4;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 15: KMP算法 -->
+        <div class="slide">
+            <h2>八、字符串匹配算法 - KMP</h2>
+            <div class="code-example">
+                <h3>示例11：KMP模式匹配算法</h3>
+                <p class="problem-desc">
+                    实现KMP（Knuth-Morris-Pratt）字符串匹配算法。<br>
+                    问题：在文本串text中查找模式串pattern第一次出现的位置。<br>
+                    KMP算法通过预处理模式串，避免在匹配失败时回退，时间复杂度O(n+m)。<br>
+                    这是一个高效的字符串匹配算法，在竞赛中经常使用。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block"><code>#include &lt;string&gt;
+#include &lt;vector&gt;
+using namespace std;
+
+vector&lt;int&gt; getNext(const string& pattern) {
+    int m = pattern.length();
+    vector&lt;int&gt; next(m);
+    next[0] = 0;
+
+    for (int i = 1, j = 0; i &lt; m; i++) {
+        while (j &gt; 0 && pattern[i] != pattern[j]) {
+            j = next[j - 1];
+        }
+        if (pattern[i] == pattern[j]) {
+            j++;
+        }
+        next[i] = j;
+    }
+
+    return next;
+}
+
+int strStr(const string& text, const string& pattern) {
+    int n = text.length(), m = pattern.length();
+    auto next = getNext(pattern);
+
+    for (int i = 0, j = 0; i &lt; n; i++) {
+        while (j &gt; 0 && text[i] != pattern[j]) {
+            j = next[j - 1];
+        }
+        if (text[i] == pattern[j]) {
+            j++;
+        }
+        if (j == m) {
+            return i - m + 1;
+        }
+    }
+
+    return -1;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 16: string函数总览 -->
+        <div class="slide">
+            <h2>string函数总览</h2>
+            <div class="content">
+                <table>
+                    <tr>
+                        <th>分类</th>
+                        <th>函数</th>
+                        <th>功能</th>
+                    </tr>
+                    <tr>
+                        <td>子串</td>
+                        <td>substr(pos, len)</td>
+                        <td>提取子串</td>
+                    </tr>
+                    <tr>
+                        <td>查找</td>
+                        <td>find、rfind、find_first_of、find_last_of</td>
+                        <td>查找子串或字符</td>
+                    </tr>
+                    <tr>
+                        <td>修改</td>
+                        <td>replace、insert、erase</td>
+                        <td>替换、插入、删除</td>
+                    </tr>
+                    <tr>
+                        <td>流操作</td>
+                        <td>stringstream</td>
+                        <td>分割、拼接、解析</td>
+                    </tr>
+                    <tr>
+                        <td>类型转换</td>
+                        <td>to_string、stoi、stol、stof、stod</td>
+                        <td>字符串与数字互转</td>
+                    </tr>
+                    <tr>
+                        <td>其他</td>
+                        <td>length、empty、clear、push_back、pop_back</td>
+                        <td>基本操作</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- Slide 17: 课堂练习 -->
+        <div class="slide">
+            <h2>课堂练习</h2>
+            <div class="practice-item">
+                <h3>练习1：字符串分割与统计</h3>
+                <p>实现一个函数，统计字符串中每个单词出现的次数，并按字典序输出。<br>
+                输入："apple banana apple orange banana apple"<br>
+                输出：apple: 3, banana: 2, orange: 1</p>
+            </div>
+            <div class="practice-item">
+                <h3>练习2：字符串替换</h3>
+                <p>实现replaceAll函数，替换字符串中所有匹配的子串。<br>
+                例如：replaceAll("hello world", "o", "0") → "hell0 w0rld"</p>
+            </div>
+            <div class="practice-item">
+                <h3>练习3：CSV解析</h3>
+                <p>解析CSV格式的字符串："张三,90,85,88"，提取姓名和三科成绩，计算平均分。</p>
+            </div>
+        </div>
+
+        <!-- Slide 18: 课后作业 -->
+        <div class="slide">
+            <h2>课后作业</h2>
+            <div class="content">
+                <h3>必做题</h3>
+                <ul>
+                    <li><strong>LeetCode 344：反转字符串</strong> - 难度：简单，知识点：双指针、字符串操作</li>
+                    <li><strong>LeetCode 387：字符串中的第一个唯一字符</strong> - 难度：简单，知识点：字符统计</li>
+                    <li><strong>LeetCode 242：有效的字母异位词</strong> - 难度：简单，知识点：字符统计、排序</li>
+                </ul>
+                <h3>选做题</h3>
+                <ul>
+                    <li><strong>LeetCode 151：反转字符串中的单词</strong> - 难度：中等，知识点：stringstream、字符串分割</li>
+                    <li><strong>LeetCode 14：最长公共前缀</strong> - 难度：简单，知识点：字符串比较</li>
+                    <li><strong>LeetCode 28：实现strStr()</strong> - 难度：简单，知识点：字符串匹配、KMP</li>
+                    <li><strong>LeetCode 468：验证IP地址</strong> - 难度：中等，知识点：字符串分割、验证</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 19: 课堂小结 -->
+        <div class="slide">
+            <h2>课堂小结</h2>
+            <div class="summary">
+                <ul>
+                    <li><span class="highlight">子串操作</span>：substr提取子串，灵活应用pos和len参数</li>
+                    <li><span class="highlight">查找函数</span>：find系列函数支持正向、反向、字符集查找</li>
+                    <li><span class="highlight">修改操作</span>：replace、insert、erase实现字符串编辑</li>
+                    <li><span class="highlight">stringstream</span>：强大的字符串流操作，支持分割、拼接、解析</li>
+                    <li><span class="highlight">类型转换</span>：to_string和stoi系列函数实现便捷的类型转换</li>
+                    <li><span class="highlight">字符串分割</span>：掌握按空格和按分隔符分割的实现方法</li>
+                    <li><span class="highlight">KMP算法</span>：高效的字符串匹配算法，时间复杂度O(n+m)</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 20: 下节预告 -->
+        <div class="slide">
+            <h2>下节预告</h2>
+            <div class="content" style="text-align: center; padding: 100px 50px;">
+                <h3 style="font-size: 2.5em; color: #667eea; margin-bottom: 40px;">第40课：pair与tuple</h3>
+                <p style="font-size: 1.5em; line-height: 2; color: #666;">
+                    下节课我们将学习C++的组合数据类型：<br><br>
+                    ✓ pair基础与应用<br>
+                    ✓ pair排序规则<br>
+                    ✓ tuple多元组<br>
+                    ✓ 结构化绑定（C++17）<br>
+                    ✓ 如何选择合适的数据结构
+                </p>
+            </div>
+        </div>
+
+        <!-- Slide 21: Q&A -->
+        <div class="slide">
+            <h2>Q&A 答疑时间</h2>
+            <div class="content" style="text-align: center; padding: 80px 50px;">
+                <h3 style="font-size: 2.5em; color: #667eea; margin-bottom: 50px;">常见问题</h3>
+                <div style="text-align: left; font-size: 1.3em; line-height: 2.5;">
+                    <p><strong>Q: find找不到时返回什么？</strong><br>
+                    A: 返回string::npos，这是一个特殊常量，值为-1的无符号表示。</p>
+
+                    <p><strong>Q: substr的len参数可以超过字符串长度吗？</strong><br>
+                    A: 可以，会自动截断到字符串末尾，不会出错。</p>
+
+                    <p><strong>Q: stringstream可以重复使用吗？</strong><br>
+                    A: 可以，使用clear()清除状态，使用str()设置新内容。</p>
+
+                    <p><strong>Q: stoi转换失败会怎样？</strong><br>
+                    A: 会抛出invalid_argument或out_of_range异常，需要异常处理。</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 22: 结束页 -->
+        <div class="slide">
+            <div class="end-slide">
+                <h1>感谢学习！</h1>
+                <p>string是C++中最常用的类型之一</p>
+                <p>掌握string操作是编程的基本功</p>
+                <p style="margin-top: 50px; font-size: 1.2em; color: #667eea;">请完成课后作业，下节课见！</p>
+            </div>
+        </div>
+
+        <!-- 导航按钮 -->
+        <div class="navigation">
+            <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">← 上一页</button>
+            <span class="page-info"><span id="currentSlide">1</span> / <span id="totalSlides">22</span></span>
+            <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">下一页 →</button>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+
+        document.getElementById('totalSlides').textContent = totalSlides;
+
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + totalSlides) % totalSlides;
+            slides[currentSlide].classList.add('active');
+
+            document.getElementById('currentSlide').textContent = currentSlide + 1;
+
+            document.getElementById('prevBtn').disabled = currentSlide === 0;
+            document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+        }
+
+        function changeSlide(direction) {
+            showSlide(currentSlide + direction);
+        }
+
+        function toggleCode(btn) {
+            const codeBlock = btn.nextElementSibling;
+            if (codeBlock.style.display === 'none' || codeBlock.style.display === '') {
+                codeBlock.style.display = 'block';
+                btn.textContent = '隐藏代码 ▲';
+            } else {
+                codeBlock.style.display = 'none';
+                btn.textContent = '显示代码 ▼';
+            }
+        }
+
+        // 键盘事件
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'ArrowLeft' && currentSlide > 0) {
+                changeSlide(-1);
+            } else if (event.key === 'ArrowRight' && currentSlide < totalSlides - 1) {
+                changeSlide(1);
+            }
+        });
+
+        // 初始化
+        showSlide(0);
+    </script>
+</body>
+</html>

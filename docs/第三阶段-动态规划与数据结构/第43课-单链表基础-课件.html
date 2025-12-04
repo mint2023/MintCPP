@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第42课-单链表基础-课件</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .slide {
+            display: none;
+            padding: 60px;
+            min-height: 600px;
+            animation: fadeIn 0.5s;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        h2 {
+            color: #764ba2;
+            font-size: 2em;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        h3 {
+            color: #667eea;
+            font-size: 1.5em;
+            margin: 20px 0 15px 0;
+        }
+
+        p, li {
+            font-size: 1.1em;
+            line-height: 1.8;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        ul, ol {
+            margin-left: 30px;
+            margin-bottom: 20px;
+        }
+
+        .code-example {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 5px solid #667eea;
+        }
+
+        .problem-desc {
+            background: #f0f4ff;
+            padding: 15px;
+            border-left: 4px solid #667eea;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+
+        .show-code-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            margin: 10px 0;
+            transition: background 0.3s;
+        }
+
+        .show-code-btn:hover {
+            background: #764ba2;
+        }
+
+        pre {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-size: 0.95em;
+            line-height: 1.5;
+        }
+
+        code {
+            font-family: 'Consolas', 'Monaco', monospace;
+        }
+
+        .code-block {
+            display: none;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+            font-weight: bold;
+        }
+
+        tr:hover {
+            background: #f5f5f5;
+        }
+
+        .highlight {
+            background: #fff3cd;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-weight: bold;
+            color: #856404;
+        }
+
+        .important {
+            background: #f8d7da;
+            padding: 15px;
+            border-left: 4px solid #dc3545;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .tip {
+            background: #d1ecf1;
+            padding: 15px;
+            border-left: 4px solid #17a2b8;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 60px;
+            background: #f8f9fa;
+            border-top: 2px solid #667eea;
+        }
+
+        .nav-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .nav-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .page-indicator {
+            position: absolute;
+            top: 20px;
+            right: 60px;
+            background: #667eea;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+        }
+
+        .center-content {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 500px;
+        }
+
+        .ascii-art {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Consolas', monospace;
+            margin: 20px 0;
+            white-space: pre;
+            overflow-x: auto;
+        }
+
+        .checklist {
+            background: #e7f3ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .checklist li {
+            margin: 10px 0;
+            list-style: none;
+        }
+
+        .checklist li:before {
+            content: "✓ ";
+            color: #667eea;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="page-indicator">
+            <span id="currentPage">1</span> / <span id="totalPages">24</span>
+        </div>
+
+        <!-- Slide 1: 封面 -->
+        <div class="slide active">
+            <div class="center-content">
+                <h1 style="font-size: 3em; margin-bottom: 20px;">第42课</h1>
+                <h2 style="font-size: 2.5em; border: none;">单链表基础</h2>
+                <p style="font-size: 1.3em; margin-top: 30px; color: #666;">CSP-J 第三阶段 - 动态规划与数据结构</p>
+            </div>
+        </div>
+
+        <!-- Slide 2: 课程目标 -->
+        <div class="slide">
+            <h2>课程目标</h2>
+            <div style="margin-top: 40px;">
+                <ul style="font-size: 1.3em; line-height: 2.5;">
+                    <li>理解链表的概念和特点</li>
+                    <li>掌握单链表节点的定义（结构体）</li>
+                    <li>掌握单链表的基本操作（创建、遍历、插入、删除）</li>
+                    <li>理解链表与数组的区别和各自优势</li>
+                    <li>能够解决常见的链表问题</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 3: 什么是链表 -->
+        <div class="slide">
+            <h2>什么是链表？</h2>
+            <h3>定义</h3>
+            <p><span class="highlight">链表（Linked List）</span>是一种物理存储单元上非连续、非顺序的存储结构，数据元素的逻辑顺序是通过链表中的指针链接次序实现的。</p>
+
+            <h3>形象理解</h3>
+            <ul>
+                <li><strong>数组</strong>：像一排连续的房间，房间号是连续的（1001、1002、1003...）</li>
+                <li><strong>链表</strong>：像火车车厢，每节车厢通过挂钩连接，车厢可以在不同位置</li>
+            </ul>
+
+            <div class="ascii-art">
+数组：  [1][2][3][4][5]  连续存储
+        ↑  ↑  ↑  ↑  ↑
+      地址连续
+
+链表：  [1]→[2]→[3]→[4]→[5]  分散存储
+        ↑   ↑   ↑   ↑   ↑
+      地址可能不连续，通过指针连接
+            </div>
+        </div>
+
+        <!-- Slide 4: 链表的组成 -->
+        <div class="slide">
+            <h2>链表的组成</h2>
+            <p>链表由一系列<span class="highlight">节点（Node）</span>组成，每个节点包含：</p>
+            <ol style="font-size: 1.2em;">
+                <li><strong>数据域（data）</strong>：存储数据元素</li>
+                <li><strong>指针域（next）</strong>：存储下一个节点的地址</li>
+            </ol>
+
+            <div class="ascii-art">
+节点结构：
+┌──────────┬──────────┐
+│   data   │   next   │
+└──────────┴──────────┘
+    数据      指针
+
+
+单链表结构：
+头指针 → 节点1 → 节点2 → 节点3 → NULL
+   ↓       ↓       ↓       ↓
+  data    data    data    data
+  next    next    next    next
+            </div>
+
+            <div class="important">
+                <strong>关键点：</strong>
+                <ul>
+                    <li>头指针指向第一个节点</li>
+                    <li>每个节点的next指向下一个节点</li>
+                    <li>最后一个节点的next指向NULL（空指针）</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 5: 链表与数组的对比 -->
+        <div class="slide">
+            <h2>链表与数组的对比</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>特性</th>
+                        <th>数组</th>
+                        <th>链表</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>存储方式</strong></td>
+                        <td>连续内存</td>
+                        <td>分散内存</td>
+                    </tr>
+                    <tr>
+                        <td><strong>访问元素</strong></td>
+                        <td>O(1) 随机访问</td>
+                        <td>O(n) 顺序访问</td>
+                    </tr>
+                    <tr>
+                        <td><strong>插入删除</strong></td>
+                        <td>O(n) 需要移动元素</td>
+                        <td>O(1) 修改指针即可</td>
+                    </tr>
+                    <tr>
+                        <td><strong>空间利用</strong></td>
+                        <td>需预先分配固定大小</td>
+                        <td>动态分配，灵活</td>
+                    </tr>
+                    <tr>
+                        <td><strong>额外空间</strong></td>
+                        <td>无</td>
+                        <td>每个节点需存储指针</td>
+                    </tr>
+                    <tr>
+                        <td><strong>实现难度</strong></td>
+                        <td>简单</td>
+                        <td>较复杂（涉及指针）</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>使用场景</h3>
+            <div style="display: flex; gap: 30px; margin-top: 20px;">
+                <div style="flex: 1; background: #e7f3ff; padding: 20px; border-radius: 10px;">
+                    <h4 style="color: #667eea;">数组适用于</h4>
+                    <ul>
+                        <li>需要频繁随机访问元素</li>
+                        <li>元素数量相对固定</li>
+                        <li>简单的数据存储</li>
+                    </ul>
+                </div>
+                <div style="flex: 1; background: #f0e7ff; padding: 20px; border-radius: 10px;">
+                    <h4 style="color: #764ba2;">链表适用于</h4>
+                    <ul>
+                        <li>频繁插入和删除操作</li>
+                        <li>数据量动态变化</li>
+                        <li>不需要随机访问</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 6: 单链表节点的定义 -->
+        <div class="slide">
+            <h2>单链表节点的定义</h2>
+            <div class="code-example">
+                <h3>使用结构体定义节点</h3>
+                <pre><code>struct ListNode {
+    int data;           // 数据域
+    ListNode* next;     // 指针域，指向下一个节点
+
+    // 构造函数（方便创建节点）
+    ListNode(int val) {
+        data = val;
+        next = nullptr;
+    }
+};</code></pre>
+            </div>
+
+            <div class="tip">
+                <strong>说明：</strong>
+                <ul>
+                    <li><code>int data</code>：存储节点的数据</li>
+                    <li><code>ListNode* next</code>：指向下一个节点的指针</li>
+                    <li><code>nullptr</code>：空指针，表示没有下一个节点</li>
+                </ul>
+            </div>
+
+            <h3>创建节点</h3>
+            <pre><code>// 方法1：使用构造函数
+ListNode* node1 = new ListNode(10);
+
+// 方法2：手动赋值
+ListNode* node2 = new ListNode(0);
+node2->data = 20;
+node2->next = nullptr;</code></pre>
+        </div>
+
+        <!-- Slide 7: 创建链表 -->
+        <div class="slide">
+            <h2>创建链表</h2>
+            <div class="code-example">
+                <h3>示例1：创建链表</h3>
+                <p class="problem-desc">从键盘输入若干个整数（以-1结束），创建一个单链表。例如输入：1 2 3 4 5 -1，创建包含1、2、3、4、5的链表。</p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block"><code>#include &lt;iostream&gt;
+using namespace std;
+
+struct ListNode {
+    int data;
+    ListNode* next;
+    ListNode(int val) : data(val), next(nullptr) {}
+};
+
+// 创建链表
+ListNode* createList() {
+    ListNode* head = nullptr;  // 头指针
+    ListNode* tail = nullptr;  // 尾指针
+
+    int val;
+    cin >> val;
+
+    while (val != -1) {
+        ListNode* newNode = new ListNode(val);
+
+        if (head == nullptr) {
+            // 第一个节点
+            head = newNode;
+            tail = newNode;
+        } else {
+            // 后续节点，接在尾部
+            tail->next = newNode;
+            tail = newNode;
+        }
+
+        cin >> val;
+    }
+
+    return head;
+}
+
+int main() {
+    cout << "请输入若干整数（以-1结束）：" << endl;
+    ListNode* head = createList();
+    cout << "链表创建成功！" << endl;
+    return 0;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 8: 遍历链表 -->
+        <div class="slide">
+            <h2>遍历链表</h2>
+            <div class="code-example">
+                <h3>示例2：遍历链表</h3>
+                <p class="problem-desc">遍历链表，输出所有节点的数据。从头节点开始，依次访问每个节点并打印其数据，直到遇到NULL为止。</p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block"><code>void printList(ListNode* head) {
+    ListNode* current = head;
+
+    cout << "链表内容: ";
+    while (current != nullptr) {
+        cout << current->data << " ";
+        current = current->next;
+    }
+    cout << endl;
+}
+
+// 完整示例
+int main() {
+    cout << "请输入若干整数（以-1结束）：" << endl;
+    ListNode* head = createList();
+
+    printList(head);  // 遍历并打印链表
+
+    return 0;
+}
+
+// 示例输入：1 2 3 4 5 -1
+// 示例输出：链表内容: 1 2 3 4 5</code></pre>
+            </div>
+
+            <div class="tip">
+                <strong>遍历要点：</strong>
+                <ul>
+                    <li>使用临时指针current，从head开始</li>
+                    <li>循环条件：current != nullptr</li>
+                    <li>每次循环：访问数据，移动到下一个节点</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 9: 插入操作-头部 -->
+        <div class="slide">
+            <h2>链表插入操作（头部）</h2>
+            <div class="code-example">
+                <h3>示例3：在链表头部插入节点</h3>
+                <p class="problem-desc">在链表头部插入一个新节点。例如，原链表为1→2→3，在头部插入10后变为10→1→2→3。</p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block"><code>ListNode* insertAtHead(ListNode* head, int val) {
+    ListNode* newNode = new ListNode(val);
+    newNode->next = head;
+    return newNode;  // 新节点成为新的头节点
+}</code></pre>
+            </div>
+
+            <div class="ascii-art">
+插入前：  head → 1 → 2 → 3 → NULL
+
+创建新节点：  newNode(10)
+
+插入过程：  newNode(10) → 1 → 2 → 3 → NULL
+                ↑
+               head
+
+插入后：  head → 10 → 1 → 2 → 3 → NULL
+            </div>
+
+            <div class="important">
+                <strong>时间复杂度：O(1)</strong> - 只需要修改指针，不需要遍历链表
+            </div>
+        </div>
+
+        <!-- Slide 10: 插入操作-尾部 -->
+        <div class="slide">
+            <h2>链表插入操作（尾部）</h2>
+            <div class="code-example">
+                <h3>示例4：在链表尾部插入节点</h3>
+                <p class="problem-desc">在链表尾部插入一个新节点。例如，原链表为1→2→3，在尾部插入10后变为1→2→3→10。需要先遍历到最后一个节点。</p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block"><code>ListNode* insertAtTail(ListNode* head, int val) {
+    ListNode* newNode = new ListNode(val);
+
+    // 特殊情况：空链表
+    if (head == nullptr) {
+        return newNode;
+    }
+
+    // 找到最后一个节点
+    ListNode* current = head;
+    while (current->next != nullptr) {
+        current = current->next;
+    }
+
+    // 插入新节点
+    current->next = newNode;
+
+    return head;
+}</code></pre>
+            </div>
+
+            <div class="important">
+                <strong>时间复杂度：O(n)</strong> - 需要遍历到最后一个节点
+            </div>
+        </div>
+
+        <!-- Slide 11: 插入操作-指定位置 -->
+        <div class="slide">
+            <h2>链表插入操作（指定位置）</h2>
+            <div class="code-example">
+                <h3>示例5：在指定位置插入节点</h3>
+                <p class="problem-desc">在链表的第pos个位置插入一个新节点（位置从0开始）。例如，原链表为1→2→3→4，在位置2插入99后变为1→2→99→3→4。</p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block"><code>ListNode* insertAtPosition(ListNode* head, int pos, int val) {
+    ListNode* newNode = new ListNode(val);
+
+    // 特殊情况：在头部插入（pos == 0）
+    if (pos == 0) {
+        newNode->next = head;
+        return newNode;
+    }
+
+    // 找到第 pos-1 个节点
+    ListNode* current = head;
+    for (int i = 0; i < pos - 1 && current != nullptr; i++) {
+        current = current->next;
+    }
+
+    // 插入新节点
+    if (current != nullptr) {
+        newNode->next = current->next;
+        current->next = newNode;
+    }
+
+    return head;
+}</code></pre>
+            </div>
+
+            <div class="ascii-art">
+原链表：  1 → 2 → 3 → 4 → NULL
+在位置2插入99：
+         1 → 2 → 99 → 3 → 4 → NULL
+            </div>
+        </div>
+
+        <!-- Slide 12: 删除操作-头节点 -->
+        <div class="slide">
+            <h2>链表删除操作（头节点）</h2>
+            <div class="code-example">
+                <h3>示例6：删除头节点</h3>
+                <p class="problem-desc">删除链表的头节点。例如，原链表为1→2→3→4，删除头节点后变为2→3→4。注意要释放被删除节点的内存。</p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block"><code>ListNode* deleteHead(ListNode* head) {
+    if (head == nullptr) {
+        return nullptr;
+    }
+
+    ListNode* newHead = head->next;
+    delete head;  // 释放内存
+    return newHead;
+}</code></pre>
+            </div>
+
+            <div class="important">
+                <strong>重要：</strong>
+                <ul>
+                    <li>删除节点后必须使用 <code>delete</code> 释放内存</li>
+                    <li>返回新的头节点（原头节点的next）</li>
+                    <li>时间复杂度：O(1)</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 13: 删除操作-指定位置 -->
+        <div class="slide">
+            <h2>链表删除操作（指定位置）</h2>
+            <div class="code-example">
+                <h3>示例7：删除指定位置的节点</h3>
+                <p class="problem-desc">删除链表的第pos个节点（位置从0开始）。例如，原链表为1→2→3→4→5，删除位置2的节点后变为1→2→4→5。</p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block"><code>ListNode* deleteAtPosition(ListNode* head, int pos) {
+    if (head == nullptr) {
+        return nullptr;
+    }
+
+    // 特殊情况：删除头节点
+    if (pos == 0) {
+        ListNode* newHead = head->next;
+        delete head;
+        return newHead;
+    }
+
+    // 找到第 pos-1 个节点
+    ListNode* current = head;
+    for (int i = 0; i < pos - 1 && current->next != nullptr; i++) {
+        current = current->next;
+    }
+
+    // 删除第 pos 个节点
+    if (current->next != nullptr) {
+        ListNode* toDelete = current->next;
+        current->next = toDelete->next;
+        delete toDelete;  // 释放内存
+    }
+
+    return head;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 14: 删除操作-指定值 -->
+        <div class="slide">
+            <h2>链表删除操作（指定值）</h2>
+            <div class="code-example">
+                <h3>示例8：删除指定值的节点</h3>
+                <p class="problem-desc">删除链表中第一个值为val的节点。例如，原链表为1→2→3→2→5，删除值为2的节点后变为1→3→2→5（只删除第一个2）。</p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block"><code>ListNode* deleteByValue(ListNode* head, int val) {
+    if (head == nullptr) {
+        return nullptr;
+    }
+
+    // 特殊情况：头节点就是要删除的节点
+    if (head->data == val) {
+        ListNode* newHead = head->next;
+        delete head;
+        return newHead;
+    }
+
+    // 查找值为val的节点
+    ListNode* current = head;
+    while (current->next != nullptr && current->next->data != val) {
+        current = current->next;
+    }
+
+    // 删除节点
+    if (current->next != nullptr) {
+        ListNode* toDelete = current->next;
+        current->next = toDelete->next;
+        delete toDelete;
+    }
+
+    return head;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 15: 常见问题-链表长度 -->
+        <div class="slide">
+            <h2>常见链表问题：链表长度</h2>
+            <div class="code-example">
+                <h3>示例9：查找链表长度</h3>
+                <p class="problem-desc">计算链表的节点个数。遍历整个链表，统计节点数量。例如，链表1→2→3→4→5的长度为5。</p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block"><code>int getLength(ListNode* head) {
+    int count = 0;
+    ListNode* current = head;
+
+    while (current != nullptr) {
+        count++;
+        current = current->next;
+    }
+
+    return count;
+}</code></pre>
+            </div>
+
+            <div class="code-example">
+                <h3>示例10：查找链表中的最大值</h3>
+                <p class="problem-desc">找出链表中所有节点数据的最大值。遍历链表，比较并记录最大值。例如，链表3→1→4→1→5的最大值为5。</p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block"><code>int findMax(ListNode* head) {
+    if (head == nullptr) {
+        return -1;  // 空链表，返回-1
+    }
+
+    int maxVal = head->data;
+    ListNode* current = head->next;
+
+    while (current != nullptr) {
+        if (current->data > maxVal) {
+            maxVal = current->data;
+        }
+        current = current->next;
+    }
+
+    return maxVal;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 16: 反转链表 -->
+        <div class="slide">
+            <h2>常见链表问题：反转链表</h2>
+            <div class="code-example">
+                <h3>示例11：反转链表</h3>
+                <p class="problem-desc">反转一个单链表。例如：1→2→3→4→5 反转后变成 5→4→3→2→1。使用三个指针prev、current、next完成反转操作。</p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block"><code>ListNode* reverseList(ListNode* head) {
+    ListNode* prev = nullptr;
+    ListNode* current = head;
+
+    while (current != nullptr) {
+        ListNode* nextNode = current->next;  // 保存下一个节点
+        current->next = prev;  // 反转指针
+        prev = current;  // 移动prev
+        current = nextNode;  // 移动current
+    }
+
+    return prev;  // prev成为新的头节点
+}</code></pre>
+            </div>
+
+            <div class="ascii-art">
+反转过程演示：
+
+初始：  nullptr ← prev   current → 1 → 2 → 3 → NULL
+
+步骤1： nullptr ← 1      current → 2 → 3 → NULL
+               ↑ prev
+
+步骤2： nullptr ← 1 ← 2  current → 3 → NULL
+                     ↑ prev
+
+步骤3： nullptr ← 1 ← 2 ← 3  current → NULL
+                         ↑ prev
+
+结果：  prev指向3，链表变为 3 → 2 → 1 → NULL
+            </div>
+        </div>
+
+        <!-- Slide 17: 合并两个有序链表 -->
+        <div class="slide">
+            <h2>常见链表问题：合并有序链表</h2>
+            <div class="code-example">
+                <h3>示例12：合并两个有序链表</h3>
+                <p class="problem-desc">将两个升序链表合并为一个新的升序链表。例如，链表1：1→3→5，链表2：2→4→6，合并后为1→2→3→4→5→6。使用哨兵节点简化处理。</p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block"><code>ListNode* mergeTwoLists(ListNode* list1, ListNode* list2) {
+    // 创建哨兵节点
+    ListNode* dummy = new ListNode(0);
+    ListNode* tail = dummy;
+
+    while (list1 != nullptr && list2 != nullptr) {
+        if (list1->data <= list2->data) {
+            tail->next = list1;
+            list1 = list1->next;
+        } else {
+            tail->next = list2;
+            list2 = list2->next;
+        }
+        tail = tail->next;
+    }
+
+    // 连接剩余节点
+    if (list1 != nullptr) {
+        tail->next = list1;
+    }
+    if (list2 != nullptr) {
+        tail->next = list2;
+    }
+
+    ListNode* result = dummy->next;
+    delete dummy;
+    return result;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 18: 快慢指针-检测环 -->
+        <div class="slide">
+            <h2>快慢指针技巧：检测环</h2>
+            <div class="code-example">
+                <h3>示例13：检测链表是否有环</h3>
+                <p class="problem-desc">判断链表中是否存在环（即某个节点的next指向前面的节点）。使用快慢指针法：慢指针每次走一步，快指针每次走两步，如果有环则两指针必定相遇。</p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block"><code>bool hasCycle(ListNode* head) {
+    if (head == nullptr || head->next == nullptr) {
+        return false;
+    }
+
+    ListNode* slow = head;
+    ListNode* fast = head;
+
+    while (fast != nullptr && fast->next != nullptr) {
+        slow = slow->next;        // 慢指针走一步
+        fast = fast->next->next;  // 快指针走两步
+
+        if (slow == fast) {
+            return true;  // 相遇，说明有环
+        }
+    }
+
+    return false;  // 快指针到达末尾，无环
+}</code></pre>
+            </div>
+
+            <div class="tip">
+                <strong>快慢指针原理：</strong>
+                <ul>
+                    <li>快指针走得快，如果有环，最终会追上慢指针</li>
+                    <li>如果无环，快指针会先到达NULL</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 19: 快慢指针-找中间节点 -->
+        <div class="slide">
+            <h2>快慢指针技巧：找中间节点</h2>
+            <div class="code-example">
+                <h3>示例14：找出链表的中间节点</h3>
+                <p class="problem-desc">找出链表的中间节点。如果有两个中间节点，返回第二个。例如，链表1→2→3→4→5的中间节点是3，链表1→2→3→4的中间节点是3（第二个）。</p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block"><code>ListNode* findMiddle(ListNode* head) {
+    if (head == nullptr) {
+        return nullptr;
+    }
+
+    ListNode* slow = head;
+    ListNode* fast = head;
+
+    while (fast != nullptr && fast->next != nullptr) {
+        slow = slow->next;        // 慢指针走一步
+        fast = fast->next->next;  // 快指针走两步
+    }
+
+    return slow;  // 慢指针指向中间节点
+}</code></pre>
+            </div>
+
+            <div class="tip">
+                <strong>原理：</strong>当快指针到达链表末尾时，慢指针恰好到达中间位置
+            </div>
+        </div>
+
+        <!-- Slide 20: 综合示例-链表管理系统 -->
+        <div class="slide">
+            <h2>综合示例：链表管理系统</h2>
+            <div class="code-example">
+                <h3>示例15：链表管理系统</h3>
+                <p class="problem-desc">实现一个简单的链表管理系统，支持以下操作：1) 在头部插入 2) 在尾部插入 3) 删除指定值 4) 打印链表 5) 链表反转。使用类封装所有操作。</p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block"><code>#include &lt;iostream&gt;
+using namespace std;
+
+struct ListNode {
+    int data;
+    ListNode* next;
+    ListNode(int val) : data(val), next(nullptr) {}
+};
+
+class LinkedList {
+private:
+    ListNode* head;
+
+public:
+    LinkedList() : head(nullptr) {}
+
+    void insertAtHead(int val) {
+        ListNode* newNode = new ListNode(val);
+        newNode->next = head;
+        head = newNode;
+        cout << "已在头部插入 " << val << endl;
+    }
+
+    void insertAtTail(int val) {
+        ListNode* newNode = new ListNode(val);
+        if (head == nullptr) {
+            head = newNode;
+        } else {
+            ListNode* current = head;
+            while (current->next != nullptr) {
+                current = current->next;
+            }
+            current->next = newNode;
+        }
+        cout << "已在尾部插入 " << val << endl;
+    }
+
+    void deleteByValue(int val) {
+        if (head == nullptr) {
+            cout << "链表为空" << endl;
+            return;
+        }
+        if (head->data == val) {
+            ListNode* toDelete = head;
+            head = head->next;
+            delete toDelete;
+            cout << "已删除 " << val << endl;
+            return;
+        }
+        ListNode* current = head;
+        while (current->next != nullptr && current->next->data != val) {
+            current = current->next;
+        }
+        if (current->next != nullptr) {
+            ListNode* toDelete = current->next;
+            current->next = toDelete->next;
+            delete toDelete;
+            cout << "已删除 " << val << endl;
+        } else {
+            cout << "未找到 " << val << endl;
+        }
+    }
+
+    void print() {
+        if (head == nullptr) {
+            cout << "链表为空" << endl;
+            return;
+        }
+        cout << "链表内容: ";
+        ListNode* current = head;
+        while (current != nullptr) {
+            cout << current->data << " ";
+            current = current->next;
+        }
+        cout << endl;
+    }
+
+    void reverse() {
+        ListNode* prev = nullptr;
+        ListNode* current = head;
+        while (current != nullptr) {
+            ListNode* nextNode = current->next;
+            current->next = prev;
+            prev = current;
+            current = nextNode;
+        }
+        head = prev;
+        cout << "链表已反转" << endl;
+    }
+};
+
+int main() {
+    LinkedList list;
+    list.insertAtHead(3);
+    list.insertAtHead(2);
+    list.insertAtHead(1);
+    list.print();  // 1 2 3
+
+    list.insertAtTail(4);
+    list.insertAtTail(5);
+    list.print();  // 1 2 3 4 5
+
+    list.deleteByValue(3);
+    list.print();  // 1 2 4 5
+
+    list.reverse();
+    list.print();  // 5 4 2 1
+
+    return 0;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 21: 课堂小结 -->
+        <div class="slide">
+            <h2>课堂小结</h2>
+            <h3>核心要点</h3>
+            <div class="checklist">
+                <ul>
+                    <li>链表的结构：节点包含数据域和指针域，通过指针连接各个节点</li>
+                    <li>基本操作：创建、遍历、插入、删除，注意边界情况（空链表、头节点）</li>
+                    <li>链表与数组：链表插入删除快（O(1)），访问慢（O(n)）；数组相反</li>
+                    <li>常见技巧：快慢指针（找中点、检测环）、哨兵节点（简化边界处理）</li>
+                </ul>
+            </div>
+
+            <h3>注意事项</h3>
+            <div class="important">
+                <ul>
+                    <li><strong>内存管理：</strong>使用new创建节点，使用delete释放节点</li>
+                    <li><strong>空指针检查：</strong>操作前检查指针是否为nullptr，避免空指针解引用</li>
+                    <li><strong>边界情况：</strong>空链表、只有一个节点的链表、操作头节点</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 22: 课后作业 -->
+        <div class="slide">
+            <h2>课后作业</h2>
+            <h3>必做题</h3>
+            <ol style="font-size: 1.1em;">
+                <li style="margin: 15px 0;">
+                    <strong>P1160：队列安排</strong><br>
+                    <span style="color: #666;">题目链接：https://www.luogu.com.cn/problem/P1160</span><br>
+                    <span style="color: #666;">难度：普及- | 知识点：链表的插入和删除操作</span>
+                </li>
+                <li style="margin: 15px 0;">
+                    <strong>P1996：约瑟夫问题</strong><br>
+                    <span style="color: #666;">题目链接：https://www.luogu.com.cn/problem/P1996</span><br>
+                    <span style="color: #666;">难度：普及- | 知识点：循环链表的应用</span>
+                </li>
+            </ol>
+
+            <h3>选做题</h3>
+            <ol start="3" style="font-size: 1.1em;">
+                <li style="margin: 15px 0;">
+                    <strong>实现链表的反转</strong><br>
+                    <span style="color: #666;">要求：手动实现链表反转功能 | 知识点：指针操作</span>
+                </li>
+                <li style="margin: 15px 0;">
+                    <strong>合并两个有序链表</strong><br>
+                    <span style="color: #666;">要求：实现合并算法 | 知识点：链表遍历和合并</span>
+                </li>
+            </ol>
+
+            <h3>挑战题</h3>
+            <ol start="5" style="font-size: 1.1em;">
+                <li style="margin: 15px 0;">
+                    <strong>检测链表中的环</strong><br>
+                    <span style="color: #666;">要求：使用快慢指针法 | 知识点：快慢指针技巧</span>
+                </li>
+            </ol>
+        </div>
+
+        <!-- Slide 23: 下节预告 -->
+        <div class="slide">
+            <h2>下节预告</h2>
+            <div style="margin-top: 50px;">
+                <h3 style="font-size: 2em; color: #667eea;">第43课：树与二叉树基础</h3>
+                <ul style="font-size: 1.3em; margin-top: 30px; line-height: 2.5;">
+                    <li>树的基本概念和术语</li>
+                    <li>二叉树的定义和性质</li>
+                    <li>二叉树的存储结构</li>
+                    <li>二叉树的遍历（前序、中序、后序、层序）</li>
+                    <li>二叉搜索树的基本操作</li>
+                </ul>
+                <div class="tip" style="margin-top: 40px;">
+                    <strong>预习建议：</strong>复习递归的相关知识，理解树形结构的递归特性
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 24: Q&A与结束 -->
+        <div class="slide">
+            <div class="center-content">
+                <h1 style="font-size: 3em; margin-bottom: 30px;">Q & A</h1>
+                <h2 style="border: none; font-size: 2em; margin-bottom: 50px;">有问题请提问</h2>
+                <div style="margin-top: 50px; text-align: center;">
+                    <p style="font-size: 1.5em; color: #667eea;">感谢大家的学习！</p>
+                    <p style="font-size: 1.3em; color: #666; margin-top: 20px;">链表是一种重要的数据结构</p>
+                    <p style="font-size: 1.3em; color: #666;">多加练习，掌握指针操作技巧</p>
+                    <p style="font-size: 1.3em; color: #666; margin-top: 30px;">继续加油！💪</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 导航栏 -->
+        <div class="navigation">
+            <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">← 上一页</button>
+            <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">下一页 →</button>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+
+        document.getElementById('totalPages').textContent = totalSlides;
+
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + totalSlides) % totalSlides;
+            slides[currentSlide].classList.add('active');
+
+            document.getElementById('currentPage').textContent = currentSlide + 1;
+
+            // 更新按钮状态
+            document.getElementById('prevBtn').disabled = currentSlide === 0;
+            document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+        }
+
+        function changeSlide(direction) {
+            showSlide(currentSlide + direction);
+        }
+
+        // 键盘事件
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'ArrowLeft') {
+                if (currentSlide > 0) changeSlide(-1);
+            } else if (event.key === 'ArrowRight') {
+                if (currentSlide < totalSlides - 1) changeSlide(1);
+            }
+        });
+
+        // 代码显示/隐藏
+        function toggleCode(btn) {
+            const codeBlock = btn.nextElementSibling;
+            if (codeBlock.style.display === 'none' || codeBlock.style.display === '') {
+                codeBlock.style.display = 'block';
+                btn.textContent = '隐藏代码 ▲';
+            } else {
+                codeBlock.style.display = 'none';
+                btn.textContent = '显示代码 ▼';
+            }
+        }
+
+        // 初始化
+        showSlide(0);
+    </script>
+</body>
+</html>

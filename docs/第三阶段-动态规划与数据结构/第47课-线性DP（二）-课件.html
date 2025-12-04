@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第47课-线性DP（二）</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 60px;
+            position: relative;
+            min-height: 600px;
+        }
+
+        .slide {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        h2 {
+            color: #667eea;
+            font-size: 2em;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        h3 {
+            color: #764ba2;
+            font-size: 1.5em;
+            margin: 25px 0 15px 0;
+        }
+
+        .content {
+            font-size: 1.2em;
+            line-height: 1.8;
+            color: #333;
+        }
+
+        ul, ol {
+            margin-left: 30px;
+            margin-top: 15px;
+        }
+
+        li {
+            margin: 15px 0;
+            line-height: 1.8;
+        }
+
+        .page-number {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            color: #667eea;
+            font-size: 1em;
+            font-weight: bold;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid #eee;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        button:hover:not(:disabled) {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .code-example {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .problem-desc {
+            background: #f0f4ff;
+            padding: 15px;
+            border-left: 4px solid #667eea;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+
+        .show-code-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            margin: 10px 0;
+            transition: all 0.3s;
+        }
+
+        .show-code-btn:hover {
+            background: #764ba2;
+        }
+
+        pre {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+            line-height: 1.5;
+        }
+
+        code {
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.95em;
+        }
+
+        .code-block {
+            display: none;
+        }
+
+        .highlight {
+            background: #fff3cd;
+            padding: 15px;
+            border-left: 4px solid #ffc107;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .formula {
+            background: #e8f5e9;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+            font-family: 'Consolas', monospace;
+            text-align: center;
+            font-size: 1.1em;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .cover {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 500px;
+        }
+
+        .cover h1 {
+            font-size: 3em;
+            margin-bottom: 20px;
+        }
+
+        .cover p {
+            font-size: 1.5em;
+            color: #666;
+        }
+
+        .goal-box {
+            background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="page-number" id="pageNumber">1 / 25</div>
+
+        <!-- Slide 1: 封面 -->
+        <div class="slide active">
+            <div class="cover">
+                <h1>第47课</h1>
+                <h1>线性DP（二）</h1>
+                <p>最长公共子序列LCS、编辑距离、最长回文子序列</p>
+            </div>
+        </div>
+
+        <!-- Slide 2: 课程目标 -->
+        <div class="slide">
+            <h2>课程目标</h2>
+            <div class="content">
+                <div class="goal-box">
+                    <h3>知识目标</h3>
+                    <ul>
+                        <li>掌握双序列线性DP的状态定义方法</li>
+                        <li>理解最长公共子序列（LCS）问题</li>
+                        <li>掌握编辑距离问题及其变形</li>
+                        <li>理解最长回文子序列问题</li>
+                    </ul>
+                </div>
+                <div class="goal-box">
+                    <h3>能力目标</h3>
+                    <ul>
+                        <li>能够解决双序列匹配问题</li>
+                        <li>能够分析和优化二维DP的时空复杂度</li>
+                        <li>能够将实际问题抽象为LCS或编辑距离模型</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 3: 双序列线性DP概述 -->
+        <div class="slide">
+            <h2>双序列线性DP</h2>
+            <div class="content">
+                <h3>特点</h3>
+                <ul>
+                    <li><strong>涉及两个序列</strong>：需要对比或匹配两个序列</li>
+                    <li><strong>二维状态</strong>：状态通常是 <code>dp[i][j]</code></li>
+                    <li><strong>状态含义</strong>：表示第一个序列的前 i 个元素和第二个序列的前 j 个元素的某种关系</li>
+                </ul>
+
+                <h3>常见问题类型</h3>
+                <ol>
+                    <li>最长公共子序列（LCS）</li>
+                    <li>编辑距离</li>
+                    <li>最长公共子串</li>
+                    <li>不同的子序列</li>
+                    <li>交错字符串</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- Slide 4: 最长公共子序列-问题描述 -->
+        <div class="slide">
+            <h2>最长公共子序列（LCS）</h2>
+            <div class="content">
+                <h3>问题描述</h3>
+                <p>给定两个字符串 text1 和 text2，返回这两个字符串的最长公共子序列的长度。</p>
+
+                <div class="highlight">
+                    <strong>子序列</strong>：可以从原字符串中删除一些字符（不改变相对顺序）得到的字符串。
+                </div>
+
+                <div class="code-example">
+                    <h3>示例</h3>
+                    <p><strong>输入</strong>：text1 = "abcde", text2 = "ace"</p>
+                    <p><strong>输出</strong>：3</p>
+                    <p><strong>解释</strong>：最长公共子序列是 "ace"，长度为 3</p>
+                </div>
+
+                <div class="code-example">
+                    <p><strong>输入</strong>：text1 = "abc", text2 = "def"</p>
+                    <p><strong>输出</strong>：0</p>
+                    <p><strong>解释</strong>：两个字符串没有公共子序列</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 5: LCS的DP分析 -->
+        <div class="slide">
+            <h2>LCS的DP分析</h2>
+            <div class="content">
+                <h3>状态定义</h3>
+                <div class="formula">
+                    dp[i][j] = text1的前i个字符和text2的前j个字符的LCS长度
+                </div>
+
+                <h3>状态转移</h3>
+                <div class="formula">
+                    if (text1[i-1] == text2[j-1])<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;dp[i][j] = dp[i-1][j-1] + 1<br>
+                    else<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;dp[i][j] = max(dp[i-1][j], dp[i][j-1])
+                </div>
+
+                <h3>初始状态</h3>
+                <ul>
+                    <li>dp[0][j] = 0（text1为空）</li>
+                    <li>dp[i][0] = 0（text2为空）</li>
+                </ul>
+
+                <h3>答案</h3>
+                <p>dp[m][n]（m、n分别是两个字符串的长度）</p>
+            </div>
+        </div>
+
+        <!-- Slide 6: LCS代码实现 -->
+        <div class="slide">
+            <h2>LCS代码实现</h2>
+            <div class="content">
+                <div class="code-example">
+                    <h3>示例1：最长公共子序列长度</h3>
+                    <p class="problem-desc">
+                        <strong>题目描述：</strong>给定两个字符串text1和text2，计算并输出它们的最长公共子序列的长度。
+                        子序列是指可以从原字符串中删除一些字符（不改变相对顺序）得到的字符串。
+                        例如："ace"是"abcde"的子序列。
+                    </p>
+                    <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                    <pre class="code-block"><code>#include &lt;iostream&gt;
+#include &lt;cstring&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+
+int longestCommonSubsequence(string text1, string text2) {
+    int m = text1.length();
+    int n = text2.length();
+
+    int dp[m+1][n+1];
+    memset(dp, 0, sizeof(dp));
+
+    for (int i = 1; i &lt;= m; i++) {
+        for (int j = 1; j &lt;= n; j++) {
+            if (text1[i-1] == text2[j-1]) {
+                dp[i][j] = dp[i-1][j-1] + 1;
+            } else {
+                dp[i][j] = max(dp[i-1][j], dp[i][j-1]);
+            }
+        }
+    }
+
+    return dp[m][n];
+}
+
+int main() {
+    string text1, text2;
+    cin &gt;&gt; text1 &gt;&gt; text2;
+    cout &lt;&lt; longestCommonSubsequence(text1, text2) &lt;&lt; endl;
+    return 0;
+}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 7: 输出LCS -->
+        <div class="slide">
+            <h2>输出具体的LCS</h2>
+            <div class="content">
+                <div class="code-example">
+                    <h3>示例2：输出最长公共子序列</h3>
+                    <p class="problem-desc">
+                        <strong>题目描述：</strong>给定两个字符串text1和text2，不仅要计算最长公共子序列的长度，
+                        还要输出具体的最长公共子序列字符串。通过回溯DP表来构造LCS。
+                    </p>
+                    <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                    <pre class="code-block"><code>string getLCS(string text1, string text2) {
+    int m = text1.length();
+    int n = text2.length();
+
+    int dp[m+1][n+1];
+    memset(dp, 0, sizeof(dp));
+
+    // 计算DP表
+    for (int i = 1; i &lt;= m; i++) {
+        for (int j = 1; j &lt;= n; j++) {
+            if (text1[i-1] == text2[j-1]) {
+                dp[i][j] = dp[i-1][j-1] + 1;
+            } else {
+                dp[i][j] = max(dp[i-1][j], dp[i][j-1]);
+            }
+        }
+    }
+
+    // 回溯构造LCS
+    string lcs = "";
+    int i = m, j = n;
+    while (i &gt; 0 && j &gt; 0) {
+        if (text1[i-1] == text2[j-1]) {
+            lcs = text1[i-1] + lcs;  // 字符相同，加入LCS
+            i--;
+            j--;
+        } else if (dp[i-1][j] &gt; dp[i][j-1]) {
+            i--;  // 从上方转移来
+        } else {
+            j--;  // 从左方转移来
+        }
+    }
+
+    return lcs;
+}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 8: LCS空间优化 -->
+        <div class="slide">
+            <h2>LCS的空间优化</h2>
+            <div class="content">
+                <h3>优化思路</h3>
+                <p>由于 dp[i][j] 只依赖于 dp[i-1][j-1]、dp[i-1][j] 和 dp[i][j-1]，可以使用滚动数组优化空间。</p>
+
+                <div class="highlight">
+                    <strong>滚动数组技巧</strong>：用两行数组交替使用，使用 i%2 来决定当前行。
+                </div>
+
+                <div class="code-example">
+                    <h3>空间优化版本</h3>
+                    <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                    <pre class="code-block"><code>int longestCommonSubsequence(string text1, string text2) {
+    int m = text1.length();
+    int n = text2.length();
+
+    int dp[2][n+1];
+    memset(dp, 0, sizeof(dp));
+
+    for (int i = 1; i &lt;= m; i++) {
+        for (int j = 1; j &lt;= n; j++) {
+            if (text1[i-1] == text2[j-1]) {
+                dp[i%2][j] = dp[(i-1)%2][j-1] + 1;
+            } else {
+                dp[i%2][j] = max(dp[(i-1)%2][j], dp[i%2][j-1]);
+            }
+        }
+    }
+
+    return dp[m%2][n];
+}
+
+// 空间复杂度：从O(m×n)优化到O(n)</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 9: 编辑距离-问题描述 -->
+        <div class="slide">
+            <h2>编辑距离</h2>
+            <div class="content">
+                <h3>问题描述</h3>
+                <p>给你两个单词 word1 和 word2，请你计算出将 word1 转换成 word2 所使用的最少操作数。</p>
+
+                <h3>允许的操作</h3>
+                <ol>
+                    <li><strong>插入</strong>一个字符</li>
+                    <li><strong>删除</strong>一个字符</li>
+                    <li><strong>替换</strong>一个字符</li>
+                </ol>
+
+                <div class="code-example">
+                    <h3>示例</h3>
+                    <p><strong>输入</strong>：word1 = "horse", word2 = "ros"</p>
+                    <p><strong>输出</strong>：3</p>
+                    <p><strong>解释</strong>：</p>
+                    <ul>
+                        <li>horse → rorse (将 'h' 替换为 'r')</li>
+                        <li>rorse → rose (删除 'r')</li>
+                        <li>rose → ros (删除 'e')</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 10: 编辑距离的DP分析 -->
+        <div class="slide">
+            <h2>编辑距离的DP分析</h2>
+            <div class="content">
+                <h3>状态定义</h3>
+                <div class="formula">
+                    dp[i][j] = word1的前i个字符转换为word2的前j个字符所需的最少操作数
+                </div>
+
+                <h3>状态转移</h3>
+                <div class="formula">
+                    <strong>字符相同：</strong>word1[i-1] == word2[j-1]<br>
+                    dp[i][j] = dp[i-1][j-1]<br><br>
+                    <strong>字符不同：</strong><br>
+                    dp[i][j] = min({<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;dp[i-1][j] + 1,&nbsp;&nbsp;&nbsp;&nbsp;// 删除word1[i-1]<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;dp[i][j-1] + 1,&nbsp;&nbsp;&nbsp;&nbsp;// 插入word2[j-1]<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;dp[i-1][j-1] + 1&nbsp;&nbsp;// 替换<br>
+                    })
+                </div>
+
+                <h3>初始状态</h3>
+                <ul>
+                    <li>dp[0][j] = j（word1为空，需要插入j个字符）</li>
+                    <li>dp[i][0] = i（word2为空，需要删除i个字符）</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 11: 编辑距离代码实现 -->
+        <div class="slide">
+            <h2>编辑距离代码实现</h2>
+            <div class="content">
+                <div class="code-example">
+                    <h3>示例3：编辑距离计算</h3>
+                    <p class="problem-desc">
+                        <strong>题目描述：</strong>给定两个单词word1和word2，计算将word1转换成word2所需的最少编辑操作数。
+                        允许三种操作：插入一个字符、删除一个字符、替换一个字符。
+                        使用动态规划求解，输出最少操作数。
+                    </p>
+                    <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                    <pre class="code-block"><code>#include &lt;iostream&gt;
+#include &lt;cstring&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+
+int minDistance(string word1, string word2) {
+    int m = word1.length();
+    int n = word2.length();
+
+    int dp[m+1][n+1];
+
+    // 初始化
+    for (int i = 0; i &lt;= m; i++) dp[i][0] = i;
+    for (int j = 0; j &lt;= n; j++) dp[0][j] = j;
+
+    // 状态转移
+    for (int i = 1; i &lt;= m; i++) {
+        for (int j = 1; j &lt;= n; j++) {
+            if (word1[i-1] == word2[j-1]) {
+                dp[i][j] = dp[i-1][j-1];
+            } else {
+                dp[i][j] = min({
+                    dp[i-1][j] + 1,      // 删除
+                    dp[i][j-1] + 1,      // 插入
+                    dp[i-1][j-1] + 1     // 替换
+                });
+            }
+        }
+    }
+
+    return dp[m][n];
+}
+
+int main() {
+    string word1, word2;
+    cin &gt;&gt; word1 &gt;&gt; word2;
+    cout &lt;&lt; minDistance(word1, word2) &lt;&lt; endl;
+    return 0;
+}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 12: 最长回文子序列-问题描述 -->
+        <div class="slide">
+            <h2>最长回文子序列</h2>
+            <div class="content">
+                <h3>问题描述</h3>
+                <p>给你一个字符串 s，找出其中最长的回文子序列，并返回该序列的长度。</p>
+
+                <div class="code-example">
+                    <h3>示例</h3>
+                    <p><strong>输入</strong>：s = "bbbab"</p>
+                    <p><strong>输出</strong>：4</p>
+                    <p><strong>解释</strong>：最长回文子序列是 "bbbb"</p>
+                </div>
+
+                <h3>两种解法</h3>
+                <ol>
+                    <li><strong>方法一</strong>：转化为LCS（将字符串与其反转串求LCS）</li>
+                    <li><strong>方法二</strong>：区间DP</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- Slide 13: 最长回文子序列-方法一 -->
+        <div class="slide">
+            <h2>最长回文子序列-方法一</h2>
+            <div class="content">
+                <h3>转化为LCS</h3>
+                <div class="highlight">
+                    <strong>核心思路</strong>：字符串 s 的最长回文子序列 = s 与 s 的反转串的最长公共子序列
+                </div>
+
+                <div class="code-example">
+                    <h3>示例4：最长回文子序列（LCS方法）</h3>
+                    <p class="problem-desc">
+                        <strong>题目描述：</strong>给定一个字符串s，找出其中最长的回文子序列的长度。
+                        方法是将字符串s反转得到rev_s，然后求s和rev_s的最长公共子序列，
+                        该LCS就是s的最长回文子序列。
+                    </p>
+                    <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                    <pre class="code-block"><code>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#include &lt;cstring&gt;
+using namespace std;
+
+int longestPalindromeSubseq(string s) {
+    string rev_s = s;
+    reverse(rev_s.begin(), rev_s.end());
+
+    int n = s.length();
+    int dp[n+1][n+1];
+    memset(dp, 0, sizeof(dp));
+
+    for (int i = 1; i &lt;= n; i++) {
+        for (int j = 1; j &lt;= n; j++) {
+            if (s[i-1] == rev_s[j-1]) {
+                dp[i][j] = dp[i-1][j-1] + 1;
+            } else {
+                dp[i][j] = max(dp[i-1][j], dp[i][j-1]);
+            }
+        }
+    }
+
+    return dp[n][n];
+}
+
+int main() {
+    string s;
+    cin &gt;&gt; s;
+    cout &lt;&lt; longestPalindromeSubseq(s) &lt;&lt; endl;
+    return 0;
+}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 14: 最长回文子序列-方法二 -->
+        <div class="slide">
+            <h2>最长回文子序列-方法二</h2>
+            <div class="content">
+                <h3>区间DP</h3>
+                <div class="formula">
+                    <strong>状态定义：</strong><br>
+                    dp[i][j] = 字符串s的区间[i, j]的最长回文子序列长度
+                </div>
+
+                <div class="formula">
+                    <strong>状态转移：</strong><br>
+                    if (s[i] == s[j])<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;dp[i][j] = dp[i+1][j-1] + 2<br>
+                    else<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;dp[i][j] = max(dp[i+1][j], dp[i][j-1])
+                </div>
+
+                <div class="formula">
+                    <strong>初始状态：</strong><br>
+                    dp[i][i] = 1（单个字符的回文长度为1）
+                </div>
+
+                <div class="highlight">
+                    <strong>遍历顺序</strong>：按区间长度从小到大递推
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 15: 区间DP代码实现 -->
+        <div class="slide">
+            <h2>区间DP代码实现</h2>
+            <div class="content">
+                <div class="code-example">
+                    <h3>示例5：最长回文子序列（区间DP方法）</h3>
+                    <p class="problem-desc">
+                        <strong>题目描述：</strong>使用区间DP的方法求解最长回文子序列。
+                        定义dp[i][j]表示区间[i,j]内的最长回文子序列长度。
+                        如果s[i]==s[j]，则可以扩展区间；否则取两个子区间的较大值。
+                        按区间长度递推，最终答案为dp[0][n-1]。
+                    </p>
+                    <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                    <pre class="code-block"><code>#include &lt;iostream&gt;
+#include &lt;cstring&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+
+int longestPalindromeSubseq(string s) {
+    int n = s.length();
+    int dp[n][n];
+    memset(dp, 0, sizeof(dp));
+
+    // 初始化：单个字符
+    for (int i = 0; i &lt; n; i++) {
+        dp[i][i] = 1;
+    }
+
+    // 按区间长度递推
+    for (int len = 2; len &lt;= n; len++) {
+        for (int i = 0; i + len - 1 &lt; n; i++) {
+            int j = i + len - 1;
+            if (s[i] == s[j]) {
+                dp[i][j] = dp[i+1][j-1] + 2;
+            } else {
+                dp[i][j] = max(dp[i+1][j], dp[i][j-1]);
+            }
+        }
+    }
+
+    return dp[0][n-1];
+}
+
+int main() {
+    string s;
+    cin &gt;&gt; s;
+    cout &lt;&lt; longestPalindromeSubseq(s) &lt;&lt; endl;
+    return 0;
+}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 16: 例题1-最长公共子串 -->
+        <div class="slide">
+            <h2>例题1：最长公共子串</h2>
+            <div class="content">
+                <div class="code-example">
+                    <h3>最长公共子串</h3>
+                    <p class="problem-desc">
+                        <strong>题目描述：</strong>给定两个字符串text1和text2，找出它们的最长公共子串的长度。
+                        注意：子串必须是连续的。例如："abcde"和"cdeab"的最长公共子串是"cde"，长度为3。
+                        <br><br>
+                        <strong>输入格式：</strong>两行，每行一个字符串<br>
+                        <strong>输出格式：</strong>一个整数，表示最长公共子串的长度<br><br>
+                        <strong>DP状态：</strong>dp[i][j]表示以text1[i-1]和text2[j-1]结尾的最长公共子串长度<br>
+                        <strong>转移方程：</strong>如果字符相同则dp[i][j] = dp[i-1][j-1] + 1，否则为0
+                    </p>
+                    <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                    <pre class="code-block"><code>#include &lt;iostream&gt;
+#include &lt;cstring&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+
+int longestCommonSubstring(string text1, string text2) {
+    int m = text1.length();
+    int n = text2.length();
+
+    int dp[m+1][n+1];
+    memset(dp, 0, sizeof(dp));
+
+    int maxLen = 0;
+
+    for (int i = 1; i &lt;= m; i++) {
+        for (int j = 1; j &lt;= n; j++) {
+            if (text1[i-1] == text2[j-1]) {
+                dp[i][j] = dp[i-1][j-1] + 1;
+                maxLen = max(maxLen, dp[i][j]);
+            }
+            // 不相同时dp[i][j]保持为0
+        }
+    }
+
+    return maxLen;
+}
+
+int main() {
+    string text1, text2;
+    cin &gt;&gt; text1 &gt;&gt; text2;
+    cout &lt;&lt; longestCommonSubstring(text1, text2) &lt;&lt; endl;
+    return 0;
+}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 17: 例题2-不同的子序列 -->
+        <div class="slide">
+            <h2>例题2：不同的子序列</h2>
+            <div class="content">
+                <div class="code-example">
+                    <h3>不同的子序列</h3>
+                    <p class="problem-desc">
+                        <strong>题目描述：</strong>给定一个字符串s和一个字符串t，计算在s的子序列中t出现的个数。
+                        例如：s = "rabbbit", t = "rabbit"，有3种方式从s中得到t。
+                        <br><br>
+                        <strong>输入格式：</strong>两行，第一行是字符串s，第二行是字符串t<br>
+                        <strong>输出格式：</strong>一个整数，表示t在s的子序列中出现的次数<br><br>
+                        <strong>DP状态：</strong>dp[i][j]表示s的前i个字符中包含t的前j个字符的子序列个数<br>
+                        <strong>转移方程：</strong>如果s[i-1]==t[j-1]，则dp[i][j] = dp[i-1][j-1] + dp[i-1][j]
+                    </p>
+                    <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                    <pre class="code-block"><code>#include &lt;iostream&gt;
+#include &lt;cstring&gt;
+using namespace std;
+
+int numDistinct(string s, string t) {
+    int m = s.length();
+    int n = t.length();
+
+    long long dp[m+1][n+1];
+    memset(dp, 0, sizeof(dp));
+
+    // 初始化：空字符串是任何字符串的子序列
+    for (int i = 0; i &lt;= m; i++) {
+        dp[i][0] = 1;
+    }
+
+    for (int i = 1; i &lt;= m; i++) {
+        for (int j = 1; j &lt;= n; j++) {
+            if (s[i-1] == t[j-1]) {
+                // 可以用s[i-1]匹配t[j-1]，也可以不用
+                dp[i][j] = dp[i-1][j-1] + dp[i-1][j];
+            } else {
+                // 只能不用s[i-1]
+                dp[i][j] = dp[i-1][j];
+            }
+        }
+    }
+
+    return dp[m][n];
+}
+
+int main() {
+    string s, t;
+    cin &gt;&gt; s &gt;&gt; t;
+    cout &lt;&lt; numDistinct(s, t) &lt;&lt; endl;
+    return 0;
+}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 18: 例题3-两个字符串的删除操作 -->
+        <div class="slide">
+            <h2>例题3：两个字符串的删除操作</h2>
+            <div class="content">
+                <div class="code-example">
+                    <h3>两个字符串的删除操作</h3>
+                    <p class="problem-desc">
+                        <strong>题目描述：</strong>给定两个单词word1和word2，找到使得word1和word2相同所需的最小步数。
+                        每步可以删除任意一个字符串中的一个字符。例如："sea"和"eat"需要删除2个字符才能相同。
+                        <br><br>
+                        <strong>输入格式：</strong>两行，每行一个字符串<br>
+                        <strong>输出格式：</strong>一个整数，表示最少删除次数<br><br>
+                        <strong>解题思路：</strong>最小删除次数 = m + n - 2 × LCS长度<br>
+                        先求两个字符串的最长公共子序列，然后用总长度减去两倍LCS长度即可。
+                    </p>
+                    <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                    <pre class="code-block"><code>#include &lt;iostream&gt;
+#include &lt;cstring&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+
+int minDistance(string word1, string word2) {
+    int m = word1.length();
+    int n = word2.length();
+
+    int dp[m+1][n+1];
+    memset(dp, 0, sizeof(dp));
+
+    // 计算LCS长度
+    for (int i = 1; i &lt;= m; i++) {
+        for (int j = 1; j &lt;= n; j++) {
+            if (word1[i-1] == word2[j-1]) {
+                dp[i][j] = dp[i-1][j-1] + 1;
+            } else {
+                dp[i][j] = max(dp[i-1][j], dp[i][j-1]);
+            }
+        }
+    }
+
+    int lcs = dp[m][n];
+    return m + n - 2 * lcs;
+}
+
+int main() {
+    string word1, word2;
+    cin &gt;&gt; word1 &gt;&gt; word2;
+    cout &lt;&lt; minDistance(word1, word2) &lt;&lt; endl;
+    return 0;
+}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 19: 例题4-最小ASCII删除和 -->
+        <div class="slide">
+            <h2>例题4：最小ASCII删除和</h2>
+            <div class="content">
+                <div class="code-example">
+                    <h3>最小ASCII删除和</h3>
+                    <p class="problem-desc">
+                        <strong>题目描述：</strong>给定两个字符串s1和s2，找到使两个字符串相等所需删除字符的ASCII值的最小和。
+                        例如：s1="sea", s2="eat"，需要删除's'(ASCII=115)和't'(ASCII=116)，总和为231。
+                        <br><br>
+                        <strong>输入格式：</strong>两行，每行一个字符串<br>
+                        <strong>输出格式：</strong>一个整数，表示最小ASCII删除和<br><br>
+                        <strong>DP状态：</strong>dp[i][j]表示使s1前i个字符和s2前j个字符相同所需的最小ASCII删除和<br>
+                        <strong>初始化：</strong>dp[i][0]和dp[0][j]需要累加ASCII值
+                    </p>
+                    <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                    <pre class="code-block"><code>#include &lt;iostream&gt;
+#include &lt;cstring&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+
+int minimumDeleteSum(string s1, string s2) {
+    int m = s1.length();
+    int n = s2.length();
+
+    int dp[m+1][n+1];
+    memset(dp, 0, sizeof(dp));
+
+    // 初始化
+    for (int i = 1; i &lt;= m; i++) {
+        dp[i][0] = dp[i-1][0] + (int)s1[i-1];
+    }
+    for (int j = 1; j &lt;= n; j++) {
+        dp[0][j] = dp[0][j-1] + (int)s2[j-1];
+    }
+
+    // 状态转移
+    for (int i = 1; i &lt;= m; i++) {
+        for (int j = 1; j &lt;= n; j++) {
+            if (s1[i-1] == s2[j-1]) {
+                dp[i][j] = dp[i-1][j-1];
+            } else {
+                dp[i][j] = min(
+                    dp[i-1][j] + (int)s1[i-1],
+                    dp[i][j-1] + (int)s2[j-1]
+                );
+            }
+        }
+    }
+
+    return dp[m][n];
+}
+
+int main() {
+    string s1, s2;
+    cin &gt;&gt; s1 &gt;&gt; s2;
+    cout &lt;&lt; minimumDeleteSum(s1, s2) &lt;&lt; endl;
+    return 0;
+}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 20: 课堂练习 -->
+        <div class="slide">
+            <h2>课堂练习</h2>
+            <div class="content">
+                <div class="code-example">
+                    <h3>练习1：通配符匹配</h3>
+                    <p><strong>问题</strong>：给定一个字符串s和一个字符模式p，实现一个支持'?'和'*'的通配符匹配。</p>
+                    <ul>
+                        <li>'?' 可以匹配任何单个字符</li>
+                        <li>'*' 可以匹配任意字符串（包括空字符串）</li>
+                    </ul>
+                    <p><strong>提示</strong>：使用二维DP，考虑字符匹配和通配符的情况</p>
+                </div>
+
+                <div class="code-example">
+                    <h3>练习2：正则表达式匹配</h3>
+                    <p><strong>问题</strong>：给你一个字符串s和一个字符规律p，请你来实现一个支持'.'和'*'的正则表达式匹配。</p>
+                    <ul>
+                        <li>'.' 匹配任意单个字符</li>
+                        <li>'*' 匹配零个或多个前面的那一个元素</li>
+                    </ul>
+                    <p><strong>提示</strong>：考虑'*'匹配0次、1次、多次的情况</p>
+                </div>
+
+                <div class="code-example">
+                    <h3>练习3：最长重复子数组</h3>
+                    <p><strong>问题</strong>：给两个整数数组A和B，返回两个数组中公共的、长度最长的子数组的长度。</p>
+                    <p><strong>提示</strong>：类似最长公共子串，将数组元素当作字符处理</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 21: 知识总结-核心要点 -->
+        <div class="slide">
+            <h2>知识总结 - 核心要点</h2>
+            <div class="content">
+                <h3>1. 双序列DP模板</h3>
+                <ul>
+                    <li><strong>状态定义</strong>：dp[i][j] 表示第一个序列前i个和第二个序列前j个的关系</li>
+                    <li><strong>考虑字符是否相同</strong>：分情况讨论</li>
+                    <li><strong>考虑各种操作或选择</strong>：插入、删除、替换等</li>
+                </ul>
+
+                <h3>2. LCS问题</h3>
+                <ul>
+                    <li>时间复杂度：O(m × n)</li>
+                    <li>可以通过回溯输出具体序列</li>
+                    <li>很多问题可以转化为LCS</li>
+                </ul>
+
+                <h3>3. 编辑距离</h3>
+                <ul>
+                    <li>三种操作：插入、删除、替换</li>
+                    <li>注意边界初始化</li>
+                    <li>可以输出具体操作序列</li>
+                </ul>
+
+                <h3>4. 最长回文子序列</h3>
+                <ul>
+                    <li>方法1：转化为LCS（反转字符串）</li>
+                    <li>方法2：区间DP</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 22: 知识总结-优化技巧 -->
+        <div class="slide">
+            <h2>知识总结 - 优化技巧</h2>
+            <div class="content">
+                <h3>空间优化</h3>
+                <ol>
+                    <li><strong>滚动数组</strong>：使用 i%2 交替使用两行</li>
+                    <li><strong>一维数组</strong>：某些情况可以压缩到一维</li>
+                </ol>
+
+                <h3>时间优化</h3>
+                <ol>
+                    <li><strong>剪枝</strong>：提前终止不必要的计算</li>
+                    <li><strong>边界处理</strong>：合理初始化避免重复计算</li>
+                </ol>
+
+                <h3>状态转移技巧</h3>
+                <table>
+                    <tr>
+                        <th>情况</th>
+                        <th>处理方式</th>
+                    </tr>
+                    <tr>
+                        <td>字符相同</td>
+                        <td>通常可以利用之前的结果</td>
+                    </tr>
+                    <tr>
+                        <td>字符不同</td>
+                        <td>考虑各种选择，取最优</td>
+                    </tr>
+                    <tr>
+                        <td>边界处理</td>
+                        <td>考虑空字符串的情况</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- Slide 23: 课后作业 -->
+        <div class="slide">
+            <h2>课后作业</h2>
+            <div class="content">
+                <h3>基础题</h3>
+                <ol>
+                    <li><strong>最长公共前缀</strong>
+                        <p>编写一个函数来查找字符串数组中的最长公共前缀</p>
+                    </li>
+                    <li><strong>回文子串的个数</strong>
+                        <p>给定一个字符串，你的任务是计算这个字符串中有多少个回文子串</p>
+                    </li>
+                    <li><strong>交错字符串</strong>
+                        <p>给定三个字符串s1, s2, s3，判断s3是否由s1和s2交错组成</p>
+                    </li>
+                </ol>
+
+                <h3>进阶题</h3>
+                <ol start="4">
+                    <li><strong>最长回文子串</strong>
+                        <p>给你一个字符串s，找到s中最长的回文子串</p>
+                        <p><em>提示：可以使用中心扩展或动态规划</em></p>
+                    </li>
+                    <li><strong>分割回文串II</strong>
+                        <p>给你一个字符串s，请你将s分割成一些子串，使每个子串都是回文</p>
+                        <p>返回符合要求的最少分割次数</p>
+                    </li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- Slide 24: 下节预告 -->
+        <div class="slide">
+            <h2>下节预告</h2>
+            <div class="content">
+                <div class="cover">
+                    <h3>第48课：01背包问题</h3>
+                    <div class="goal-box">
+                        <h3>下节课将学习</h3>
+                        <ul>
+                            <li>01背包问题的基本概念</li>
+                            <li>背包问题的状态定义和转移</li>
+                            <li>背包问题的空间优化</li>
+                            <li>背包问题的各种变形</li>
+                        </ul>
+                    </div>
+                    <div class="highlight">
+                        <p>背包问题是动态规划中非常重要的一类问题，在实际应用和竞赛中都很常见！</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 25: Q&A和结束 -->
+        <div class="slide">
+            <h2>Q&A 答疑时间</h2>
+            <div class="content">
+                <div class="cover">
+                    <h3>常见问题</h3>
+                    <div class="code-example">
+                        <p><strong>Q1：LCS和最长公共子串有什么区别？</strong></p>
+                        <p>A：LCS的元素可以不连续，最长公共子串必须连续</p>
+                    </div>
+
+                    <div class="code-example">
+                        <p><strong>Q2：什么时候用LCS，什么时候用编辑距离？</strong></p>
+                        <p>A：LCS只考虑删除操作，编辑距离考虑插入、删除、替换三种操作</p>
+                    </div>
+
+                    <div class="code-example">
+                        <p><strong>Q3：如何选择最长回文子序列的解法？</strong></p>
+                        <p>A：转化为LCS更容易理解，区间DP更高效</p>
+                    </div>
+
+                    <div style="margin-top: 50px; text-align: center;">
+                        <h2 style="color: #667eea;">感谢聆听！</h2>
+                        <p style="font-size: 1.2em; color: #666;">继续努力，掌握动态规划！</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="navigation">
+            <button id="prevBtn" onclick="changeSlide(-1)">上一页</button>
+            <button id="nextBtn" onclick="changeSlide(1)">下一页</button>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + totalSlides) % totalSlides;
+            slides[currentSlide].classList.add('active');
+
+            document.getElementById('pageNumber').textContent = `${currentSlide + 1} / ${totalSlides}`;
+
+            document.getElementById('prevBtn').disabled = currentSlide === 0;
+            document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+        }
+
+        function changeSlide(direction) {
+            showSlide(currentSlide + direction);
+        }
+
+        function toggleCode(btn) {
+            const codeBlock = btn.nextElementSibling;
+            if (codeBlock.style.display === 'none' || codeBlock.style.display === '') {
+                codeBlock.style.display = 'block';
+                btn.textContent = '隐藏代码 ▲';
+            } else {
+                codeBlock.style.display = 'none';
+                btn.textContent = '显示代码 ▼';
+            }
+        }
+
+        // 键盘事件
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'ArrowLeft') {
+                if (currentSlide > 0) changeSlide(-1);
+            } else if (event.key === 'ArrowRight') {
+                if (currentSlide < totalSlides - 1) changeSlide(1);
+            }
+        });
+
+        // 初始化
+        showSlide(0);
+    </script>
+</body>
+</html>

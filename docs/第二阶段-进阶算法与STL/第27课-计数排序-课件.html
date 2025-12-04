@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第27课：计数排序</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 60px;
+            position: relative;
+        }
+
+        .page-number {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            color: #667eea;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+
+        .slide {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        h2 {
+            color: #764ba2;
+            font-size: 2em;
+            margin: 30px 0 20px 0;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        h3 {
+            color: #667eea;
+            font-size: 1.5em;
+            margin: 25px 0 15px 0;
+        }
+
+        p, li {
+            font-size: 1.1em;
+            line-height: 1.8;
+            color: #333;
+            margin: 10px 0;
+        }
+
+        ul, ol {
+            margin-left: 30px;
+        }
+
+        .highlight {
+            background: #f0f4ff;
+            padding: 15px 20px;
+            border-left: 4px solid #667eea;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .code-example {
+            margin: 20px 0;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .problem-desc {
+            background: #f0f4ff;
+            padding: 15px;
+            border-left: 4px solid #667eea;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+
+        .show-code-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            margin: 10px 0;
+            transition: background 0.3s;
+        }
+
+        .show-code-btn:hover {
+            background: #764ba2;
+        }
+
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 10px 0;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.95em;
+            line-height: 1.6;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th, td {
+            border: 2px solid #667eea;
+            padding: 12px;
+            text-align: center;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+            font-weight: bold;
+        }
+
+        tr:nth-child(even) {
+            background: #f0f4ff;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            gap: 10px;
+        }
+
+        .nav-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background 0.3s;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            background: #764ba2;
+        }
+
+        .nav-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .example-box {
+            background: #fff9e6;
+            border: 2px solid #ffcc00;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .note-box {
+            background: #e8f5e9;
+            border: 2px solid #4caf50;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .warning-box {
+            background: #ffebee;
+            border: 2px solid #f44336;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .center {
+            text-align: center;
+        }
+
+        .emoji {
+            font-size: 3em;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="page-number">
+            <span id="currentPage">1</span> / <span id="totalPages">23</span>
+        </div>
+
+        <!-- Slide 1: 封面 -->
+        <div class="slide active">
+            <div class="center" style="padding: 60px 0;">
+                <h1 style="font-size: 3em; margin-bottom: 20px;">第27课</h1>
+                <h2 style="border: none; font-size: 2.5em; color: #764ba2;">计数排序</h2>
+                <p style="font-size: 1.3em; color: #666; margin-top: 40px;">Counting Sort</p>
+                <p style="font-size: 1.1em; color: #999; margin-top: 20px;">非比较排序的魅力</p>
+            </div>
+        </div>
+
+        <!-- Slide 2: 课程目标 -->
+        <div class="slide">
+            <h2>课程目标</h2>
+            <ul style="margin-top: 30px;">
+                <li>理解计数排序的原理和特点</li>
+                <li>掌握计数排序的实现方法</li>
+                <li>了解计数排序的时间复杂度 O(n + k)</li>
+                <li>理解计数排序的适用场景和局限性</li>
+                <li>能够应用计数排序解决实际问题</li>
+            </ul>
+            <div class="highlight" style="margin-top: 40px;">
+                <strong>重点：</strong>理解"非比较排序"的核心思想，掌握通过统计次数实现排序的方法。
+            </div>
+        </div>
+
+        <!-- Slide 3: 什么是计数排序 -->
+        <div class="slide">
+            <h2>什么是计数排序？</h2>
+            <div class="highlight">
+                <strong>计数排序（Counting Sort）</strong> 是一种非比较排序算法，核心思想是：
+                <ul style="margin-top: 15px;">
+                    <li>统计每个元素出现的次数</li>
+                    <li>根据统计信息直接确定元素的位置</li>
+                    <li>不需要比较元素大小</li>
+                </ul>
+            </div>
+            <div class="note-box" style="margin-top: 30px;">
+                <strong>关键特点：</strong>
+                <p>与快速排序、归并排序不同，计数排序不通过"比较"来排序，而是通过"计数"来确定位置，从而突破了比较排序 O(n log n) 的下界！</p>
+            </div>
+        </div>
+
+        <!-- Slide 4: 排序算法对比 -->
+        <div class="slide">
+            <h2>排序算法分类</h2>
+            <table>
+                <tr>
+                    <th>算法</th>
+                    <th>时间复杂度</th>
+                    <th>空间复杂度</th>
+                    <th>类型</th>
+                    <th>稳定性</th>
+                </tr>
+                <tr>
+                    <td>计数排序</td>
+                    <td style="background: #e8f5e9;"><strong>O(n + k)</strong></td>
+                    <td>O(n + k)</td>
+                    <td>非比较</td>
+                    <td>稳定</td>
+                </tr>
+                <tr>
+                    <td>快速排序</td>
+                    <td>O(n log n)</td>
+                    <td>O(log n)</td>
+                    <td>比较</td>
+                    <td>不稳定</td>
+                </tr>
+                <tr>
+                    <td>归并排序</td>
+                    <td>O(n log n)</td>
+                    <td>O(n)</td>
+                    <td>比较</td>
+                    <td>稳定</td>
+                </tr>
+                <tr>
+                    <td>冒泡排序</td>
+                    <td>O(n²)</td>
+                    <td>O(1)</td>
+                    <td>比较</td>
+                    <td>稳定</td>
+                </tr>
+            </table>
+            <p style="margin-top: 20px; text-align: center; color: #667eea; font-weight: bold;">
+                在适用场景下，计数排序是最快的排序算法！
+            </p>
+        </div>
+
+        <!-- Slide 5: 计数排序原理 -->
+        <div class="slide">
+            <h2>计数排序的原理</h2>
+            <div class="example-box">
+                <strong>示例：</strong>对数组 [3, 1, 4, 1, 5, 9, 2, 6] 进行排序
+                <h3 style="margin-top: 20px;">步骤1：统计每个数出现的次数</h3>
+                <table style="margin-top: 15px;">
+                    <tr>
+                        <th>数字</th>
+                        <td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td>
+                    </tr>
+                    <tr>
+                        <th>次数</th>
+                        <td>0</td><td style="background: #ffe6e6;">2</td><td style="background: #e6f3ff;">1</td><td style="background: #e6f3ff;">1</td><td style="background: #e6f3ff;">1</td><td style="background: #e6f3ff;">1</td><td style="background: #e6f3ff;">1</td><td>0</td><td>0</td><td style="background: #e6f3ff;">1</td>
+                    </tr>
+                </table>
+                <h3 style="margin-top: 20px;">步骤2：根据统计信息输出结果</h3>
+                <p style="margin-top: 15px;">1出现2次 → 输出: 1, 1<br>
+                   2出现1次 → 输出: 2<br>
+                   3出现1次 → 输出: 3<br>
+                   ... 依此类推</p>
+                <p style="margin-top: 15px; font-weight: bold; color: #667eea;">
+                   最终结果：[1, 1, 2, 3, 4, 5, 6, 9]
+                </p>
+            </div>
+        </div>
+
+        <!-- Slide 6: 算法流程 -->
+        <div class="slide">
+            <h2>算法流程</h2>
+            <div class="highlight">
+                <ol style="font-size: 1.2em; line-height: 2;">
+                    <li><strong>找出最大值和最小值</strong><br>
+                        确定数值范围</li>
+                    <li><strong>创建计数数组</strong><br>
+                        count[maxVal - minVal + 1]</li>
+                    <li><strong>统计次数</strong><br>
+                        遍历原数组，count[arr[i]]++</li>
+                    <li><strong>输出结果</strong><br>
+                        根据计数数组重建排序后的数组</li>
+                </ol>
+            </div>
+            <div class="note-box" style="margin-top: 30px;">
+                <strong>核心思想：</strong>用空间换时间，通过额外的计数数组避免元素比较。
+            </div>
+        </div>
+
+        <!-- Slide 7: 代码示例1 - 基本实现 -->
+        <div class="slide">
+            <h2>代码示例1：基本实现</h2>
+            <div class="code-example">
+                <h3>问题：非负整数排序</h3>
+                <p class="problem-desc">
+                    给定一个包含n个非负整数的数组，数值范围在0到k之间，使用计数排序对数组进行排序。<br>
+                    <strong>输入：</strong>8 个数：3 1 4 1 5 9 2 6<br>
+                    <strong>输出：</strong>排序后：1 1 2 3 4 5 6 9
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>void countingSort(int arr[], int n) {
+    // 1. 找出最大值
+    int maxVal = arr[0];
+    for (int i = 1; i < n; i++) {
+        if (arr[i] > maxVal) maxVal = arr[i];
+    }
+
+    // 2. 创建计数数组并初始化为0
+    int count[maxVal + 1];
+    for (int i = 0; i <= maxVal; i++) {
+        count[i] = 0;
+    }
+
+    // 3. 统计每个元素出现的次数
+    for (int i = 0; i < n; i++) {
+        count[arr[i]]++;
+    }
+
+    // 4. 根据计数数组重建排序后的数组
+    int index = 0;
+    for (int i = 0; i <= maxVal; i++) {
+        while (count[i] > 0) {
+            arr[index++] = i;
+            count[i]--;
+        }
+    }
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 8: 代码示例2 - 处理负数 -->
+        <div class="slide">
+            <h2>代码示例2：处理负数</h2>
+            <div class="code-example">
+                <h3>问题：负数和正数混合排序</h3>
+                <p class="problem-desc">
+                    给定一个包含正数和负数的整数数组，使用计数排序对其进行排序。关键是使用<strong>偏移量</strong>将负数映射到非负索引。<br>
+                    <strong>输入：</strong>-3 5 -1 0 2 -1<br>
+                    <strong>输出：</strong>-3 -1 -1 0 2 5
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>void countingSort(int arr[], int n) {
+    // 1. 找出最大值和最小值
+    int minVal = arr[0], maxVal = arr[0];
+    for (int i = 1; i < n; i++) {
+        if (arr[i] < minVal) minVal = arr[i];
+        if (arr[i] > maxVal) maxVal = arr[i];
+    }
+
+    // 2. 计算范围和创建计数数组
+    int range = maxVal - minVal + 1;
+    int count[range];
+    for (int i = 0; i < range; i++) count[i] = 0;
+
+    // 3. 统计次数（使用偏移量）
+    for (int i = 0; i < n; i++) {
+        count[arr[i] - minVal]++;
+    }
+
+    // 4. 重建数组
+    int index = 0;
+    for (int i = 0; i < range; i++) {
+        while (count[i] > 0) {
+            arr[index++] = i + minVal;  // 还原实际值
+            count[i]--;
+        }
+    }
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 9: 稳定性 -->
+        <div class="slide">
+            <h2>稳定性的重要性</h2>
+            <div class="highlight">
+                <strong>什么是稳定排序？</strong>
+                <p>相同元素在排序前后的相对位置保持不变。</p>
+            </div>
+            <div class="example-box" style="margin-top: 30px;">
+                <strong>为什么需要稳定性？</strong>
+                <p style="margin-top: 15px;">示例：学生成绩排序</p>
+                <p>原始顺序（按姓名排序）：</p>
+                <ul>
+                    <li>张三 85分</li>
+                    <li>李四 90分</li>
+                    <li>王五 85分</li>
+                </ul>
+                <p style="margin-top: 15px;">稳定排序后（按成绩排序）：</p>
+                <ul>
+                    <li>张三 85分 ← 张三仍在王五前面</li>
+                    <li>王五 85分</li>
+                    <li>李四 90分</li>
+                </ul>
+                <p style="margin-top: 15px; color: #667eea; font-weight: bold;">
+                    保持稳定性在多关键字排序时非常重要！
+                </p>
+            </div>
+        </div>
+
+        <!-- Slide 10: 稳定版本实现 -->
+        <div class="slide">
+            <h2>稳定版本的计数排序</h2>
+            <div class="code-example">
+                <h3>实现稳定的计数排序</h3>
+                <p class="problem-desc">
+                    通过累积计数（前缀和）和从后向前遍历，保证相同元素的相对位置不变。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>void countingSortStable(int arr[], int n) {
+    int maxVal = arr[0];
+    for (int i = 1; i < n; i++) {
+        if (arr[i] > maxVal) maxVal = arr[i];
+    }
+
+    int count[maxVal + 1];
+    for (int i = 0; i <= maxVal; i++) count[i] = 0;
+
+    // 统计次数
+    for (int i = 0; i < n; i++) count[arr[i]]++;
+
+    // 累积计数（前缀和）
+    for (int i = 1; i <= maxVal; i++) {
+        count[i] += count[i - 1];
+    }
+
+    // 从后向前遍历，保证稳定性
+    int output[n];
+    for (int i = n - 1; i >= 0; i--) {
+        int val = arr[i];
+        output[count[val] - 1] = val;
+        count[val]--;
+    }
+
+    // 复制回原数组
+    for (int i = 0; i < n; i++) arr[i] = output[i];
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 11: 复杂度分析 -->
+        <div class="slide">
+            <h2>复杂度分析</h2>
+            <div class="highlight">
+                <strong>时间复杂度：O(n + k)</strong>
+                <ul style="margin-top: 15px;">
+                    <li>找最大最小值：O(n)</li>
+                    <li>初始化计数数组：O(k)</li>
+                    <li>统计次数：O(n)</li>
+                    <li>输出结果：O(n + k)</li>
+                </ul>
+                <p style="margin-top: 15px;">其中 n 是数组长度，k 是数值范围</p>
+            </div>
+            <div class="highlight" style="margin-top: 20px;">
+                <strong>空间复杂度：O(n + k)</strong>
+                <ul style="margin-top: 15px;">
+                    <li>计数数组：O(k)</li>
+                    <li>输出数组（稳定版本）：O(n)</li>
+                </ul>
+            </div>
+            <div class="note-box" style="margin-top: 20px;">
+                <strong>关键结论：</strong>当 k 远小于 n 时，时间复杂度接近 O(n)，非常高效！
+            </div>
+        </div>
+
+        <!-- Slide 12: 适用场景 -->
+        <div class="slide">
+            <h2>计数排序的适用场景</h2>
+            <div class="note-box">
+                <strong>✓ 适合使用计数排序：</strong>
+                <ul style="margin-top: 15px;">
+                    <li>年龄排序（1-100）</li>
+                    <li>成绩排序（0-100）</li>
+                    <li>字符排序（a-z 或 A-Z）</li>
+                    <li>小范围整数排序（范围在 10⁶ 以内）</li>
+                    <li>数据量大但数值范围小的场景</li>
+                </ul>
+            </div>
+            <div class="warning-box" style="margin-top: 20px;">
+                <strong>✗ 不适合使用计数排序：</strong>
+                <ul style="margin-top: 15px;">
+                    <li>数值范围很大（如 0 到 10⁹）</li>
+                    <li>浮点数排序</li>
+                    <li>自定义对象排序</li>
+                    <li>数据稀疏（大部分计数为0）</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 13: 应用示例1 - 年龄排序 -->
+        <div class="slide">
+            <h2>应用示例1：年龄排序</h2>
+            <div class="code-example">
+                <h3>问题：学生年龄排序</h3>
+                <p class="problem-desc">
+                    学校有n名学生，已知每个学生的年龄（1-100岁），请按年龄从小到大排序。由于年龄范围固定，使用计数排序最高效。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    int n;
+    cin >> n;
+
+    int count[101] = {0};  // 年龄范围 1-100
+
+    // 读入并统计
+    for (int i = 0; i < n; i++) {
+        int age;
+        cin >> age;
+        count[age]++;
+    }
+
+    // 输出排序结果
+    for (int age = 1; age <= 100; age++) {
+        for (int i = 0; i < count[age]; i++) {
+            cout << age << " ";
+        }
+    }
+    cout << endl;
+
+    return 0;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 14: 应用示例2 - 成绩统计 -->
+        <div class="slide">
+            <h2>应用示例2：成绩统计</h2>
+            <div class="code-example">
+                <h3>问题：考试成绩排序与统计</h3>
+                <p class="problem-desc">
+                    某次考试有n名学生参加，成绩范围是0-100分。请统计每个分数段的人数，并输出从高到低的成绩。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    int n;
+    cin >> n;
+
+    int count[101] = {0};
+
+    // 读入成绩并统计
+    for (int i = 0; i < n; i++) {
+        int score;
+        cin >> score;
+        count[score]++;
+    }
+
+    // 从高到低输出
+    cout << "成绩排名（从高到低）：" << endl;
+    for (int score = 100; score >= 0; score--) {
+        for (int i = 0; i < count[score]; i++) {
+            cout << score << " ";
+        }
+    }
+
+    // 统计分数段
+    int ranges[][2] = {{90,100}, {80,89}, {70,79}, {60,69}, {0,59}};
+    string labels[] = {"优秀", "良好", "中等", "及格", "不及格"};
+
+    cout << "\n分数段统计：" << endl;
+    for (int i = 0; i < 5; i++) {
+        int cnt = 0;
+        for (int s = ranges[i][0]; s <= ranges[i][1]; s++) {
+            cnt += count[s];
+        }
+        cout << labels[i] << ": " << cnt << "人" << endl;
+    }
+
+    return 0;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 15: 应用示例3 - 字符排序 -->
+        <div class="slide">
+            <h2>应用示例3：字符统计排序</h2>
+            <div class="code-example">
+                <h3>问题：字符串字符排序</h3>
+                <p class="problem-desc">
+                    给定一个只包含小写字母的字符串，统计每个字母出现的次数，并按字典序输出。<br>
+                    <strong>输入：</strong>helloworld<br>
+                    <strong>输出：</strong>dehllloorw
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>#include &lt;iostream&gt;
+#include &lt;string&gt;
+using namespace std;
+
+int main() {
+    string s;
+    cin >> s;
+
+    int count[26] = {0};  // 26个小写字母
+
+    // 统计每个字母出现次数
+    for (char c : s) {
+        count[c - 'a']++;
+    }
+
+    // 按字典序输出
+    cout << "排序后的字符串: ";
+    for (int i = 0; i < 26; i++) {
+        for (int j = 0; j < count[i]; j++) {
+            cout << (char)('a' + i);
+        }
+    }
+    cout << endl;
+
+    // 输出统计信息
+    cout << "\n字符统计:" << endl;
+    for (int i = 0; i < 26; i++) {
+        if (count[i] > 0) {
+            cout << (char)('a' + i) << ": "
+                 << count[i] << "次" << endl;
+        }
+    }
+
+    return 0;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 16: 进阶应用 -->
+        <div class="slide">
+            <h2>进阶应用</h2>
+            <div class="highlight">
+                <h3>1. 基数排序（Radix Sort）</h3>
+                <p>计数排序是基数排序的基础。基数排序可以处理更大范围的数：</p>
+                <ul style="margin-top: 15px;">
+                    <li>按个位数排序</li>
+                    <li>按十位数排序</li>
+                    <li>按百位数排序</li>
+                    <li>...</li>
+                </ul>
+                <p style="margin-top: 10px; color: #667eea;">每一轮都使用稳定的计数排序</p>
+            </div>
+            <div class="highlight" style="margin-top: 20px;">
+                <h3>2. 桶排序（Bucket Sort）</h3>
+                <p>计数排序是桶排序的特殊情况：</p>
+                <ul style="margin-top: 15px;">
+                    <li>每个桶对应一个具体的数值</li>
+                    <li>桶内不需要再排序（都是相同的数）</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 17: 课堂练习 -->
+        <div class="slide">
+            <h2>课堂练习</h2>
+            <div class="example-box">
+                <h3>练习1：去重排序</h3>
+                <p>给定一个整数数组，使用计数排序去除重复元素并排序。</p>
+                <p style="margin-top: 10px;"><strong>输入：</strong>5 3 1 3 5 2 1 4</p>
+                <p><strong>输出：</strong>1 2 3 4 5</p>
+            </div>
+            <div class="example-box" style="margin-top: 20px;">
+                <h3>练习2：降序排序</h3>
+                <p>使用计数排序将数组按降序排列。</p>
+                <p style="margin-top: 10px;"><strong>输入：</strong>3 1 4 1 5 9 2 6</p>
+                <p><strong>输出：</strong>9 6 5 4 3 2 1 1</p>
+            </div>
+            <div class="note-box" style="margin-top: 20px;">
+                <strong>提示：</strong>只需要改变输出时的遍历顺序！
+            </div>
+        </div>
+
+        <!-- Slide 18: 常见错误 -->
+        <div class="slide">
+            <h2>常见错误与注意事项</h2>
+            <div class="warning-box">
+                <strong>错误1：数组越界</strong>
+                <p style="margin-top: 10px;">忘记处理负数或最大值，导致计数数组越界。</p>
+                <p style="color: #4caf50; margin-top: 5px;">✓ 解决：始终先找出最大最小值，计算正确的范围。</p>
+            </div>
+            <div class="warning-box" style="margin-top: 20px;">
+                <strong>错误2：数值范围过大</strong>
+                <p style="margin-top: 10px;">对 10⁹ 范围的数据使用计数排序，内存爆炸。</p>
+                <p style="color: #4caf50; margin-top: 5px;">✓ 解决：评估数值范围，超过 10⁶ 时考虑其他排序算法。</p>
+            </div>
+            <div class="warning-box" style="margin-top: 20px;">
+                <strong>错误3：忘记初始化</strong>
+                <p style="margin-top: 10px;">计数数组未初始化为0，导致结果错误。</p>
+                <p style="color: #4caf50; margin-top: 5px;">✓ 解决：使用 int count[n] = {0}; 或循环初始化。</p>
+            </div>
+        </div>
+
+        <!-- Slide 19: 课堂小结 -->
+        <div class="slide">
+            <h2>课堂小结</h2>
+            <div class="highlight">
+                <h3>核心要点</h3>
+                <ol style="margin-top: 15px; line-height: 2;">
+                    <li><strong>非比较排序</strong> - 通过统计次数而非比较大小</li>
+                    <li><strong>时间复杂度 O(n + k)</strong> - 在适用场景下最快</li>
+                    <li><strong>稳定排序</strong> - 可保持相同元素的相对位置</li>
+                    <li><strong>空间换时间</strong> - 需要额外的计数数组</li>
+                </ol>
+            </div>
+            <div class="note-box" style="margin-top: 30px;">
+                <strong>使用建议：</strong>
+                <ul style="margin-top: 15px;">
+                    <li>✓ 数值范围小（&lt; 10⁶）且已知</li>
+                    <li>✓ 数据量大</li>
+                    <li>✓ 整数排序</li>
+                    <li>✗ 避免数值范围过大或数据稀疏的情况</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 20: 课后作业 -->
+        <div class="slide">
+            <h2>课后作业</h2>
+            <div class="highlight">
+                <h3>必做题</h3>
+                <ol>
+                    <li><strong>P1059：[NOIP2006 普及组] 明明的随机数</strong>
+                        <br>难度：普及- | 知识点：计数排序+去重
+                        <br>链接：https://www.luogu.com.cn/problem/P1059
+                    </li>
+                    <li style="margin-top: 15px;"><strong>P5143：攀爬者</strong>
+                        <br>难度：普及- | 知识点：排序+贪心
+                        <br>链接：https://www.luogu.com.cn/problem/P5143
+                    </li>
+                </ol>
+            </div>
+            <div class="highlight" style="margin-top: 20px;">
+                <h3>选做题</h3>
+                <ol>
+                    <li><strong>P1116：车厢重组</strong>
+                        <br>难度：普及- | 知识点：排序+逆序对
+                    </li>
+                    <li style="margin-top: 15px;"><strong>P1161：开灯</strong>
+                        <br>难度：普及- | 知识点：计数思想
+                    </li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- Slide 21: 思考题 -->
+        <div class="slide">
+            <h2>思考题</h2>
+            <div class="example-box">
+                <h3>问题1：为什么计数排序能突破 O(n log n) 的下界？</h3>
+                <p style="margin-top: 15px;">
+                    比较排序的理论下界是 O(n log n)，但计数排序达到了 O(n + k)。这是为什么？
+                </p>
+            </div>
+            <div class="example-box" style="margin-top: 30px;">
+                <h3>问题2：如何用计数排序实现基数排序？</h3>
+                <p style="margin-top: 15px;">
+                    如果要对 1000 个范围在 0 到 999999 的整数排序，直接用计数排序不现实。能否用多轮计数排序解决？
+                </p>
+            </div>
+            <div class="note-box" style="margin-top: 30px;">
+                <strong>提示：</strong>思考比较排序和非比较排序的本质区别。
+            </div>
+        </div>
+
+        <!-- Slide 22: 下节预告 -->
+        <div class="slide">
+            <h2>下节预告</h2>
+            <div class="center" style="padding: 40px 0;">
+                <h3 style="font-size: 2em; color: #667eea;">前缀和与差分</h3>
+                <div style="margin-top: 40px; text-align: left;">
+                    <p style="font-size: 1.2em; line-height: 2;">下节课我们将学习：</p>
+                    <ul style="font-size: 1.1em; line-height: 2; margin-top: 20px;">
+                        <li>前缀和的定义和应用</li>
+                        <li>二维前缀和</li>
+                        <li>差分数组的概念</li>
+                        <li>区间修改问题</li>
+                        <li>前缀和与差分的关系</li>
+                    </ul>
+                </div>
+                <p style="margin-top: 40px; font-size: 1.1em; color: #666;">
+                    请同学们提前预习相关内容！
+                </p>
+            </div>
+        </div>
+
+        <!-- Slide 23: Q&A -->
+        <div class="slide">
+            <div class="center" style="padding: 80px 0;">
+                <div class="emoji">💡</div>
+                <h2 style="border: none; font-size: 2.5em; color: #667eea;">Q & A</h2>
+                <p style="font-size: 1.3em; color: #666; margin-top: 30px;">有问题请随时提问</p>
+                <div style="margin-top: 60px; padding: 30px; background: #f0f4ff; border-radius: 15px;">
+                    <p style="font-size: 1.2em; color: #667eea; font-weight: bold;">
+                        感谢大家的学习！
+                    </p>
+                    <p style="margin-top: 15px; font-size: 1.1em; color: #666;">
+                        掌握计数排序，为更高级的排序算法打好基础
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="navigation">
+            <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">上一页</button>
+            <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">下一页</button>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+
+        document.getElementById('totalPages').textContent = totalSlides;
+
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + totalSlides) % totalSlides;
+            slides[currentSlide].classList.add('active');
+
+            document.getElementById('currentPage').textContent = currentSlide + 1;
+
+            // Update button states
+            document.getElementById('prevBtn').disabled = currentSlide === 0;
+            document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+        }
+
+        function changeSlide(direction) {
+            showSlide(currentSlide + direction);
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'ArrowLeft') {
+                changeSlide(-1);
+            } else if (event.key === 'ArrowRight') {
+                changeSlide(1);
+            }
+        });
+
+        // Toggle code visibility
+        function toggleCode(btn) {
+            const codeBlock = btn.nextElementSibling;
+            if (codeBlock.style.display === 'none') {
+                codeBlock.style.display = 'block';
+                btn.textContent = '隐藏代码 ▲';
+            } else {
+                codeBlock.style.display = 'none';
+                btn.textContent = '显示代码 ▼';
+            }
+        }
+
+        // Initialize
+        showSlide(0);
+    </script>
+</body>
+</html>

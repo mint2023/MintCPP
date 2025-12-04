@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第33课 - 贪心算法基础</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .slide {
+            display: none;
+            padding: 60px;
+            min-height: 600px;
+            animation: fadeIn 0.5s;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        h2 {
+            color: #764ba2;
+            font-size: 2em;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        h3 {
+            color: #667eea;
+            font-size: 1.5em;
+            margin: 25px 0 15px 0;
+        }
+
+        .objectives {
+            background: #f0f4ff;
+            padding: 25px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .objectives ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .objectives li {
+            padding: 10px 0;
+            padding-left: 30px;
+            position: relative;
+            font-size: 1.1em;
+            line-height: 1.6;
+        }
+
+        .objectives li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #667eea;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .code-example {
+            margin: 20px 0;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 5px solid #667eea;
+        }
+
+        .problem-desc {
+            background: #f0f4ff;
+            padding: 15px;
+            border-left: 4px solid #667eea;
+            margin: 10px 0;
+            line-height: 1.6;
+        }
+
+        .show-code-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            margin: 10px 0;
+            transition: background 0.3s;
+        }
+
+        .show-code-btn:hover {
+            background: #764ba2;
+        }
+
+        pre {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            line-height: 1.5;
+            margin: 10px 0;
+        }
+
+        code {
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.95em;
+        }
+
+        .content-box {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border-left: 5px solid #764ba2;
+        }
+
+        .highlight {
+            background: #fff3cd;
+            padding: 15px;
+            border-left: 4px solid #ffc107;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+            font-weight: bold;
+        }
+
+        tr:hover {
+            background: #f5f5f5;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 60px;
+            background: #f8f9fa;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .nav-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background 0.3s;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            background: #764ba2;
+        }
+
+        .nav-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .page-number {
+            color: #667eea;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .practice-box {
+            background: #e8f5e9;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border-left: 5px solid #4caf50;
+        }
+
+        .practice-box h3 {
+            color: #2e7d32;
+        }
+
+        ul {
+            margin-left: 20px;
+            line-height: 1.8;
+        }
+
+        .warning-box {
+            background: #ffebee;
+            padding: 15px;
+            border-left: 4px solid #f44336;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Slide 1: 封面 -->
+        <div class="slide active">
+            <h1 style="margin-top: 100px; font-size: 3em;">第33课</h1>
+            <h1 style="font-size: 2.5em; margin-top: 20px;">贪心算法基础</h1>
+            <p style="text-align: center; font-size: 1.3em; color: #666; margin-top: 50px;">
+                Greedy Algorithm
+            </p>
+            <p style="text-align: center; font-size: 1.1em; color: #999; margin-top: 30px;">
+                CSP-J 第二阶段 - 进阶算法与STL
+            </p>
+        </div>
+
+        <!-- Slide 2: 课程目标 -->
+        <div class="slide">
+            <h2>课程目标</h2>
+            <div class="objectives">
+                <ul>
+                    <li>理解贪心算法的核心思想</li>
+                    <li>掌握贪心策略的设计方法</li>
+                    <li>理解贪心算法的正确性证明</li>
+                    <li>能够识别贪心问题</li>
+                    <li>掌握常见的贪心算法模式</li>
+                    <li>了解贪心与动态规划的区别</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 3: 什么是贪心算法 -->
+        <div class="slide">
+            <h2>什么是贪心算法</h2>
+            <div class="content-box">
+                <h3>定义</h3>
+                <p><strong>贪心算法（Greedy Algorithm）</strong>：</p>
+                <ul>
+                    <li>每一步都做出当前看来最优的选择</li>
+                    <li>希望通过局部最优达到全局最优</li>
+                    <li>不回溯，不重新考虑之前的选择</li>
+                </ul>
+            </div>
+            <div class="highlight">
+                <h3>核心思想</h3>
+                <p style="font-size: 1.3em; text-align: center; margin-top: 20px;">
+                    "鼠目寸光"、"只顾眼前"
+                </p>
+            </div>
+        </div>
+
+        <!-- Slide 4: 贪心算法的特征 -->
+        <div class="slide">
+            <h2>贪心算法的特征</h2>
+            <div class="content-box">
+                <h3>1. 贪心选择性质</h3>
+                <p>局部最优选择能导致全局最优解</p>
+            </div>
+            <div class="content-box">
+                <h3>2. 最优子结构</h3>
+                <p>问题的最优解包含子问题的最优解</p>
+            </div>
+            <div class="content-box">
+                <h3>3. 无后效性</h3>
+                <p>当前选择不影响之前的选择</p>
+            </div>
+        </div>
+
+        <!-- Slide 5: 贪心 vs 动态规划 -->
+        <div class="slide">
+            <h2>贪心 vs 动态规划</h2>
+            <table>
+                <tr>
+                    <th>特性</th>
+                    <th>贪心算法</th>
+                    <th>动态规划</th>
+                </tr>
+                <tr>
+                    <td><strong>选择</strong></td>
+                    <td>贪心选择</td>
+                    <td>考虑所有选择</td>
+                </tr>
+                <tr>
+                    <td><strong>子问题</strong></td>
+                    <td>只解一个子问题</td>
+                    <td>解所有子问题</td>
+                </tr>
+                <tr>
+                    <td><strong>回溯</strong></td>
+                    <td>不回溯</td>
+                    <td>可能回溯</td>
+                </tr>
+                <tr>
+                    <td><strong>时间复杂度</strong></td>
+                    <td>通常更低</td>
+                    <td>通常更高</td>
+                </tr>
+                <tr>
+                    <td><strong>适用性</strong></td>
+                    <td>更受限</td>
+                    <td>更广泛</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Slide 6: 经典例题1 - 活动选择问题 -->
+        <div class="slide">
+            <h2>经典贪心问题</h2>
+            <div class="code-example">
+                <h3>例题1：活动选择问题</h3>
+                <p class="problem-desc">
+                    <strong>题目：</strong>有n个活动，每个活动有开始和结束时间，选择最多的不冲突活动。<br>
+                    <strong>输入：</strong>activities = [(1,4), (3,5), (0,6), (5,7), (3,9), (5,9), (6,10), (8,11)]<br>
+                    <strong>输出：</strong>4（选择活动：(1,4), (5,7), (8,11)等）<br>
+                    <strong>贪心策略：</strong>每次选择结束时间最早的活动，这样为后续活动留下最大空间。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>struct Activity {
+    int start, end;
+};
+
+// 按结束时间排序
+bool cmp(Activity a, Activity b) {
+    return a.end &lt; b.end;
+}
+
+int activitySelection(vector&lt;Activity&gt;& activities) {
+    sort(activities.begin(), activities.end(), cmp);
+
+    int count = 1;
+    int lastEnd = activities[0].end;
+
+    for (int i = 1; i &lt; activities.size(); i++) {
+        // 贪心选择：选择结束时间最早且不冲突的活动
+        if (activities[i].start &gt;= lastEnd) {
+            count++;
+            lastEnd = activities[i].end;
+        }
+    }
+
+    return count;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 7: 经典例题2 - 分糖果问题 -->
+        <div class="slide">
+            <h2>排序贪心问题</h2>
+            <div class="code-example">
+                <h3>例题2：分糖果问题</h3>
+                <p class="problem-desc">
+                    <strong>题目：</strong>孩子们有不同的需求值，糖果有不同的大小，每个孩子最多分一个糖果，求最多满足多少个孩子。<br>
+                    <strong>输入：</strong>children = [1,2,3], cookies = [1,1]<br>
+                    <strong>输出：</strong>1（只能满足1个孩子）<br>
+                    <strong>贪心策略：</strong>用最小的糖果满足需求最小的孩子，避免浪费。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>int findContentChildren(vector&lt;int&gt;& children, vector&lt;int&gt;& cookies) {
+    sort(children.begin(), children.end());
+    sort(cookies.begin(), cookies.end());
+
+    int i = 0, j = 0;
+    int count = 0;
+
+    while (i &lt; children.size() && j &lt; cookies.size()) {
+        if (cookies[j] &gt;= children[i]) {
+            count++;
+            i++;
+        }
+        j++;
+    }
+
+    return count;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 8: 经典例题3 - 跳跃游戏 -->
+        <div class="slide">
+            <h2>贪心策略设计</h2>
+            <div class="code-example">
+                <h3>例题3：跳跃游戏</h3>
+                <p class="problem-desc">
+                    <strong>题目：</strong>数组每个位置表示最大跳跃长度，判断能否到达最后一个位置。<br>
+                    <strong>输入：</strong>nums = [2,3,1,1,4]<br>
+                    <strong>输出：</strong>true（路径：0→1→4）<br>
+                    <strong>贪心策略：</strong>维护当前能到达的最远位置，不断更新。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>bool canJump(vector&lt;int&gt;& nums) {
+    int maxReach = 0;  // 当前能到达的最远位置
+
+    for (int i = 0; i &lt; nums.size(); i++) {
+        if (i &gt; maxReach) return false;  // 无法到达i
+
+        // 贪心：更新最远可达位置
+        maxReach = max(maxReach, i + nums[i]);
+
+        if (maxReach &gt;= nums.size() - 1) return true;
+    }
+
+    return true;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 9: 区间问题 - 无重叠区间 -->
+        <div class="slide">
+            <h2>区间问题</h2>
+            <div class="code-example">
+                <h3>例题4：无重叠区间</h3>
+                <p class="problem-desc">
+                    <strong>题目：</strong>给定区间集合，求最少需要移除多少个区间，使剩余区间不重叠。<br>
+                    <strong>输入：</strong>intervals = [[1,2],[2,3],[3,4],[1,3]]<br>
+                    <strong>输出：</strong>1（移除[1,3]）<br>
+                    <strong>贪心策略：</strong>按结束时间排序，尽量保留结束早的区间。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>int eraseOverlapIntervals(vector&lt;vector&lt;int&gt;&gt;& intervals) {
+    if (intervals.empty()) return 0;
+
+    // 按结束时间排序
+    sort(intervals.begin(), intervals.end(), [](auto& a, auto& b) {
+        return a[1] &lt; b[1];
+    });
+
+    int count = 1;  // 保留的区间数
+    int end = intervals[0][1];
+
+    for (int i = 1; i &lt; intervals.size(); i++) {
+        if (intervals[i][0] &gt;= end) {
+            count++;
+            end = intervals[i][1];
+        }
+    }
+
+    return intervals.size() - count;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 10: 区间问题 - 引爆气球 -->
+        <div class="slide">
+            <h2>区间问题 - 变形</h2>
+            <div class="code-example">
+                <h3>例题5：用最少数量的箭引爆气球</h3>
+                <p class="problem-desc">
+                    <strong>题目：</strong>气球在x轴上，给定每个气球的水平区间，一支箭可以引爆区间内所有气球，求最少需要多少支箭。<br>
+                    <strong>输入：</strong>points = [[10,16],[2,8],[1,6],[7,12]]<br>
+                    <strong>输出：</strong>2（一箭射[1,6]和[2,8]，另一箭射[7,12]和[10,16]）<br>
+                    <strong>贪心策略：</strong>按结束位置排序，尽量在重叠区域射箭。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>int findMinArrowShots(vector&lt;vector&lt;int&gt;&gt;& points) {
+    if (points.empty()) return 0;
+
+    sort(points.begin(), points.end(), [](auto& a, auto& b) {
+        return a[1] &lt; b[1];
+    });
+
+    int arrows = 1;
+    int end = points[0][1];
+
+    for (int i = 1; i &lt; points.size(); i++) {
+        if (points[i][0] &gt; end) {
+            arrows++;
+            end = points[i][1];
+        }
+    }
+
+    return arrows;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 11: 排序贪心 - 柠檬水找零 -->
+        <div class="slide">
+            <h2>排序贪心问题</h2>
+            <div class="code-example">
+                <h3>例题6：柠檬水找零</h3>
+                <p class="problem-desc">
+                    <strong>题目：</strong>柠檬水5元一杯，顾客支付5元、10元或20元，初始没有零钱，判断能否给每位顾客正确找零。<br>
+                    <strong>输入：</strong>bills = [5,5,5,10,20]<br>
+                    <strong>输出：</strong>true<br>
+                    <strong>贪心策略：</strong>找零时优先使用大面值，保留小面值的灵活性。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>bool lemonadeChange(vector&lt;int&gt;& bills) {
+    int five = 0, ten = 0;
+
+    for (int bill : bills) {
+        if (bill == 5) {
+            five++;
+        } else if (bill == 10) {
+            if (five == 0) return false;
+            five--;
+            ten++;
+        } else {  // bill == 20
+            // 贪心：优先用10+5找零
+            if (ten &gt; 0 && five &gt; 0) {
+                ten--;
+                five--;
+            } else if (five &gt;= 3) {
+                five -= 3;
+            } else {
+                return false;
+            }
+        }
+    }
+
+    return true;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 12: 贪心策略 - 股票买卖 -->
+        <div class="slide">
+            <h2>贪心策略设计</h2>
+            <div class="code-example">
+                <h3>例题7：股票买卖</h3>
+                <p class="problem-desc">
+                    <strong>题目：</strong>可以多次买卖股票（同一时间最多持有一股），求最大利润。<br>
+                    <strong>输入：</strong>prices = [7,1,5,3,6,4]<br>
+                    <strong>输出：</strong>7（在第2天买入，第3天卖出，利润4；第4天买入，第5天卖出，利润3）<br>
+                    <strong>贪心策略：</strong>只要后一天价格高就买卖，累积所有上涨区间。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>int maxProfit(vector&lt;int&gt;& prices) {
+    int profit = 0;
+
+    for (int i = 1; i &lt; prices.size(); i++) {
+        // 贪心：只要后一天价格高就买卖
+        if (prices[i] &gt; prices[i - 1]) {
+            profit += prices[i] - prices[i - 1];
+        }
+    }
+
+    return profit;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 13: 贪心策略 - 加油站 -->
+        <div class="slide">
+            <h2>贪心策略 - 循环问题</h2>
+            <div class="code-example">
+                <h3>例题8：加油站</h3>
+                <p class="problem-desc">
+                    <strong>题目：</strong>环形路上有n个加油站，gas[i]是第i站的汽油量，cost[i]是从第i站到第i+1站的耗油量，判断从哪个站出发能绕一圈。<br>
+                    <strong>输入：</strong>gas = [1,2,3,4,5], cost = [3,4,5,1,2]<br>
+                    <strong>输出：</strong>3（从第3站出发）<br>
+                    <strong>贪心策略：</strong>如果从A到B油箱为负，则A和B之间任何站点都不能作为起点。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>int canCompleteCircuit(vector&lt;int&gt;& gas, vector&lt;int&gt;& cost) {
+    int totalGas = 0, totalCost = 0;
+    int tank = 0, start = 0;
+
+    for (int i = 0; i &lt; gas.size(); i++) {
+        totalGas += gas[i];
+        totalCost += cost[i];
+        tank += gas[i] - cost[i];
+
+        // 如果油箱为负，从下一个站重新开始
+        if (tank &lt; 0) {
+            start = i + 1;
+            tank = 0;
+        }
+    }
+
+    return totalGas &gt;= totalCost ? start : -1;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 14: 贪心证明方法 - 交换论证法 -->
+        <div class="slide">
+            <h2>贪心证明方法</h2>
+            <div class="content-box">
+                <h3>1. 交换论证法</h3>
+                <p>证明：如果交换两个选择，结果不会更优。</p>
+                <p style="margin-top: 15px;"><strong>例：活动选择问题</strong></p>
+                <ul>
+                    <li>假设存在更优解，其第一个活动不是结束最早的</li>
+                    <li>将其替换为结束最早的活动，不会使结果变差</li>
+                    <li>矛盾，原假设不成立</li>
+                </ul>
+            </div>
+            <div class="content-box">
+                <h3>2. 归纳法</h3>
+                <p><strong>例：找零钱问题（特定面值）</strong></p>
+                <ul>
+                    <li>基础：一个硬币时贪心最优</li>
+                    <li>归纳：假设k个硬币时贪心最优，证明k+1个时也最优</li>
+                </ul>
+            </div>
+            <div class="content-box">
+                <h3>3. 反证法</h3>
+                <p>假设贪心解不是最优解，推导出矛盾。</p>
+            </div>
+        </div>
+
+        <!-- Slide 15: 贪心算法的局限 -->
+        <div class="slide">
+            <h2>贪心算法的局限</h2>
+            <div class="warning-box">
+                <h3>不适用的例子：0-1背包问题</h3>
+                <pre style="background: white; color: #333;">物品: 重量 价值
+A:    10   60
+B:    20   100
+C:    30   120
+背包容量: 50
+
+贪心（按价值/重量）: 选A和B = 160 ❌
+最优解: 选B和C = 220 ✓</pre>
+                <p style="margin-top: 15px;">实际上0-1背包需要动态规划。</p>
+            </div>
+            <div class="highlight">
+                <h3>如何判断能否用贪心？</h3>
+                <ol>
+                    <li>尝试找贪心策略：观察问题特征</li>
+                    <li>小数据测试：用简单例子验证</li>
+                    <li>尝试反例：寻找贪心失败的情况</li>
+                    <li>理论证明：用数学方法证明正确性</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- Slide 16: 课堂练习 -->
+        <div class="slide">
+            <h2>课堂练习</h2>
+            <div class="practice-box">
+                <h3>练习1：买卖股票最佳时机II</h3>
+                <p>可以多次买卖，求最大利润。</p>
+            </div>
+            <div class="practice-box">
+                <h3>练习2：分发糖果</h3>
+                <p>每个孩子至少一颗糖，评分高的孩子糖果更多，求最少需要多少糖果。</p>
+            </div>
+            <div class="practice-box">
+                <h3>练习3：跳跃游戏II</h3>
+                <p>求到达最后位置的最少跳跃次数。</p>
+            </div>
+        </div>
+
+        <!-- Slide 17: 课堂小结 -->
+        <div class="slide">
+            <h2>课堂小结</h2>
+            <table>
+                <tr>
+                    <th>问题类型</th>
+                    <th>贪心策略</th>
+                    <th>典型题目</th>
+                </tr>
+                <tr>
+                    <td>活动/区间问题</td>
+                    <td>按结束时间排序</td>
+                    <td>活动选择、无重叠区间</td>
+                </tr>
+                <tr>
+                    <td>排序贪心</td>
+                    <td>先排序再贪心</td>
+                    <td>分糖果、柠檬水找零</td>
+                </tr>
+                <tr>
+                    <td>最值问题</td>
+                    <td>维护最值更新</td>
+                    <td>跳跃游戏、股票买卖</td>
+                </tr>
+                <tr>
+                    <td>找零/分配</td>
+                    <td>优先大面值/小需求</td>
+                    <td>柠檬水找零、分发饼干</td>
+                </tr>
+            </table>
+            <div class="highlight" style="margin-top: 30px;">
+                <strong>核心原则：</strong>局部最优 → 全局最优（需证明）
+            </div>
+        </div>
+
+        <!-- Slide 18: 课后作业 -->
+        <div class="slide">
+            <h2>课后作业</h2>
+            <div class="content-box">
+                <h3>基础题</h3>
+                <ul>
+                    <li>分发饼干（LeetCode 455）</li>
+                    <li>柠檬水找零（LeetCode 860）</li>
+                    <li>跳跃游戏（LeetCode 55）</li>
+                </ul>
+            </div>
+            <div class="content-box">
+                <h3>进阶题</h3>
+                <ul>
+                    <li>无重叠区间（LeetCode 435）</li>
+                    <li>用最少数量的箭引爆气球（LeetCode 452）</li>
+                    <li>划分字母区间（LeetCode 763）</li>
+                </ul>
+            </div>
+            <div class="content-box">
+                <h3>挑战题</h3>
+                <ul>
+                    <li>跳跃游戏II（LeetCode 45）</li>
+                    <li>加油站（LeetCode 134）</li>
+                    <li>分发糖果（LeetCode 135）</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 19: 下节预告 -->
+        <div class="slide">
+            <h2>下节预告</h2>
+            <div class="content-box" style="padding: 40px; text-align: center;">
+                <h3 style="color: #667eea; font-size: 2em; margin-bottom: 30px;">第34课</h3>
+                <h3 style="font-size: 1.8em; margin-bottom: 20px;">综合练习 - 搜索与贪心</h3>
+                <p style="font-size: 1.2em; color: #666; line-height: 1.8;">
+                    下节课将综合练习DFS、BFS和贪心算法，<br>
+                    巩固搜索和贪心的应用能力。
+                </p>
+            </div>
+        </div>
+
+        <!-- Slide 20: Q&A -->
+        <div class="slide">
+            <h2>课后思考</h2>
+            <div class="content-box">
+                <h3>1. 如何设计贪心策略？</h3>
+                <p style="margin: 10px 0 20px 20px; color: #666;">提示：观察问题特征，找出局部最优选择</p>
+            </div>
+            <div class="content-box">
+                <h3>2. 如何证明贪心算法的正确性？</h3>
+                <p style="margin: 10px 0 20px 20px; color: #666;">提示：交换论证法、归纳法、反证法</p>
+            </div>
+            <div class="content-box">
+                <h3>3. 贪心和动态规划如何选择？</h3>
+                <p style="margin: 10px 0 20px 20px; color: #666;">提示：贪心更快但适用范围有限，动态规划更通用</p>
+            </div>
+            <div class="content-box">
+                <h3>4. 哪些问题不能用贪心解决？</h3>
+                <p style="margin: 10px 0 20px 20px; color: #666;">提示：需要全局比较的问题，如0-1背包</p>
+            </div>
+        </div>
+
+        <!-- Slide 21: 结束页 -->
+        <div class="slide">
+            <h1 style="margin-top: 150px; text-align: center; color: #667eea;">谢谢大家！</h1>
+            <p style="text-align: center; font-size: 1.5em; color: #764ba2; margin-top: 50px;">
+                多思考、多证明、多练习
+            </p>
+            <p style="text-align: center; font-size: 1.2em; color: #999; margin-top: 30px;">
+                Questions?
+            </p>
+        </div>
+
+        <!-- Navigation -->
+        <div class="navigation">
+            <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">上一页</button>
+            <span class="page-number"><span id="currentSlide">1</span> / <span id="totalSlides">21</span></span>
+            <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">下一页</button>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 1;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+
+        document.getElementById('totalSlides').textContent = totalSlides;
+
+        function showSlide(n) {
+            slides.forEach(slide => slide.classList.remove('active'));
+            slides[n - 1].classList.add('active');
+
+            document.getElementById('currentSlide').textContent = n;
+            document.getElementById('prevBtn').disabled = (n === 1);
+            document.getElementById('nextBtn').disabled = (n === totalSlides);
+        }
+
+        function changeSlide(direction) {
+            currentSlide += direction;
+            if (currentSlide < 1) currentSlide = 1;
+            if (currentSlide > totalSlides) currentSlide = totalSlides;
+            showSlide(currentSlide);
+        }
+
+        // 键盘事件
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'ArrowLeft') {
+                changeSlide(-1);
+            } else if (event.key === 'ArrowRight') {
+                changeSlide(1);
+            }
+        });
+
+        // 代码显示/隐藏
+        function toggleCode(btn) {
+            const codeBlock = btn.nextElementSibling;
+            if (codeBlock.style.display === 'none') {
+                codeBlock.style.display = 'block';
+                btn.textContent = '隐藏代码 ▲';
+            } else {
+                codeBlock.style.display = 'none';
+                btn.textContent = '显示代码 ▼';
+            }
+        }
+
+        // 初始化
+        showSlide(1);
+    </script>
+</body>
+</html>

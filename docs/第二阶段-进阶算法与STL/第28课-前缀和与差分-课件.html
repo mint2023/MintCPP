@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第28课-前缀和与差分-课件</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .slide {
+            display: none;
+            padding: 60px;
+            min-height: 600px;
+            animation: fadeIn 0.5s;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .page-number {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(102, 126, 234, 0.1);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        h2 {
+            color: #764ba2;
+            font-size: 2em;
+            margin-bottom: 25px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        h3 {
+            color: #667eea;
+            font-size: 1.5em;
+            margin: 25px 0 15px 0;
+        }
+
+        .center-content {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 400px;
+        }
+
+        .subtitle {
+            color: #764ba2;
+            font-size: 1.3em;
+            margin-top: 20px;
+        }
+
+        ul, ol {
+            margin-left: 30px;
+            line-height: 2;
+        }
+
+        li {
+            margin: 15px 0;
+            font-size: 1.1em;
+            color: #333;
+        }
+
+        .highlight {
+            background: linear-gradient(120deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .code-example {
+            margin: 20px 0;
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            border-left: 5px solid #667eea;
+        }
+
+        .problem-desc {
+            background: #f0f4ff;
+            padding: 15px;
+            border-left: 4px solid #667eea;
+            margin: 10px 0;
+            border-radius: 5px;
+            line-height: 1.8;
+            color: #333;
+        }
+
+        .show-code-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            margin: 15px 0;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .show-code-btn:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.95em;
+            line-height: 1.6;
+            margin-top: 15px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+            font-size: 1em;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border: 1px solid #ddd;
+        }
+
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: bold;
+        }
+
+        tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            padding: 20px 60px;
+            background: #f8f9fa;
+            border-top: 2px solid #eee;
+        }
+
+        .nav-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            border-left: 5px solid #2196f3;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .warning-box {
+            background: #fff3cd;
+            border-left: 5px solid #ffc107;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .success-box {
+            background: #d4edda;
+            border-left: 5px solid #28a745;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin: 20px 0;
+        }
+
+        .ascii-art {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            white-space: pre;
+            overflow-x: auto;
+            border: 2px solid #667eea;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Slide 1: 封面 -->
+        <div class="slide active">
+            <div class="page-number">1/24</div>
+            <div class="center-content">
+                <h1>第28课</h1>
+                <h1>前缀和与差分</h1>
+                <p class="subtitle">Prefix Sum & Difference Array</p>
+                <div class="highlight" style="margin-top: 50px; text-align: center;">
+                    <p style="font-size: 1.2em;">掌握高效的区间操作技巧</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 2: 课程目标 -->
+        <div class="slide">
+            <div class="page-number">2/24</div>
+            <h2>课程目标</h2>
+            <ul>
+                <li><strong>理解前缀和的概念和作用</strong> - 快速计算区间和</li>
+                <li><strong>掌握一维和二维前缀和</strong> - 处理多维数组问题</li>
+                <li><strong>理解差分数组的原理</strong> - 高效区间修改</li>
+                <li><strong>灵活应用前缀和优化算法</strong> - 从O(mn)优化到O(n+m)</li>
+                <li><strong>掌握区间操作的高效处理</strong> - 选择合适的数据结构</li>
+                <li><strong>理解前缀和与差分的逆关系</strong> - 互为逆运算</li>
+            </ul>
+            <div class="info-box" style="margin-top: 30px;">
+                <strong>核心思想：</strong>通过预处理和空间换时间，将O(n)的查询/修改优化到O(1)
+            </div>
+        </div>
+
+        <!-- Slide 3: 什么是前缀和 -->
+        <div class="slide">
+            <div class="page-number">3/24</div>
+            <h2>一、什么是前缀和？</h2>
+            <h3>1.1 前缀和定义</h3>
+            <div class="highlight">
+                <strong>前缀和（Prefix Sum）：</strong>数组前n个元素的和<br>
+                定义：sum[i] = arr[0] + arr[1] + ... + arr[i]
+            </div>
+            <h3>1.2 前缀和的作用</h3>
+            <p style="font-size: 1.1em; margin: 20px 0;">快速计算任意区间的和</p>
+            <div class="two-column">
+                <div>
+                    <strong>不使用前缀和：</strong>
+                    <div class="ascii-art">区间[l, r]求和：O(n)
+遍历l到r累加</div>
+                </div>
+                <div>
+                    <strong>使用前缀和：</strong>
+                    <div class="ascii-art">区间[l, r]求和：O(1)
+sum[r] - sum[l-1]</div>
+                </div>
+            </div>
+            <table style="margin-top: 20px;">
+                <tr>
+                    <th>操作</th>
+                    <th>不使用前缀和</th>
+                    <th>使用前缀和</th>
+                </tr>
+                <tr>
+                    <td>预处理</td>
+                    <td>O(1)</td>
+                    <td>O(n)</td>
+                </tr>
+                <tr>
+                    <td>单次查询</td>
+                    <td>O(n)</td>
+                    <td>O(1)</td>
+                </tr>
+                <tr>
+                    <td>m次查询</td>
+                    <td>O(mn)</td>
+                    <td>O(n + m)</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Slide 4: 前缀和的构造 -->
+        <div class="slide">
+            <div class="page-number">4/24</div>
+            <h2>一维前缀和的构造</h2>
+            <div class="code-example">
+                <h3>示例1：前缀和数组构造（从1开始，带哨兵）</h3>
+                <p class="problem-desc">
+                    <strong>题目描述：</strong>给定数组arr，构造其前缀和数组sum，要求sum[0]=0作为哨兵，sum[i]表示arr[0]到arr[i-1]的和。这种方式可以简化边界处理，在计算区间[l, r]的和时，直接使用sum[r+1] - sum[l]即可。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>// 构造前缀和数组（从1开始，sum[0]=0，更常用）
+void buildPrefixSum(int arr[], int n, int sum[]) {
+    sum[0] = 0;  // 哨兵，方便处理边界
+    for (int i = 1; i <= n; i++) {
+        sum[i] = sum[i - 1] + arr[i - 1];
+    }
+}
+
+// 示例
+int arr[] = {1, 2, 3, 4, 5};
+int n = 5;
+int sum[n + 1];
+buildPrefixSum(arr, n, sum);
+
+// sum数组: [0, 1, 3, 6, 10, 15]
+//           哨兵 arr[0] arr[0,1] arr[0,2] arr[0,3] arr[0,4]</code></pre>
+            </div>
+            <div class="success-box" style="margin-top: 20px;">
+                <strong>优势：</strong>使用哨兵sum[0]=0，可以避免特判l=0的情况，统一处理所有查询
+            </div>
+        </div>
+
+        <!-- Slide 5: 区间和查询 -->
+        <div class="slide">
+            <div class="page-number">5/24</div>
+            <h2>一维前缀和的查询</h2>
+            <div class="code-example">
+                <h3>示例2：区间和查询</h3>
+                <p class="problem-desc">
+                    <strong>题目描述：</strong>给定前缀和数组sum（sum[0]=0作为哨兵），实现区间和查询函数。对于原数组arr的区间[l, r]（下标从0开始），快速计算该区间所有元素的和。要求时间复杂度O(1)。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>// 查询区间 [l, r] 的和（使用哨兵版本）
+// l和r是原数组的索引（从0开始）
+// 前缀和数组从1开始
+int rangeSum(int sum[], int l, int r) {
+    return sum[r + 1] - sum[l];
+}
+
+// 示例：查询arr[1]到arr[3]的和
+// arr = {1, 2, 3, 4, 5}
+// sum = {0, 1, 3, 6, 10, 15}
+// rangeSum(sum, 1, 3) = sum[4] - sum[1] = 10 - 1 = 9
+// 验证：arr[1] + arr[2] + arr[3] = 2 + 3 + 4 = 9 ✓
+
+// 原理解释：
+// sum[r+1] = arr[0] + arr[1] + ... + arr[r]
+// sum[l]   = arr[0] + arr[1] + ... + arr[l-1]
+// sum[r+1] - sum[l] = arr[l] + arr[l+1] + ... + arr[r]</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 6: 完整示例 -->
+        <div class="slide">
+            <div class="page-number">6/24</div>
+            <h2>一维前缀和完整示例</h2>
+            <div class="code-example">
+                <h3>示例3：前缀和完整实现</h3>
+                <p class="problem-desc">
+                    <strong>题目描述：</strong>给定数组arr = {1, 2, 3, 4, 5}，构造前缀和数组，然后查询区间[1, 3]的和。要求输出前缀和数组的内容和查询结果。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    int arr[] = {1, 2, 3, 4, 5};
+    int n = 5;
+
+    // 构造前缀和（从1开始，sum[0]=0）
+    int sum[n + 1];
+    sum[0] = 0;
+    for (int i = 1; i <= n; i++) {
+        sum[i] = sum[i - 1] + arr[i - 1];
+    }
+
+    // 打印前缀和数组
+    cout << "前缀和数组：";
+    for (int i = 0; i <= n; i++) {
+        cout << sum[i] << " ";
+    }
+    cout << endl;  // 输出: 0 1 3 6 10 15
+
+    // 查询区间和
+    int l = 1, r = 3;  // 查询arr[1]到arr[3]的和（2+3+4=9）
+    cout << "区间[" << l << ", " << r << "]的和: "
+         << sum[r + 1] - sum[l] << endl;  // 输出: 9
+
+    return 0;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 7: 前缀和应用 - 和为K的子数组 -->
+        <div class="slide">
+            <div class="page-number">7/24</div>
+            <h2>前缀和应用：和为K的子数组</h2>
+            <div class="code-example">
+                <h3>示例4：和为K的子数组（哈希表优化）</h3>
+                <p class="problem-desc">
+                    <strong>题目描述：</strong>给定整数数组arr和整数k，求有多少个连续子数组的和等于k。例如：arr = {1, 2, 3, -3, 1, 1, 1, 4, 2}，k = 3，答案是5。<br>
+                    <strong>输入：</strong>数组arr，长度n，目标和k<br>
+                    <strong>输出：</strong>和为k的连续子数组个数<br>
+                    <strong>思路：</strong>使用哈希表记录前缀和出现次数，对于当前前缀和sum，查找是否存在前缀和sum-k，如果存在则说明中间的子数组和为k。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>#include &lt;unordered_map&gt;
+using namespace std;
+
+int subarraySum(int arr[], int n, int k) {
+    unordered_map&lt;int, int&gt; sumCount;
+    sumCount[0] = 1;  // 前缀和为0出现1次
+
+    int sum = 0;
+    int count = 0;
+
+    for (int i = 0; i < n; i++) {
+        sum += arr[i];
+
+        // 查找是否存在前缀和为 sum - k
+        // 如果存在，说明从那个位置到当前位置的和为k
+        if (sumCount.find(sum - k) != sumCount.end()) {
+            count += sumCount[sum - k];
+        }
+
+        sumCount[sum]++;
+    }
+
+    return count;
+}
+
+// 示例
+int arr[] = {1, 2, 3, -3, 1, 1, 1, 4, 2};
+cout << subarraySum(arr, 9, 3) << endl;  // 输出: 5</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 8: 二维前缀和定义 -->
+        <div class="slide">
+            <div class="page-number">8/24</div>
+            <h2>二、二维前缀和</h2>
+            <h3>2.1 二维前缀和定义</h3>
+            <div class="highlight">
+                <strong>二维前缀和：</strong>从(0,0)到(i,j)的矩形区域的元素和<br>
+                sum[i][j] = arr[0][0] + arr[0][1] + ... + arr[i][j]
+            </div>
+            <h3>2.2 二维前缀和构造公式</h3>
+            <div class="ascii-art" style="margin: 20px 0;">
+计算 sum[i][j]:
+
+    0   j-1  j
+0   +---+---+
+    | A | B |
+i-1 +---+---+
+    | C |arr|
+i   +---+---+
+
+sum[i][j] = sum[i-1][j] + sum[i][j-1] - sum[i-1][j-1] + arr[i][j]
+            (A+C+arr) + (A+B+arr)   - A              + arr
+          = A + B + C + 2*arr - A + arr
+          = A + B + C + arr ✓
+            </div>
+            <div class="info-box">
+                <strong>关键：</strong>加上arr[i][j]，加上左边矩形，加上上面矩形，减去重复计算的左上角矩形
+            </div>
+        </div>
+
+        <!-- Slide 9: 二维前缀和构造 -->
+        <div class="slide">
+            <div class="page-number">9/24</div>
+            <h2>二维前缀和的构造</h2>
+            <div class="code-example">
+                <h3>示例5：二维前缀和构造</h3>
+                <p class="problem-desc">
+                    <strong>题目描述：</strong>给定n×m的二维数组arr，构造其二维前缀和数组sum，其中sum[i][j]表示从(0,0)到(i-1,j-1)的矩形区域所有元素的和。为了简化边界处理，sum数组的第0行和第0列初始化为0。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>const int MAXN = 105;
+
+// 构造二维前缀和（从1开始，sum[0][...] = sum[...][0] = 0）
+void build2DPrefixSum(int arr[][MAXN], int n, int m, int sum[][MAXN]) {
+    // 初始化第0行和第0列
+    for (int i = 0; i <= n; i++) sum[i][0] = 0;
+    for (int j = 0; j <= m; j++) sum[0][j] = 0;
+
+    // 计算前缀和
+    for (int i = 1; i <= n; i++) {
+        for (int j = 1; j <= m; j++) {
+            sum[i][j] = arr[i - 1][j - 1]      // 当前元素
+                      + sum[i - 1][j]          // 上面矩形
+                      + sum[i][j - 1]          // 左边矩形
+                      - sum[i - 1][j - 1];     // 减去重复部分
+        }
+    }
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 10: 二维区间和查询 -->
+        <div class="slide">
+            <div class="page-number">10/24</div>
+            <h2>二维区间和查询</h2>
+            <h3>查询公式图解</h3>
+            <div class="ascii-art">
+查询区域 (x1, y1) 到 (x2, y2):
+
+    0   y1  y2
+0   +---+---+
+    | A | B |
+x1  +---+---+
+    | C | D |
+x2  +---+---+
+
+区域D的和 = sum[x2+1][y2+1] - sum[x1][y2+1] - sum[x2+1][y1] + sum[x1][y1]
+          = (A+B+C+D)       - (A+B)        - (A+C)        + A
+          = D ✓
+            </div>
+            <div class="code-example" style="margin-top: 20px;">
+                <h3>查询代码实现</h3>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>// 查询矩形区域 (x1, y1) 到 (x2, y2) 的和
+// 注意：x1, y1, x2, y2 是原数组的索引（从0开始）
+int query2DSum(int sum[][MAXN], int x1, int y1, int x2, int y2) {
+    return sum[x2 + 1][y2 + 1]     // 整个大矩形
+         - sum[x1][y2 + 1]         // 减去上面部分
+         - sum[x2 + 1][y1]         // 减去左边部分
+         + sum[x1][y1];            // 加回左上角（被减了两次）
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 11: 二维前缀和完整示例 -->
+        <div class="slide">
+            <div class="page-number">11/24</div>
+            <h2>二维前缀和完整示例</h2>
+            <div class="code-example">
+                <h3>示例6：二维前缀和完整实现</h3>
+                <p class="problem-desc">
+                    <strong>题目描述：</strong>给定3×4矩阵arr = {{1,2,3,4}, {5,6,7,8}, {9,10,11,12}}，构造二维前缀和，然后查询从(1,1)到(2,3)的矩形区域和。<br>
+                    <strong>输入：</strong>二维数组arr<br>
+                    <strong>输出：</strong>指定矩形区域的和<br>
+                    <strong>预期结果：</strong>6+7+8+10+11+12 = 54
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>#include &lt;iostream&gt;
+using namespace std;
+
+const int MAXN = 105;
+
+int main() {
+    int arr[3][4] = {
+        {1, 2, 3, 4},
+        {5, 6, 7, 8},
+        {9, 10, 11, 12}
+    };
+    int n = 3, m = 4;
+
+    // 构造二维前缀和
+    int sum[MAXN][MAXN];
+    for (int i = 0; i <= n; i++) sum[i][0] = 0;
+    for (int j = 0; j <= m; j++) sum[0][j] = 0;
+
+    for (int i = 1; i <= n; i++) {
+        for (int j = 1; j <= m; j++) {
+            sum[i][j] = arr[i - 1][j - 1]
+                      + sum[i - 1][j]
+                      + sum[i][j - 1]
+                      - sum[i - 1][j - 1];
+        }
+    }
+
+    // 查询 (1, 1) 到 (2, 3) 的和
+    int x1 = 1, y1 = 1, x2 = 2, y2 = 3;
+    int result = sum[x2 + 1][y2 + 1]
+               - sum[x1][y2 + 1]
+               - sum[x2 + 1][y1]
+               + sum[x1][y1];
+
+    cout << "区域和: " << result << endl;  // 输出: 54
+
+    return 0;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 12: 什么是差分 -->
+        <div class="slide">
+            <div class="page-number">12/24</div>
+            <h2>三、差分数组</h2>
+            <h3>3.1 什么是差分？</h3>
+            <div class="highlight">
+                <strong>差分数组（Difference Array）：</strong>原数组相邻元素的差值<br>
+                定义：diff[i] = arr[i] - arr[i-1]（其中 diff[0] = arr[0]）
+            </div>
+            <h3>3.2 差分与前缀和的关系</h3>
+            <div class="two-column">
+                <div class="success-box">
+                    <strong>前缀和 → 原数组</strong><br>
+                    累加前缀和得到原数组
+                </div>
+                <div class="info-box">
+                    <strong>差分 → 原数组</strong><br>
+                    累加差分得到原数组
+                </div>
+            </div>
+            <div class="warning-box" style="margin-top: 20px;">
+                <strong>重要性质：</strong>差分数组的前缀和 = 原数组<br>
+                前缀和数组的差分 = 原数组<br>
+                <strong>它们互为逆运算！</strong>
+            </div>
+        </div>
+
+        <!-- Slide 13: 差分数组构造 -->
+        <div class="slide">
+            <div class="page-number">13/24</div>
+            <h2>差分数组的构造</h2>
+            <div class="code-example">
+                <h3>示例7：差分数组构造与恢复</h3>
+                <p class="problem-desc">
+                    <strong>题目描述：</strong>给定数组arr，构造其差分数组diff，然后从差分数组恢复原数组。验证差分和前缀和的逆关系。<br>
+                    <strong>输入：</strong>原数组arr<br>
+                    <strong>输出：</strong>差分数组diff和恢复后的数组<br>
+                    <strong>示例：</strong>arr = {1, 2, 3, 4, 5}，diff = {1, 1, 1, 1, 1}
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>// 构造差分数组
+void buildDiff(int arr[], int n, int diff[]) {
+    diff[0] = arr[0];
+    for (int i = 1; i < n; i++) {
+        diff[i] = arr[i] - arr[i - 1];
+    }
+}
+
+// 从差分数组恢复原数组
+void restore(int diff[], int n, int arr[]) {
+    arr[0] = diff[0];
+    for (int i = 1; i < n; i++) {
+        arr[i] = arr[i - 1] + diff[i];  // 前缀和操作
+    }
+}
+
+// 示例
+int arr[] = {1, 2, 3, 4, 5};
+int diff[5];
+buildDiff(arr, 5, diff);  // diff = {1, 1, 1, 1, 1}
+
+int restored[5];
+restore(diff, 5, restored);  // restored = {1, 2, 3, 4, 5}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 14: 差分的核心应用 -->
+        <div class="slide">
+            <div class="page-number">14/24</div>
+            <h2>差分的核心应用：区间修改</h2>
+            <h3>O(1)时间完成区间修改</h3>
+            <div class="code-example">
+                <h3>区间修改原理</h3>
+                <p class="problem-desc">
+                    <strong>问题：</strong>给区间[l, r]的所有元素加上val，如何在O(1)时间内完成？<br>
+                    <strong>核心思想：</strong>在差分数组上操作，diff[l] += val表示从位置l开始增加，diff[r+1] -= val表示在r+1位置恢复原值。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>// 给区间 [l, r] 的所有元素加上 val
+void rangeAdd(int diff[], int n, int l, int r, int val) {
+    diff[l] += val;
+    if (r + 1 < n) {
+        diff[r + 1] -= val;
+    }
+}
+
+// 原理解释：
+// 原数组: [1, 2, 3, 4, 5]
+// 差分:   [1, 1, 1, 1, 1]
+//
+// 给 [1, 3] 加2:
+// diff[1] += 2  =>  [1, 3, 1, 1, 1]
+// diff[4] -= 2  =>  [1, 3, 1, 1, -1]
+//
+// 恢复原数组:
+// arr[0] = 1
+// arr[1] = 1 + 3 = 4
+// arr[2] = 4 + 1 = 5
+// arr[3] = 5 + 1 = 6
+// arr[4] = 6 + (-1) = 5
+// 结果: [1, 4, 5, 6, 5] ✓</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 15: 差分完整示例 -->
+        <div class="slide">
+            <div class="page-number">15/24</div>
+            <h2>差分数组完整示例</h2>
+            <div class="code-example">
+                <h3>示例8：差分数组区间修改</h3>
+                <p class="problem-desc">
+                    <strong>题目描述：</strong>给定数组arr = {1, 2, 3, 4, 5}，执行以下操作：<br>
+                    1. 区间[1, 3]所有元素加2<br>
+                    2. 区间[2, 4]所有元素加3<br>
+                    输出最终数组。<br>
+                    <strong>预期结果：</strong>[1, 4, 8, 9, 8]
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    int arr[] = {1, 2, 3, 4, 5};
+    int n = 5;
+
+    // 构造差分数组
+    int diff[n];
+    diff[0] = arr[0];
+    for (int i = 1; i < n; i++) {
+        diff[i] = arr[i] - arr[i - 1];
+    }
+
+    // 操作1: [1, 3] 加2
+    diff[1] += 2;
+    if (3 + 1 < n) diff[3 + 1] -= 2;
+
+    // 操作2: [2, 4] 加3
+    diff[2] += 3;
+    if (4 + 1 < n) diff[4 + 1] -= 3;
+
+    // 恢复原数组
+    arr[0] = diff[0];
+    for (int i = 1; i < n; i++) {
+        arr[i] = arr[i - 1] + diff[i];
+    }
+
+    // 输出结果
+    for (int i = 0; i < n; i++) {
+        cout << arr[i] << " ";
+    }
+    cout << endl;  // 输出: 1 4 8 9 8
+
+    return 0;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 16: 应用场景对比 -->
+        <div class="slide">
+            <div class="page-number">16/24</div>
+            <h2>前缀和与差分的应用场景</h2>
+            <table>
+                <tr>
+                    <th>操作</th>
+                    <th>前缀和</th>
+                    <th>差分</th>
+                </tr>
+                <tr>
+                    <td>预处理</td>
+                    <td>O(n)</td>
+                    <td>O(n)</td>
+                </tr>
+                <tr>
+                    <td>区间查询</td>
+                    <td><strong>O(1)</strong></td>
+                    <td>O(n)</td>
+                </tr>
+                <tr>
+                    <td>区间修改</td>
+                    <td>O(n)</td>
+                    <td><strong>O(1)</strong></td>
+                </tr>
+                <tr>
+                    <td>单点查询</td>
+                    <td><strong>O(1)</strong></td>
+                    <td>O(n)</td>
+                </tr>
+                <tr>
+                    <td>单点修改</td>
+                    <td>O(n)</td>
+                    <td><strong>O(1)</strong></td>
+                </tr>
+            </table>
+            <h3>选择策略</h3>
+            <div class="two-column" style="margin-top: 30px;">
+                <div class="success-box">
+                    <strong>使用前缀和</strong><br>
+                    多次区间查询<br>
+                    少量修改
+                </div>
+                <div class="info-box">
+                    <strong>使用差分</strong><br>
+                    多次区间修改<br>
+                    少量查询
+                </div>
+            </div>
+            <div class="warning-box" style="margin-top: 20px;">
+                <strong>既有区间查询又有区间修改？</strong> → 使用树状数组或线段树（第三阶段学习）
+            </div>
+        </div>
+
+        <!-- Slide 17: 经典例题 - 航班预订统计 -->
+        <div class="slide">
+            <div class="page-number">17/24</div>
+            <h2>经典例题：航班预订统计</h2>
+            <div class="code-example">
+                <h3>示例9：航班预订统计（差分应用）</h3>
+                <p class="problem-desc">
+                    <strong>题目描述：</strong>有n个航班，编号从1到n。有m个预订记录，每个记录[first, last, seats]表示从first到last的航班（包含两端）各预订seats个座位。求每个航班的总预订座位数。<br>
+                    <strong>输入：</strong>预订记录bookings，航班数n<br>
+                    <strong>输出：</strong>长度为n的数组，表示每个航班的总预订数<br>
+                    <strong>示例：</strong>bookings = [[1,2,10], [2,3,20], [2,5,25]], n = 5<br>
+                    输出：[10, 55, 45, 25, 25]
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>#include &lt;vector&gt;
+using namespace std;
+
+vector&lt;int&gt; corpFlightBookings(vector&lt;vector&lt;int&gt;&gt;& bookings, int n) {
+    vector&lt;int&gt; diff(n + 2, 0);  // 多开一位防止越界
+
+    // 使用差分数组记录区间修改
+    for (auto& book : bookings) {
+        int first = book[0], last = book[1], seats = book[2];
+        diff[first] += seats;      // 从first开始增加
+        diff[last + 1] -= seats;   // last+1开始恢复
+    }
+
+    // 前缀和得到结果
+    vector&lt;int&gt; result(n);
+    int sum = 0;
+    for (int i = 1; i <= n; i++) {
+        sum += diff[i];
+        result[i - 1] = sum;
+    }
+
+    return result;
+}
+
+// 时间复杂度：O(m + n)，其中m是预订记录数</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 18: 前缀和变形 -->
+        <div class="slide">
+            <div class="page-number">18/24</div>
+            <h2>四、前缀和的变形</h2>
+            <h3>4.1 前缀积</h3>
+            <div class="code-example">
+                <p class="problem-desc">
+                    <strong>应用场景：</strong>快速计算区间乘积。prod[i]表示arr[0]到arr[i-1]的乘积，区间[l, r]的乘积 = prod[r+1] / prod[l]。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>// 计算前缀积
+void buildPrefixProduct(int arr[], int n, long long prod[]) {
+    prod[0] = 1;
+    for (int i = 1; i <= n; i++) {
+        prod[i] = prod[i - 1] * arr[i - 1];
+    }
+}
+
+// 查询区间 [l, r] 的乘积
+long long rangeProduct(long long prod[], int l, int r) {
+    return prod[r + 1] / prod[l];
+}</code></pre>
+            </div>
+            <h3>4.2 前缀异或</h3>
+            <div class="code-example">
+                <p class="problem-desc">
+                    <strong>应用场景：</strong>快速计算区间异或值。利用异或的性质：a^a=0，a^0=a。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>// 计算前缀异或
+void buildPrefixXor(int arr[], int n, int xorSum[]) {
+    xorSum[0] = 0;
+    for (int i = 1; i <= n; i++) {
+        xorSum[i] = xorSum[i - 1] ^ arr[i - 1];
+    }
+}
+
+// 查询区间 [l, r] 的异或和
+int rangeXor(int xorSum[], int l, int r) {
+    return xorSum[r + 1] ^ xorSum[l];
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 19: 课堂练习 -->
+        <div class="slide">
+            <div class="page-number">19/24</div>
+            <h2>课堂练习</h2>
+            <div class="highlight">
+                <h3>练习1：一维前缀和</h3>
+                <p>给定数组arr和多个查询，每个查询给定区间[l, r]，快速回答区间和。</p>
+                <p><strong>输入：</strong>arr = {3, 1, 4, 1, 5, 9, 2, 6}，查询：[1, 3], [2, 5], [0, 7]</p>
+                <p><strong>要求：</strong>构造前缀和数组并回答所有查询</p>
+            </div>
+            <div class="info-box">
+                <h3>练习2：二维前缀和</h3>
+                <p>给定4×4矩阵和多个查询，每个查询给定矩形区域，快速回答区域和。</p>
+                <p><strong>提示：</strong>使用二维前缀和公式</p>
+            </div>
+            <div class="success-box">
+                <h3>练习3：差分数组</h3>
+                <p>给定数组arr = {0, 0, 0, 0, 0}和多个区间修改操作，输出最终数组。</p>
+                <p><strong>操作：</strong>[1,3]加5，[2,4]加3，[0,2]加7</p>
+                <p><strong>要求：</strong>使用差分数组实现O(1)修改</p>
+            </div>
+        </div>
+
+        <!-- Slide 20: 课堂小结 -->
+        <div class="slide">
+            <div class="page-number">20/24</div>
+            <h2>课堂小结</h2>
+            <h3>核心知识点</h3>
+            <div class="two-column">
+                <div>
+                    <h4 style="color: #667eea;">前缀和</h4>
+                    <ul>
+                        <li>快速区间查询</li>
+                        <li>一维：sum[r+1] - sum[l]</li>
+                        <li>二维：容斥原理</li>
+                        <li>变形：积、异或、最值</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 style="color: #764ba2;">差分</h4>
+                    <ul>
+                        <li>快速区间修改</li>
+                        <li>diff[l] += val</li>
+                        <li>diff[r+1] -= val</li>
+                        <li>前缀和恢复原数组</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="highlight" style="margin-top: 30px;">
+                <h3>重要性质</h3>
+                <ul style="list-style: none; padding: 0;">
+                    <li>✓ 前缀和与差分互为逆运算</li>
+                    <li>✓ 空间换时间：O(n)空间换O(1)操作</li>
+                    <li>✓ 多次查询优化：从O(mn)到O(n+m)</li>
+                    <li>✓ 哈希表配合：解决更多问题</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 21: 课后作业 -->
+        <div class="slide">
+            <div class="page-number">21/24</div>
+            <h2>课后作业</h2>
+            <h3>必做题</h3>
+            <ol>
+                <li><strong>P1719：最大加权矩形</strong>
+                    <ul style="list-style: none;">
+                        <li>题目链接：https://www.luogu.com.cn/problem/P1719</li>
+                        <li>难度：普及+/提高</li>
+                        <li>知识点：二维前缀和</li>
+                    </ul>
+                </li>
+                <li><strong>P3406：海底高铁</strong>
+                    <ul style="list-style: none;">
+                        <li>题目链接：https://www.luogu.com.cn/problem/P3406</li>
+                        <li>难度：普及/提高-</li>
+                        <li>知识点：差分数组</li>
+                    </ul>
+                </li>
+                <li><strong>LeetCode 560：和为K的子数组</strong>
+                    <ul style="list-style: none;">
+                        <li>题目链接：https://leetcode.cn/problems/subarray-sum-equals-k/</li>
+                        <li>难度：中等</li>
+                        <li>知识点：前缀和 + 哈希表</li>
+                    </ul>
+                </li>
+            </ol>
+        </div>
+
+        <!-- Slide 22: 选做题 -->
+        <div class="slide">
+            <div class="page-number">22/24</div>
+            <h2>课后作业（续）</h2>
+            <h3>选做题</h3>
+            <ol>
+                <li><strong>LeetCode 304：二维区域和检索</strong>
+                    <ul style="list-style: none;">
+                        <li>题目链接：https://leetcode.cn/problems/range-sum-query-2d-immutable/</li>
+                        <li>难度：中等</li>
+                        <li>知识点：二维前缀和</li>
+                    </ul>
+                </li>
+                <li><strong>LeetCode 1109：航班预订统计</strong>
+                    <ul style="list-style: none;">
+                        <li>题目链接：https://leetcode.cn/problems/corporate-flight-bookings/</li>
+                        <li>难度：中等</li>
+                        <li>知识点：差分数组</li>
+                    </ul>
+                </li>
+                <li><strong>LeetCode 1094：拼车</strong>
+                    <ul style="list-style: none;">
+                        <li>题目链接：https://leetcode.cn/problems/car-pooling/</li>
+                        <li>难度：中等</li>
+                        <li>知识点：差分数组</li>
+                    </ul>
+                </li>
+            </ol>
+        </div>
+
+        <!-- Slide 23: 下节预告 -->
+        <div class="slide">
+            <div class="page-number">23/24</div>
+            <h2>下节预告</h2>
+            <div class="center-content">
+                <div class="highlight" style="width: 80%; text-align: center;">
+                    <h3 style="color: white; margin-bottom: 20px;">第29课：STL容器详解</h3>
+                    <p style="font-size: 1.2em; line-height: 2;">
+                        下节课我们将学习C++ STL的常用容器
+                    </p>
+                </div>
+                <div class="two-column" style="margin-top: 40px; width: 100%;">
+                    <div class="info-box">
+                        <h4>内容预告</h4>
+                        <ul>
+                            <li>vector动态数组</li>
+                            <li>set集合容器</li>
+                            <li>map映射容器</li>
+                            <li>容器的常用操作</li>
+                        </ul>
+                    </div>
+                    <div class="success-box">
+                        <h4>学习目标</h4>
+                        <ul>
+                            <li>掌握STL容器的使用</li>
+                            <li>理解容器的特性</li>
+                            <li>灵活选择数据结构</li>
+                            <li>提高编程效率</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 24: Q&A和结束页 -->
+        <div class="slide">
+            <div class="page-number">24/24</div>
+            <h2>Q & A</h2>
+            <div class="center-content">
+                <h3 style="color: #667eea; margin-bottom: 30px;">课后思考题</h3>
+                <div class="info-box" style="text-align: left; width: 80%;">
+                    <ol style="line-height: 2.5;">
+                        <li>前缀和与差分的关系是什么？它们如何互相转换？</li>
+                        <li>什么情况下使用前缀和，什么情况下使用差分？</li>
+                        <li>如何将二维问题降维为一维问题？</li>
+                        <li>树状数组和线段树与前缀和/差分有什么关系？</li>
+                    </ol>
+                </div>
+                <div class="highlight" style="margin-top: 50px; width: 80%;">
+                    <h2 style="color: white; margin-bottom: 20px;">感谢学习！</h2>
+                    <p style="font-size: 1.2em; color: white;">
+                        勤加练习，熟练掌握前缀和与差分技巧<br>
+                        这是算法竞赛中的必备工具！
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="navigation">
+            <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">← 上一页</button>
+            <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">下一页 →</button>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + totalSlides) % totalSlides;
+            slides[currentSlide].classList.add('active');
+
+            // Update button states
+            document.getElementById('prevBtn').disabled = currentSlide === 0;
+            document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+        }
+
+        function changeSlide(direction) {
+            showSlide(currentSlide + direction);
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'ArrowLeft' && currentSlide > 0) {
+                changeSlide(-1);
+            } else if (event.key === 'ArrowRight' && currentSlide < totalSlides - 1) {
+                changeSlide(1);
+            }
+        });
+
+        // Toggle code visibility
+        function toggleCode(btn) {
+            const codeBlock = btn.nextElementSibling;
+            if (codeBlock.style.display === 'none') {
+                codeBlock.style.display = 'block';
+                btn.textContent = '隐藏代码 ▲';
+            } else {
+                codeBlock.style.display = 'none';
+                btn.textContent = '显示代码 ▼';
+            }
+        }
+
+        // Initialize
+        showSlide(0);
+    </script>
+</body>
+</html>

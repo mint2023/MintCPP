@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第45课-动态规划入门-课件</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .slide {
+            display: none;
+            padding: 60px;
+            min-height: 600px;
+            animation: fadeIn 0.5s;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        h2 {
+            color: #764ba2;
+            font-size: 2em;
+            margin-bottom: 25px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        h3 {
+            color: #667eea;
+            font-size: 1.5em;
+            margin: 25px 0 15px 0;
+        }
+
+        p, li {
+            font-size: 1.1em;
+            line-height: 1.8;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        ul, ol {
+            margin-left: 30px;
+            margin-bottom: 20px;
+        }
+
+        .highlight {
+            background: #f0f4ff;
+            padding: 20px;
+            border-left: 5px solid #667eea;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .code-example {
+            margin: 25px 0;
+        }
+
+        .problem-desc {
+            background: #f0f4ff;
+            padding: 20px;
+            border-left: 4px solid #667eea;
+            margin: 15px 0;
+            border-radius: 5px;
+            font-size: 1.05em;
+            line-height: 1.7;
+        }
+
+        .show-code-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            margin: 15px 0;
+            transition: all 0.3s;
+        }
+
+        .show-code-btn:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 25px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.95em;
+            line-height: 1.6;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 60px;
+            background: #f8f9fa;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .nav-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .nav-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .page-number {
+            color: #667eea;
+            font-size: 1.1em;
+            font-weight: bold;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .comparison-item {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .formula {
+            background: #fff8e1;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'Consolas', monospace;
+            font-size: 1.2em;
+            text-align: center;
+            margin: 20px 0;
+            border: 2px solid #ffc107;
+        }
+
+        .key-point {
+            background: #e8f5e9;
+            padding: 15px;
+            border-left: 4px solid #4caf50;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+
+        .warning {
+            background: #fff3cd;
+            padding: 15px;
+            border-left: 4px solid #ffc107;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Slide 1: 封面 -->
+        <div class="slide active">
+            <h1 style="margin-top: 100px;">第45课</h1>
+            <h1>动态规划入门</h1>
+            <p style="text-align: center; font-size: 1.3em; color: #666; margin-top: 50px;">
+                DP概念、三要素、最优子结构
+            </p>
+            <p style="text-align: center; font-size: 1.2em; color: #666; margin-top: 30px;">
+                CSP-J课程 · 第三阶段
+            </p>
+        </div>
+
+        <!-- Slide 2: 课程目标 -->
+        <div class="slide">
+            <h2>课程目标</h2>
+            <div class="highlight">
+                <h3>知识目标</h3>
+                <ul>
+                    <li>理解动态规划的核心思想和基本概念</li>
+                    <li>掌握动态规划的三要素：阶段、状态、决策</li>
+                    <li>理解最优子结构和无后效性</li>
+                    <li>掌握从递归到记忆化搜索再到动态规划的转化过程</li>
+                </ul>
+            </div>
+            <div class="highlight" style="margin-top: 30px;">
+                <h3>能力目标</h3>
+                <ul>
+                    <li>能够识别动态规划问题的特征</li>
+                    <li>能够定义状态并推导状态转移方程</li>
+                    <li>能够使用递推方式实现动态规划</li>
+                    <li>能够分析动态规划的时间和空间复杂度</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 3: 什么是动态规划 -->
+        <div class="slide">
+            <h2>什么是动态规划</h2>
+            <div class="highlight">
+                <h3>核心思想</h3>
+                <p>动态规划（Dynamic Programming，DP）是一种通过把原问题分解为相对简单的子问题的方式求解复杂问题的方法。</p>
+            </div>
+            <div class="key-point">
+                <h3>三大核心特点</h3>
+                <ul>
+                    <li><strong>把大问题分解为小问题</strong>（分治思想）</li>
+                    <li><strong>记录子问题的解</strong>（避免重复计算）</li>
+                    <li><strong>从小到大递推求解</strong>（自底向上）</li>
+                </ul>
+            </div>
+            <p style="margin-top: 30px; font-size: 1.2em; text-align: center; color: #667eea;">
+                <strong>本质：用空间换时间，避免重复计算</strong>
+            </p>
+        </div>
+
+        <!-- Slide 4: 适用条件 -->
+        <div class="slide">
+            <h2>动态规划的适用条件</h2>
+            <div class="key-point">
+                <h3>1. 最优子结构</h3>
+                <p>问题的最优解包含子问题的最优解，可以通过子问题的最优解推导出原问题的最优解。</p>
+            </div>
+            <div class="key-point">
+                <h3>2. 重叠子问题</h3>
+                <p>在求解过程中会反复求解相同的子问题，可以通过存储子问题的解来避免重复计算。</p>
+            </div>
+            <div class="key-point">
+                <h3>3. 无后效性</h3>
+                <p>某个阶段的状态一旦确定，就不受后续决策的影响。当前状态只与之前的状态有关。</p>
+            </div>
+            <div class="warning" style="margin-top: 30px;">
+                <strong>重要：</strong>满足这三个条件的问题才适合用动态规划解决！
+            </div>
+        </div>
+
+        <!-- Slide 5: 动态规划三要素 -->
+        <div class="slide">
+            <h2>动态规划三要素</h2>
+            <div class="highlight">
+                <h3>1. 阶段</h3>
+                <p>问题求解的过程可以划分为若干个相互联系的阶段，每个阶段对应一个子问题。</p>
+            </div>
+            <div class="highlight">
+                <h3>2. 状态</h3>
+                <p>用来描述某个阶段问题的局面，状态定义要满足无后效性。</p>
+                <ul>
+                    <li><strong>状态表示：</strong>dp[i] 或 dp[i][j] 等</li>
+                    <li><strong>状态含义：</strong>明确 dp[i] 表示什么</li>
+                </ul>
+            </div>
+            <div class="highlight">
+                <h3>3. 决策</h3>
+                <p>从一个阶段到下一个阶段的选择，决策导致状态的转移。</p>
+                <ul>
+                    <li><strong>状态转移方程：</strong>描述状态之间的转移关系</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 6: 实现方式对比 -->
+        <div class="slide">
+            <h2>动态规划的实现方式</h2>
+            <table>
+                <tr>
+                    <th>方式</th>
+                    <th>特点</th>
+                    <th>时间复杂度</th>
+                    <th>空间复杂度</th>
+                </tr>
+                <tr>
+                    <td>递归（暴力）</td>
+                    <td>直观但有大量重复计算</td>
+                    <td>O(2^n)</td>
+                    <td>O(n)</td>
+                </tr>
+                <tr>
+                    <td>记忆化搜索</td>
+                    <td>递归+记录已计算结果</td>
+                    <td>O(n)</td>
+                    <td>O(n)</td>
+                </tr>
+                <tr>
+                    <td>递推（标准DP）</td>
+                    <td>自底向上，逐步求解</td>
+                    <td>O(n)</td>
+                    <td>O(n)</td>
+                </tr>
+                <tr>
+                    <td>空间优化</td>
+                    <td>只保留必要状态</td>
+                    <td>O(n)</td>
+                    <td>O(1)</td>
+                </tr>
+            </table>
+            <div class="key-point" style="margin-top: 30px;">
+                <strong>推荐：</strong>先掌握递推实现，再学习空间优化
+            </div>
+        </div>
+
+        <!-- Slide 7: 斐波那契数列-递归 -->
+        <div class="slide">
+            <h2>实现方式对比：斐波那契数列</h2>
+            <h3>方式1：递归（暴力搜索）</h3>
+            <p>直接按照递推关系编写递归函数，存在大量重复计算。</p>
+            <pre class="code-block"><code>// 斐波那契数列 - 递归实现
+int fib(int n) {
+    if (n <= 1) return n;
+    return fib(n-1) + fib(n-2);  // 大量重复计算
+}
+// 时间复杂度：O(2^n)</code></pre>
+            <div class="warning">
+                <strong>问题：</strong>计算fib(5)时，fib(3)会被计算2次，fib(2)会被计算3次！效率极低。
+            </div>
+        </div>
+
+        <!-- Slide 8: 斐波那契数列-记忆化 -->
+        <div class="slide">
+            <h2>实现方式对比：斐波那契数列</h2>
+            <h3>方式2：记忆化搜索</h3>
+            <p>在递归的基础上，使用数组记录已经计算过的结果。</p>
+            <pre class="code-block"><code>// 斐波那契数列 - 记忆化搜索
+int memo[100];
+int fib(int n) {
+    if (n <= 1) return n;
+    if (memo[n] != -1) return memo[n];  // 已计算过
+    memo[n] = fib(n-1) + fib(n-2);
+    return memo[n];
+}
+// 时间复杂度：O(n)</code></pre>
+            <div class="key-point">
+                <strong>优化：</strong>每个子问题只计算一次，避免了重复计算！
+            </div>
+        </div>
+
+        <!-- Slide 9: 斐波那契数列-递推 -->
+        <div class="slide">
+            <h2>实现方式对比：斐波那契数列</h2>
+            <h3>方式3：递推（标准DP）</h3>
+            <p>从最小的子问题开始，自底向上递推求解。</p>
+            <pre class="code-block"><code>// 斐波那契数列 - 递推实现
+int fib(int n) {
+    if (n <= 1) return n;
+    int dp[n+1];
+    dp[0] = 0;
+    dp[1] = 1;
+    for (int i = 2; i <= n; i++) {
+        dp[i] = dp[i-1] + dp[i-2];
+    }
+    return dp[n];
+}
+// 时间复杂度：O(n)，空间复杂度：O(n)</code></pre>
+            <div class="key-point">
+                <strong>特点：</strong>思路清晰，易于理解和实现，是最常用的DP实现方式。
+            </div>
+        </div>
+
+        <!-- Slide 10: 斐波那契数列-空间优化 -->
+        <div class="slide">
+            <h2>实现方式对比：斐波那契数列</h2>
+            <h3>方式4：空间优化</h3>
+            <p>只保留必要的状态信息，减少空间复杂度。</p>
+            <pre class="code-block"><code>// 斐波那契数列 - 空间优化
+int fib(int n) {
+    if (n <= 1) return n;
+    int prev2 = 0, prev1 = 1;
+    for (int i = 2; i <= n; i++) {
+        int curr = prev1 + prev2;
+        prev2 = prev1;
+        prev1 = curr;
+    }
+    return prev1;
+}
+// 时间复杂度：O(n)，空间复杂度：O(1)</code></pre>
+            <div class="key-point">
+                <strong>优化：</strong>只需要记录前两个状态，不需要整个数组！
+            </div>
+        </div>
+
+        <!-- Slide 11: DP基本步骤 -->
+        <div class="slide">
+            <h2>动态规划的基本步骤</h2>
+            <div class="highlight">
+                <h3>步骤1：定义状态</h3>
+                <p>确定用什么变量表示子问题，明确状态的含义。</p>
+                <p>例：dp[i] 表示前 i 项的答案</p>
+            </div>
+            <div class="highlight">
+                <h3>步骤2：确定初始状态</h3>
+                <p>找到最小的子问题的解，通常是边界条件。</p>
+                <p>例：dp[0] = 0, dp[1] = 1</p>
+            </div>
+            <div class="highlight">
+                <h3>步骤3：推导状态转移方程</h3>
+                <p>找出状态之间的转移关系，确定如何从已知状态推出未知状态。</p>
+                <p>例：dp[i] = dp[i-1] + dp[i-2]</p>
+            </div>
+        </div>
+
+        <!-- Slide 12: DP基本步骤（续） -->
+        <div class="slide">
+            <h2>动态规划的基本步骤（续）</h2>
+            <div class="highlight">
+                <h3>步骤4：确定计算顺序</h3>
+                <p>保证计算某个状态时，所依赖的状态已经计算出来。</p>
+                <p>通常是按照某个维度递增的顺序。</p>
+            </div>
+            <div class="highlight">
+                <h3>步骤5：确定答案</h3>
+                <p>最终答案在哪个状态。</p>
+                <p>例：dp[n] 就是答案</p>
+            </div>
+            <div class="warning" style="margin-top: 30px;">
+                <strong>记住：</strong>这五个步骤是解决所有DP问题的通用框架！
+            </div>
+        </div>
+
+        <!-- Slide 13: 例题1-斐波那契数列 -->
+        <div class="slide">
+            <h2>例题1：斐波那契数列</h2>
+            <div class="code-example">
+                <div class="problem-desc">
+                    <strong>问题描述：</strong>斐波那契数列定义如下：<br>
+                    F(0) = 0，F(1) = 1，F(n) = F(n-1) + F(n-2)（n >= 2）<br>
+                    给定 n，求 F(n)。<br><br>
+                    <strong>输入示例：</strong>10<br>
+                    <strong>输出示例：</strong>55
+                </div>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>#include &lt;iostream&gt;
+using namespace std;
+
+const int MAXN = 100;
+long long dp[MAXN];
+
+int main() {
+    int n;
+    cin >> n;
+
+    // 初始化
+    dp[0] = 0;
+    dp[1] = 1;
+
+    // 递推
+    for (int i = 2; i <= n; i++) {
+        dp[i] = dp[i-1] + dp[i-2];
+    }
+
+    cout << dp[n] << endl;
+
+    return 0;
+}</code></pre>
+            </div>
+            <div class="formula">
+                状态转移方程：dp[i] = dp[i-1] + dp[i-2]
+            </div>
+        </div>
+
+        <!-- Slide 14: 例题2-爬楼梯 -->
+        <div class="slide">
+            <h2>例题2：爬楼梯</h2>
+            <div class="code-example">
+                <div class="problem-desc">
+                    <strong>问题描述：</strong>假设你正在爬楼梯，需要 n 阶你才能到达楼顶。每次你可以爬 1 或 2 个台阶。你有多少种不同的方法可以爬到楼顶？<br><br>
+                    <strong>分析：</strong>到达第 n 阶楼梯，可以从第 n-1 阶爬1步，或从第 n-2 阶爬2步。因此，到达第 n 阶的方法数 = 到达第 n-1 阶的方法数 + 到达第 n-2 阶的方法数。<br><br>
+                    <strong>输入示例：</strong>5<br>
+                    <strong>输出示例：</strong>8
+                </div>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    int n;
+    cin >> n;
+
+    if (n <= 1) {
+        cout << 1 << endl;
+        return 0;
+    }
+
+    int dp[n+1];
+    dp[0] = 1;
+    dp[1] = 1;
+
+    for (int i = 2; i <= n; i++) {
+        dp[i] = dp[i-1] + dp[i-2];
+    }
+
+    cout << dp[n] << endl;
+
+    return 0;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 15: 爬楼梯-空间优化 -->
+        <div class="slide">
+            <h2>例题2：爬楼梯（空间优化版本）</h2>
+            <div class="code-example">
+                <div class="problem-desc">
+                    <strong>优化思路：</strong>观察到计算dp[i]时只需要dp[i-1]和dp[i-2]，不需要保存整个数组。使用两个变量滚动更新即可。<br><br>
+                    <strong>空间复杂度：</strong>从O(n)优化到O(1)
+                </div>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    int n;
+    cin >> n;
+
+    if (n <= 1) {
+        cout << 1 << endl;
+        return 0;
+    }
+
+    int prev2 = 1, prev1 = 1;
+    for (int i = 2; i <= n; i++) {
+        int curr = prev1 + prev2;
+        prev2 = prev1;
+        prev1 = curr;
+    }
+
+    cout << prev1 << endl;
+
+    return 0;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 16: 例题3-最小花费爬楼梯 -->
+        <div class="slide">
+            <h2>例题3：最小花费爬楼梯</h2>
+            <div class="code-example">
+                <div class="problem-desc">
+                    <strong>问题描述：</strong>数组的每个下标作为一个阶梯，第 i 个阶梯对应着一个非负数的体力花费值 cost[i]。每当你爬上一个阶梯你都要花费对应的体力值，一旦支付了相应的体力值，你就可以选择向上爬一个阶梯或者爬两个阶梯。请你找出达到楼层顶部的最低花费。在开始时，你可以选择从下标为 0 或 1 的元素作为初始阶梯。<br><br>
+                    <strong>输入示例：</strong><br>
+                    3<br>
+                    10 15 20<br>
+                    <strong>输出示例：</strong>15<br>
+                    <strong>解释：</strong>从下标为1的台阶开始，花费15，爬两个台阶到达顶部。
+                </div>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+
+int main() {
+    int n;
+    cin >> n;
+
+    int cost[n];
+    for (int i = 0; i < n; i++) {
+        cin >> cost[i];
+    }
+
+    if (n <= 1) {
+        cout << 0 << endl;
+        return 0;
+    }
+
+    int dp[n];
+    dp[0] = cost[0];
+    dp[1] = cost[1];
+
+    for (int i = 2; i < n; i++) {
+        dp[i] = cost[i] + min(dp[i-1], dp[i-2]);
+    }
+
+    cout << min(dp[n-1], dp[n-2]) << endl;
+
+    return 0;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 17: 例题4-泰波那契数 -->
+        <div class="slide">
+            <h2>例题4：第N个泰波那契数</h2>
+            <div class="code-example">
+                <div class="problem-desc">
+                    <strong>问题描述：</strong>泰波那契序列定义如下：<br>
+                    T(0) = 0，T(1) = 1，T(2) = 1<br>
+                    T(n) = T(n-1) + T(n-2) + T(n-3)（n >= 3）<br>
+                    给你整数 n，请返回第 n 个泰波那契数。<br><br>
+                    <strong>输入示例：</strong>4<br>
+                    <strong>输出示例：</strong>4<br>
+                    <strong>解释：</strong>T(3) = 0 + 1 + 1 = 2，T(4) = 1 + 1 + 2 = 4
+                </div>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    int n;
+    cin >> n;
+
+    if (n == 0) {
+        cout << 0 << endl;
+        return 0;
+    }
+    if (n <= 2) {
+        cout << 1 << endl;
+        return 0;
+    }
+
+    int dp[n+1];
+    dp[0] = 0;
+    dp[1] = 1;
+    dp[2] = 1;
+
+    for (int i = 3; i <= n; i++) {
+        dp[i] = dp[i-1] + dp[i-2] + dp[i-3];
+    }
+
+    cout << dp[n] << endl;
+
+    return 0;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 18: 例题5-打家劫舍 -->
+        <div class="slide">
+            <h2>例题5：打家劫舍</h2>
+            <div class="code-example">
+                <div class="problem-desc">
+                    <strong>问题描述：</strong>你是一个专业的小偷，计划偷窃沿街的房屋。每间房内都藏有一定的现金，影响你偷窃的唯一制约因素就是相邻的房屋装有相互连通的防盗系统，如果两间相邻的房屋在同一晚上被小偷闯入，系统会自动报警。给定一个代表每个房屋存放金额的非负整数数组，计算你不触动警报装置的情况下，一夜之内能够偷窃到的最高金额。<br><br>
+                    <strong>输入示例：</strong><br>
+                    4<br>
+                    1 2 3 1<br>
+                    <strong>输出示例：</strong>4<br>
+                    <strong>解释：</strong>偷窃1号房屋(金额=1)，然后偷窃3号房屋(金额=3)，总金额=1+3=4
+                </div>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+
+int main() {
+    int n;
+    cin >> n;
+
+    int nums[n];
+    for (int i = 0; i < n; i++) {
+        cin >> nums[i];
+    }
+
+    if (n == 0) {
+        cout << 0 << endl;
+        return 0;
+    }
+    if (n == 1) {
+        cout << nums[0] << endl;
+        return 0;
+    }
+
+    int dp[n];
+    dp[0] = nums[0];
+    dp[1] = max(nums[0], nums[1]);
+
+    for (int i = 2; i < n; i++) {
+        dp[i] = max(dp[i-1], dp[i-2] + nums[i]);
+    }
+
+    cout << dp[n-1] << endl;
+
+    return 0;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 19: 打家劫舍-状态转移分析 -->
+        <div class="slide">
+            <h2>例题5：打家劫舍（状态转移分析）</h2>
+            <div class="highlight">
+                <h3>状态定义</h3>
+                <p>dp[i] 表示偷窃前 i 个房屋能获得的最大金额</p>
+            </div>
+            <div class="highlight">
+                <h3>决策分析</h3>
+                <p>对于第 i 个房屋，有两种选择：</p>
+                <ul>
+                    <li><strong>偷第 i 个房屋：</strong>dp[i-2] + nums[i]（不能偷第 i-1 个）</li>
+                    <li><strong>不偷第 i 个房屋：</strong>dp[i-1]</li>
+                </ul>
+            </div>
+            <div class="formula">
+                dp[i] = max(dp[i-1], dp[i-2] + nums[i])
+            </div>
+            <div class="key-point">
+                <strong>初始状态：</strong><br>
+                dp[0] = nums[0]<br>
+                dp[1] = max(nums[0], nums[1])
+            </div>
+        </div>
+
+        <!-- Slide 20: 课堂练习 -->
+        <div class="slide">
+            <h2>课堂练习</h2>
+            <div class="highlight">
+                <h3>练习1：杨辉三角</h3>
+                <p>给定一个非负整数 n，生成杨辉三角的前 n 行。</p>
+                <p><strong>提示：</strong>dp[i][j] = dp[i-1][j-1] + dp[i-1][j]，每行的首尾都是1</p>
+            </div>
+            <div class="highlight">
+                <h3>练习2：整数拆分</h3>
+                <p>给定一个正整数 n，将其拆分为至少两个正整数的和，并使这些整数的乘积最大化。返回你可以获得的最大乘积。</p>
+                <p><strong>提示：</strong>dp[i] 表示将整数 i 拆分后得到的最大乘积，考虑拆分成 j 和 i-j</p>
+            </div>
+            <div class="highlight">
+                <h3>练习3：不同路径</h3>
+                <p>一个机器人位于一个 m x n 网格的左上角，机器人每次只能向下或者向右移动一步。机器人试图达到网格的右下角，问总共有多少条不同的路径？</p>
+                <p><strong>提示：</strong>dp[i][j] = dp[i-1][j] + dp[i][j-1]</p>
+            </div>
+        </div>
+
+        <!-- Slide 21: 知识总结 -->
+        <div class="slide">
+            <h2>知识总结</h2>
+            <div class="key-point">
+                <h3>动态规划的本质</h3>
+                <ul>
+                    <li>记忆化的递推</li>
+                    <li>空间换时间</li>
+                    <li>避免重复计算</li>
+                </ul>
+            </div>
+            <div class="key-point">
+                <h3>动态规划三要素</h3>
+                <ul>
+                    <li><strong>阶段：</strong>问题的分解</li>
+                    <li><strong>状态：</strong>子问题的描述</li>
+                    <li><strong>决策：</strong>状态的转移</li>
+                </ul>
+            </div>
+            <div class="key-point">
+                <h3>两个关键性质</h3>
+                <ul>
+                    <li>最优子结构</li>
+                    <li>重叠子问题</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 22: 解题步骤总结 -->
+        <div class="slide">
+            <h2>动态规划解题步骤</h2>
+            <table>
+                <tr>
+                    <th>步骤</th>
+                    <th>内容</th>
+                    <th>示例（斐波那契数列）</th>
+                </tr>
+                <tr>
+                    <td>1. 定义状态</td>
+                    <td>确定用什么变量表示子问题</td>
+                    <td>dp[i] 表示第 i 个斐波那契数</td>
+                </tr>
+                <tr>
+                    <td>2. 初始状态</td>
+                    <td>找到最小子问题的解</td>
+                    <td>dp[0] = 0, dp[1] = 1</td>
+                </tr>
+                <tr>
+                    <td>3. 状态转移方程</td>
+                    <td>找出状态之间的转移关系</td>
+                    <td>dp[i] = dp[i-1] + dp[i-2]</td>
+                </tr>
+                <tr>
+                    <td>4. 计算顺序</td>
+                    <td>保证依赖的状态已计算</td>
+                    <td>从小到大计算 i</td>
+                </tr>
+                <tr>
+                    <td>5. 确定答案</td>
+                    <td>最终答案在哪个状态</td>
+                    <td>dp[n]</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Slide 23: 常见错误 -->
+        <div class="slide">
+            <h2>常见错误与注意事项</h2>
+            <div class="warning">
+                <h3>1. 状态定义不清</h3>
+                <p>没有明确状态的含义，导致状态转移方程错误。</p>
+            </div>
+            <div class="warning">
+                <h3>2. 初始状态遗漏</h3>
+                <p>没有考虑边界情况，导致数组越界或结果错误。</p>
+            </div>
+            <div class="warning">
+                <h3>3. 转移方程错误</h3>
+                <p>没有考虑所有可能的决策，遗漏了某些情况。</p>
+            </div>
+            <div class="warning">
+                <h3>4. 计算顺序错误</h3>
+                <p>使用了还未计算的状态，导致结果错误。</p>
+            </div>
+            <div class="warning">
+                <h3>5. 数组越界</h3>
+                <p>访问了不存在的状态，导致程序崩溃。</p>
+            </div>
+        </div>
+
+        <!-- Slide 24: 课后作业 -->
+        <div class="slide">
+            <h2>课后作业</h2>
+            <div class="highlight">
+                <h3>基础题</h3>
+                <ol>
+                    <li><strong>杨辉三角 II：</strong>给定一个非负索引 k，返回杨辉三角的第 k 行（要求空间复杂度 O(k)）</li>
+                    <li><strong>使用最小花费爬楼梯：</strong>完成空间优化版本</li>
+                    <li><strong>删除并获得点数：</strong>给你一个整数数组 nums，每次操作选择任意一个 nums[i]，删除它并获得 nums[i] 的点数，之后必须删除所有等于 nums[i] - 1 和 nums[i] + 1 的元素，返回最大点数</li>
+                </ol>
+            </div>
+            <div class="highlight">
+                <h3>进阶题</h3>
+                <ol>
+                    <li><strong>粉刷房子：</strong>n 个房子，每个可以粉刷成红、蓝、绿三种颜色，相邻房子颜色不能相同，每个房子粉刷不同颜色的成本不同，求最小总成本</li>
+                    <li><strong>最长递增子序列的个数：</strong>给定一个未排序的整数数组，找到最长递增子序列的个数（提示：需要同时维护长度和个数）</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- Slide 25: 下节预告 -->
+        <div class="slide">
+            <h2>下节预告</h2>
+            <div class="highlight">
+                <h3>第46课：线性动态规划</h3>
+                <p>我们将学习：</p>
+                <ul>
+                    <li>最大子段和问题</li>
+                    <li>最长上升子序列（LIS）</li>
+                    <li>最长公共子序列（LCS）</li>
+                    <li>编辑距离问题</li>
+                    <li>线性DP的优化技巧</li>
+                </ul>
+            </div>
+            <div class="key-point" style="margin-top: 40px;">
+                <p style="text-align: center; font-size: 1.3em;">
+                    <strong>动态规划是算法竞赛中最重要的算法之一！</strong><br>
+                    多做练习，掌握状态定义和状态转移方程的推导方法！
+                </p>
+            </div>
+        </div>
+
+        <!-- Slide 26: Q&A -->
+        <div class="slide">
+            <h2>Q&A 答疑环节</h2>
+            <div class="highlight">
+                <h3>常见问题</h3>
+                <ul>
+                    <li>如何判断一个问题是否适合用动态规划？</li>
+                    <li>状态定义有没有固定的方法？</li>
+                    <li>如何推导状态转移方程？</li>
+                    <li>什么时候需要进行空间优化？</li>
+                    <li>动态规划和贪心算法有什么区别？</li>
+                </ul>
+            </div>
+            <div class="key-point" style="margin-top: 50px;">
+                <p style="text-align: center; font-size: 1.2em;">
+                    有问题随时提问！
+                </p>
+            </div>
+        </div>
+
+        <!-- Slide 27: 结束页 -->
+        <div class="slide">
+            <h1 style="margin-top: 150px; text-align: center;">感谢学习！</h1>
+            <p style="text-align: center; font-size: 1.5em; color: #667eea; margin-top: 50px;">
+                动态规划是解决最优化问题的利器
+            </p>
+            <p style="text-align: center; font-size: 1.3em; color: #666; margin-top: 30px;">
+                掌握DP，算法竞赛事半功倍！
+            </p>
+            <p style="text-align: center; font-size: 1.1em; color: #999; margin-top: 50px;">
+                记得完成课后作业哦~
+            </p>
+        </div>
+
+        <!-- Navigation -->
+        <div class="navigation">
+            <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">上一页</button>
+            <span class="page-number">
+                <span id="currentSlide">1</span> / <span id="totalSlides">27</span>
+            </span>
+            <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">下一页</button>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+
+        document.getElementById('totalSlides').textContent = totalSlides;
+
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + totalSlides) % totalSlides;
+            slides[currentSlide].classList.add('active');
+
+            document.getElementById('currentSlide').textContent = currentSlide + 1;
+
+            // Update button states
+            document.getElementById('prevBtn').disabled = currentSlide === 0;
+            document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+        }
+
+        function changeSlide(direction) {
+            showSlide(currentSlide + direction);
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'ArrowLeft') {
+                if (currentSlide > 0) changeSlide(-1);
+            } else if (event.key === 'ArrowRight') {
+                if (currentSlide < totalSlides - 1) changeSlide(1);
+            }
+        });
+
+        // Toggle code visibility
+        function toggleCode(btn) {
+            const codeBlock = btn.nextElementSibling;
+            if (codeBlock.style.display === 'none') {
+                codeBlock.style.display = 'block';
+                btn.textContent = '隐藏代码 ▲';
+            } else {
+                codeBlock.style.display = 'none';
+                btn.textContent = '显示代码 ▼';
+            }
+        }
+
+        // Initialize
+        showSlide(0);
+    </script>
+</body>
+</html>

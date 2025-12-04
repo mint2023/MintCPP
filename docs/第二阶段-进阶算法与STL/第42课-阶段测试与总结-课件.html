@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第42课-阶段测试与总结-课件</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .slide {
+            display: none;
+            padding: 60px;
+            min-height: 600px;
+            animation: fadeIn 0.5s;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        h2 {
+            color: #764ba2;
+            font-size: 2em;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        h3 {
+            color: #667eea;
+            font-size: 1.5em;
+            margin: 25px 0 15px 0;
+        }
+
+        .content {
+            line-height: 1.8;
+            font-size: 1.1em;
+        }
+
+        ul, ol {
+            margin: 20px 0;
+            padding-left: 40px;
+        }
+
+        li {
+            margin: 10px 0;
+            line-height: 1.8;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th, td {
+            border: 2px solid #667eea;
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: bold;
+        }
+
+        tr:nth-child(even) {
+            background: #f0f4ff;
+        }
+
+        .code-example {
+            margin: 20px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 5px solid #667eea;
+        }
+
+        .problem-desc {
+            background: #f0f4ff;
+            padding: 15px;
+            border-left: 4px solid #667eea;
+            margin: 15px 0;
+            line-height: 1.8;
+        }
+
+        .show-code-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            margin: 10px 0;
+            transition: background 0.3s;
+        }
+
+        .show-code-btn:hover {
+            background: #764ba2;
+        }
+
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin-top: 10px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            line-height: 1.6;
+        }
+
+        .highlight {
+            background: linear-gradient(120deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 3px 8px;
+            border-radius: 4px;
+        }
+
+        .warning {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .tip {
+            background: #d1ecf1;
+            border-left: 4px solid #17a2b8;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .success {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 60px;
+            background: #f8f9fa;
+            border-top: 2px solid #667eea;
+        }
+
+        .nav-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .nav-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .page-info {
+            color: #667eea;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .center {
+            text-align: center;
+        }
+
+        .title-slide {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 500px;
+        }
+
+        .quiz-option {
+            background: #f8f9fa;
+            padding: 10px 15px;
+            margin: 8px 0;
+            border-radius: 5px;
+            border-left: 3px solid #667eea;
+        }
+
+        .framework-box {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #667eea;
+            margin: 15px 0;
+            font-family: 'Consolas', 'Monaco', monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Slide 1: 封面 -->
+        <div class="slide active">
+            <div class="title-slide">
+                <h1>第42课</h1>
+                <h1>阶段测试与总结</h1>
+                <p style="margin-top: 30px; font-size: 1.2em; color: #666;">CSP-J课程 · 第二阶段</p>
+                <p style="margin-top: 20px; font-size: 1.1em; color: #764ba2;">检验学习成果 · 查漏补缺 · 迈向新阶段</p>
+            </div>
+        </div>
+
+        <!-- Slide 2: 课程目标 -->
+        <div class="slide">
+            <h2>课程目标</h2>
+            <div class="content">
+                <ul style="font-size: 1.2em; line-height: 2;">
+                    <li>全面检验第二阶段进阶算法掌握情况</li>
+                    <li>检验STL标准模板库使用能力</li>
+                    <li>发现知识薄弱点，有针对性地强化</li>
+                    <li>巩固重点知识，建立完整知识体系</li>
+                    <li>做好第三阶段学习准备</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 3: 第二阶段回顾 -->
+        <div class="slide">
+            <h2>第二阶段知识回顾</h2>
+            <div class="content">
+                <h3>模块三：高效算法</h3>
+                <ul>
+                    <li><span class="highlight">快速排序与归并排序</span>：O(n log n)排序算法</li>
+                    <li><span class="highlight">二分查找进阶</span>：lower_bound、upper_bound、二分答案</li>
+                    <li><span class="highlight">前缀和与差分</span>：区间操作优化</li>
+                    <li><span class="highlight">双指针算法</span>：对撞指针、快慢指针、滑动窗口</li>
+                    <li><span class="highlight">搜索算法</span>：DFS深度优先、BFS广度优先</li>
+                    <li><span class="highlight">贪心算法</span>：局部最优到全局最优</li>
+                </ul>
+
+                <h3>模块四：STL标准模板库</h3>
+                <ul>
+                    <li><span class="highlight">序列容器</span>：vector、deque、string</li>
+                    <li><span class="highlight">关联容器</span>：set、map、unordered_set/map</li>
+                    <li><span class="highlight">容器适配器</span>：stack、queue、priority_queue</li>
+                    <li><span class="highlight">算法函数</span>：sort、binary_search、next_permutation</li>
+                    <li><span class="highlight">工具类</span>：pair、tuple</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 4: 测试A - 选择题1-5 -->
+        <div class="slide">
+            <h2>阶段测试A：选择题（1-5）</h2>
+            <div class="content">
+                <h3>1. 快速排序的平均时间复杂度是？</h3>
+                <div class="quiz-option">A. O(n)</div>
+                <div class="quiz-option">B. O(n log n)</div>
+                <div class="quiz-option">C. O(n²)</div>
+                <div class="quiz-option">D. O(log n)</div>
+
+                <h3 style="margin-top: 25px;">2. 归并排序是否稳定？</h3>
+                <div class="quiz-option">A. 稳定</div>
+                <div class="quiz-option">B. 不稳定</div>
+                <div class="quiz-option">C. 取决于实现</div>
+                <div class="quiz-option">D. 无法确定</div>
+
+                <h3 style="margin-top: 25px;">3. lower_bound(arr, arr+n, x)返回什么？</h3>
+                <div class="quiz-option">A. 第一个等于x的位置</div>
+                <div class="quiz-option">B. 第一个大于x的位置</div>
+                <div class="quiz-option">C. 第一个大于等于x的位置</div>
+                <div class="quiz-option">D. 第一个小于x的位置</div>
+
+                <h3 style="margin-top: 25px;">4. vector的push_back时间复杂度是？</h3>
+                <div class="quiz-option">A. O(1)</div>
+                <div class="quiz-option">B. O(n)</div>
+                <div class="quiz-option">C. O(log n)</div>
+                <div class="quiz-option">D. O(1)均摊</div>
+
+                <h3 style="margin-top: 25px;">5. map基于什么数据结构实现？</h3>
+                <div class="quiz-option">A. 数组</div>
+                <div class="quiz-option">B. 链表</div>
+                <div class="quiz-option">C. 红黑树</div>
+                <div class="quiz-option">D. 哈希表</div>
+            </div>
+        </div>
+
+        <!-- Slide 5: 测试A - 选择题6-10 -->
+        <div class="slide">
+            <h2>阶段测试A：选择题（6-10）</h2>
+            <div class="content">
+                <h3>6. priority_queue默认是大根堆还是小根堆？</h3>
+                <div class="quiz-option">A. 大根堆</div>
+                <div class="quiz-option">B. 小根堆</div>
+                <div class="quiz-option">C. 都不是</div>
+                <div class="quiz-option">D. 可配置</div>
+
+                <h3 style="margin-top: 25px;">7. DFS使用什么数据结构？</h3>
+                <div class="quiz-option">A. 队列</div>
+                <div class="quiz-option">B. 栈</div>
+                <div class="quiz-option">C. 堆</div>
+                <div class="quiz-option">D. 树</div>
+
+                <h3 style="margin-top: 25px;">8. BFS能保证找到最短路径吗（无权图）？</h3>
+                <div class="quiz-option">A. 能</div>
+                <div class="quiz-option">B. 不能</div>
+                <div class="quiz-option">C. 取决于实现</div>
+                <div class="quiz-option">D. 不确定</div>
+
+                <h3 style="margin-top: 25px;">9. 贪心算法一定能找到最优解吗？</h3>
+                <div class="quiz-option">A. 一定能</div>
+                <div class="quiz-option">B. 一定不能</div>
+                <div class="quiz-option">C. 不一定</div>
+                <div class="quiz-option">D. 取决于问题</div>
+
+                <h3 style="margin-top: 25px;">10. unordered_map的查找时间复杂度是？</h3>
+                <div class="quiz-option">A. O(1)</div>
+                <div class="quiz-option">B. O(log n)</div>
+                <div class="quiz-option">C. O(n)</div>
+                <div class="quiz-option">D. O(1)平均</div>
+            </div>
+        </div>
+
+        <!-- Slide 6: 选择题答案 -->
+        <div class="slide">
+            <h2>选择题答案</h2>
+            <div class="content">
+                <table>
+                    <tr>
+                        <th>题号</th>
+                        <th>答案</th>
+                        <th>知识点</th>
+                    </tr>
+                    <tr>
+                        <td>1</td>
+                        <td>B</td>
+                        <td>快速排序平均O(n log n)</td>
+                    </tr>
+                    <tr>
+                        <td>2</td>
+                        <td>A</td>
+                        <td>归并排序是稳定排序</td>
+                    </tr>
+                    <tr>
+                        <td>3</td>
+                        <td>C</td>
+                        <td>lower_bound返回第一个≥x的位置</td>
+                    </tr>
+                    <tr>
+                        <td>4</td>
+                        <td>D</td>
+                        <td>push_back均摊O(1)</td>
+                    </tr>
+                    <tr>
+                        <td>5</td>
+                        <td>C</td>
+                        <td>map基于红黑树</td>
+                    </tr>
+                    <tr>
+                        <td>6</td>
+                        <td>A</td>
+                        <td>默认大根堆（最大堆）</td>
+                    </tr>
+                    <tr>
+                        <td>7</td>
+                        <td>B</td>
+                        <td>DFS使用栈（递归也是栈）</td>
+                    </tr>
+                    <tr>
+                        <td>8</td>
+                        <td>A</td>
+                        <td>BFS保证无权图最短路</td>
+                    </tr>
+                    <tr>
+                        <td>9</td>
+                        <td>C/D</td>
+                        <td>贪心不一定最优，取决于问题</td>
+                    </tr>
+                    <tr>
+                        <td>10</td>
+                        <td>D</td>
+                        <td>哈希表平均O(1)</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- Slide 7: 编程题1 - 快速排序 -->
+        <div class="slide">
+            <h2>阶段测试B：编程题（1/6）</h2>
+            <div class="content">
+                <div class="code-example">
+                    <h3>第1题：快速排序实现（10分）</h3>
+                    <p class="problem-desc">
+                        <strong>题目描述：</strong>实现快速排序算法，对数组进行升序排序。<br>
+                        <strong>输入：</strong>第一行一个整数n，第二行n个整数<br>
+                        <strong>输出：</strong>排序后的数组<br>
+                        <strong>示例输入：</strong><br>
+                        5<br>
+                        3 1 4 1 5<br>
+                        <strong>示例输出：</strong><br>
+                        1 1 3 4 5
+                    </p>
+                    <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                    <pre class="code-block" style="display: none;"><code>void quickSort(int arr[], int left, int right) {
+    if (left >= right) return;
+
+    int pivot = arr[right];
+    int i = left - 1;
+
+    for (int j = left; j < right; j++) {
+        if (arr[j] <= pivot) {
+            i++;
+            swap(arr[i], arr[j]);
+        }
+    }
+
+    swap(arr[i + 1], arr[right]);
+    int p = i + 1;
+
+    quickSort(arr, left, p - 1);
+    quickSort(arr, p + 1, right);
+}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 8: 编程题2 - 二分查找 -->
+        <div class="slide">
+            <h2>阶段测试B：编程题（2/6）</h2>
+            <div class="content">
+                <div class="code-example">
+                    <h3>第2题：二分查找第一个大于等于x的位置（10分）</h3>
+                    <p class="problem-desc">
+                        <strong>题目描述：</strong>在有序数组中找到第一个大于等于x的元素位置。<br>
+                        <strong>输入：</strong>第一行两个整数n和x，第二行n个有序整数<br>
+                        <strong>输出：</strong>位置（0-based，不存在输出n）<br>
+                        <strong>示例输入：</strong><br>
+                        5 3<br>
+                        1 2 4 5 6<br>
+                        <strong>示例输出：</strong><br>
+                        2（元素4的位置）
+                    </p>
+                    <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                    <pre class="code-block" style="display: none;"><code>int lowerBound(int arr[], int n, int x) {
+    int left = 0, right = n - 1, result = n;
+
+    while (left <= right) {
+        int mid = left + (right - left) / 2;
+
+        if (arr[mid] >= x) {
+            result = mid;
+            right = mid - 1;
+        } else {
+            left = mid + 1;
+        }
+    }
+
+    return result;
+}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 9: 编程题3 - 前缀和 -->
+        <div class="slide">
+            <h2>阶段测试B：编程题（3/6）</h2>
+            <div class="content">
+                <div class="code-example">
+                    <h3>第3题：区间和查询（15分）</h3>
+                    <p class="problem-desc">
+                        <strong>题目描述：</strong>给定数组和m个查询，每个查询问区间[l, r]的和。<br>
+                        <strong>输入：</strong>第一行两个整数n和m，第二行n个整数，接下来m行每行两个整数l和r<br>
+                        <strong>输出：</strong>m个区间和<br>
+                        <strong>示例输入：</strong><br>
+                        5 3<br>
+                        1 2 3 4 5<br>
+                        0 2<br>
+                        1 3<br>
+                        2 4<br>
+                        <strong>示例输出：</strong><br>
+                        6<br>9<br>12
+                    </p>
+                    <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                    <pre class="code-block" style="display: none;"><code>int prefixSum[100005];
+
+void solve() {
+    int n, m;
+    cin >> n >> m;
+
+    int arr[n];
+    prefixSum[0] = 0;
+
+    for (int i = 0; i < n; i++) {
+        cin >> arr[i];
+        prefixSum[i + 1] = prefixSum[i] + arr[i];
+    }
+
+    for (int i = 0; i < m; i++) {
+        int l, r;
+        cin >> l >> r;
+        cout << prefixSum[r + 1] - prefixSum[l] << endl;
+    }
+}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 10: 编程题4 - 滑动窗口 -->
+        <div class="slide">
+            <h2>阶段测试B：编程题（4/6）</h2>
+            <div class="content">
+                <div class="code-example">
+                    <h3>第4题：无重复字符的最长子串（15分）</h3>
+                    <p class="problem-desc">
+                        <strong>题目描述：</strong>找出字符串中最长的不含重复字符的子串长度。<br>
+                        <strong>输入：</strong>一个字符串s<br>
+                        <strong>输出：</strong>最长长度<br>
+                        <strong>示例输入：</strong><br>
+                        abcabcbb<br>
+                        <strong>示例输出：</strong><br>
+                        3（子串"abc"）
+                    </p>
+                    <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                    <pre class="code-block" style="display: none;"><code>int lengthOfLongestSubstring(string s) {
+    unordered_set&lt;char&gt; window;
+    int left = 0, maxLen = 0;
+
+    for (int right = 0; right < s.length(); right++) {
+        while (window.count(s[right])) {
+            window.erase(s[left++]);
+        }
+
+        window.insert(s[right]);
+        maxLen = max(maxLen, right - left + 1);
+    }
+
+    return maxLen;
+}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 11: 编程题5 - 全排列 -->
+        <div class="slide">
+            <h2>阶段测试B：编程题（5/6）</h2>
+            <div class="content">
+                <div class="code-example">
+                    <h3>第5题：全排列（15分）</h3>
+                    <p class="problem-desc">
+                        <strong>题目描述：</strong>输出1到n的所有排列（字典序）。<br>
+                        <strong>输入：</strong>一个整数n<br>
+                        <strong>输出：</strong>所有排列，每行一个<br>
+                        <strong>示例输入：</strong><br>
+                        3<br>
+                        <strong>示例输出：</strong><br>
+                        1 2 3<br>
+                        1 3 2<br>
+                        2 1 3<br>
+                        2 3 1<br>
+                        3 1 2<br>
+                        3 2 1
+                    </p>
+                    <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                    <pre class="code-block" style="display: none;"><code>void solve() {
+    int n;
+    cin >> n;
+
+    vector&lt;int&gt; perm;
+    for (int i = 1; i <= n; i++) {
+        perm.push_back(i);
+    }
+
+    do {
+        for (int x : perm) {
+            cout << x << " ";
+        }
+        cout << endl;
+    } while (next_permutation(perm.begin(), perm.end()));
+}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 12: 编程题6 - 前K高频元素 -->
+        <div class="slide">
+            <h2>阶段测试B：编程题（6/6）</h2>
+            <div class="content">
+                <div class="code-example">
+                    <h3>第6题：前K个高频元素（15分）</h3>
+                    <p class="problem-desc">
+                        <strong>题目描述：</strong>给定数组，返回出现频率前k高的元素。<br>
+                        <strong>输入：</strong>第一行两个整数n和k，第二行n个整数<br>
+                        <strong>输出：</strong>前k个高频元素（顺序任意）<br>
+                        <strong>示例输入：</strong><br>
+                        7 2<br>
+                        1 1 1 2 2 3 4<br>
+                        <strong>示例输出：</strong><br>
+                        1 2
+                    </p>
+                    <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                    <pre class="code-block" style="display: none;"><code>vector&lt;int&gt; topKFrequent(vector&lt;int&gt;& nums, int k) {
+    unordered_map&lt;int, int&gt; count;
+    for (int num : nums) {
+        count[num]++;
+    }
+
+    auto cmp = [](pair&lt;int,int&gt; a, pair&lt;int,int&gt; b) {
+        return a.second > b.second;
+    };
+
+    priority_queue&lt;pair&lt;int,int&gt;,
+                   vector&lt;pair&lt;int,int&gt;&gt;,
+                   decltype(cmp)&gt; pq(cmp);
+
+    for (auto& p : count) {
+        pq.push(p);
+        if (pq.size() > k) {
+            pq.pop();
+        }
+    }
+
+    vector&lt;int&gt; result;
+    while (!pq.empty()) {
+        result.push_back(pq.top().first);
+        pq.pop();
+    }
+
+    return result;
+}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 13: 常见错误分析 -->
+        <div class="slide">
+            <h2>常见错误分析</h2>
+            <div class="content">
+                <h3>1. 快速排序边界处理</h3>
+                <div class="warning">
+                    <strong>错误：</strong>left &lt; right 写成 left &lt;= right<br>
+                    <strong>后果：</strong>无限递归，栈溢出
+                </div>
+
+                <h3>2. 二分查找死循环</h3>
+                <div class="warning">
+                    <strong>错误：</strong>mid计算方式不对，导致left和right不变<br>
+                    <strong>后果：</strong>程序陷入死循环
+                </div>
+
+                <h3>3. 前缀和下标错误</h3>
+                <div class="warning">
+                    <strong>错误：</strong>混淆0-based和1-based索引<br>
+                    <strong>后果：</strong>数组越界或计算错误
+                </div>
+
+                <h3>4. STL迭代器失效</h3>
+                <div class="warning">
+                    <strong>错误：</strong>erase后继续使用迭代器<br>
+                    <strong>后果：</strong>程序崩溃或未定义行为
+                </div>
+
+                <h3>5. map的[]误用</h3>
+                <div class="warning">
+                    <strong>错误：</strong>不检查键是否存在就用[]访问<br>
+                    <strong>后果：</strong>创建不存在的键，导致逻辑错误
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 14: 学习建议 - 薄弱环节 -->
+        <div class="slide">
+            <h2>学习建议：薄弱环节强化</h2>
+            <div class="content">
+                <h3>如果排序算法薄弱：</h3>
+                <ul>
+                    <li>手写快速排序和归并排序各5遍</li>
+                    <li>理解partition过程和归并过程</li>
+                    <li>完成10道排序相关题目</li>
+                </ul>
+
+                <h3>如果二分查找薄弱：</h3>
+                <ul>
+                    <li>记住二分查找模板（左闭右闭和左闭右开）</li>
+                    <li>区分lower_bound和upper_bound</li>
+                    <li>练习二分答案问题</li>
+                </ul>
+
+                <h3>如果STL不熟练：</h3>
+                <ul>
+                    <li>多写代码，熟悉STL API</li>
+                    <li>记住常用容器的时间复杂度</li>
+                    <li>阅读cppreference文档</li>
+                </ul>
+
+                <h3>如果搜索算法薄弱：</h3>
+                <ul>
+                    <li>理解DFS和BFS的区别</li>
+                    <li>掌握回溯和剪枝技巧</li>
+                    <li>练习迷宫、岛屿等经典问题</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 15: 刷题建议 -->
+        <div class="slide">
+            <h2>刷题建议</h2>
+            <div class="content">
+                <h3>必做题目：</h3>
+                <ul>
+                    <li><strong>LeetCode热题100：</strong>覆盖最常见的算法题型</li>
+                    <li><strong>剑指Offer全套：</strong>经典面试题，难度适中</li>
+                    <li><strong>CSP-J历年真题：</strong>针对性训练，了解考试风格</li>
+                </ul>
+
+                <h3>分类练习：</h3>
+                <table>
+                    <tr>
+                        <th>类别</th>
+                        <th>题目数量</th>
+                        <th>建议难度</th>
+                    </tr>
+                    <tr>
+                        <td>排序</td>
+                        <td>20题</td>
+                        <td>简单→中等</td>
+                    </tr>
+                    <tr>
+                        <td>二分</td>
+                        <td>20题</td>
+                        <td>简单→中等</td>
+                    </tr>
+                    <tr>
+                        <td>双指针</td>
+                        <td>15题</td>
+                        <td>简单→中等</td>
+                    </tr>
+                    <tr>
+                        <td>DFS/BFS</td>
+                        <td>各15题</td>
+                        <td>中等</td>
+                    </tr>
+                    <tr>
+                        <td>贪心</td>
+                        <td>15题</td>
+                        <td>中等</td>
+                    </tr>
+                    <tr>
+                        <td>STL应用</td>
+                        <td>20题</td>
+                        <td>简单→中等</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- Slide 16: 第二阶段知识框架 -->
+        <div class="slide">
+            <h2>第二阶段知识框架</h2>
+            <div class="content">
+                <div class="framework-box">
+第二阶段：进阶算法与STL
+├── 模块三：高效算法
+│   ├── 快速排序与归并排序
+│   ├── 二分查找进阶
+│   ├── 前缀和与差分
+│   ├── 双指针算法
+│   ├── DFS深度优先搜索
+│   ├── BFS广度优先搜索
+│   ├── 搜索优化与剪枝
+│   └── 贪心算法基础
+└── 模块四：STL标准模板库
+    ├── vector动态数组
+    ├── set与map关联容器
+    ├── stack/queue/priority_queue
+    ├── STL算法函数
+    ├── string高级操作
+    ├── pair与tuple
+    └── STL综合应用
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 17: 核心能力总结 -->
+        <div class="slide">
+            <h2>核心能力总结</h2>
+            <div class="content">
+                <h3>算法能力</h3>
+                <ul>
+                    <li>掌握O(n log n)排序算法（快排、归并）</li>
+                    <li>灵活运用二分查找及其变体</li>
+                    <li>熟练使用搜索算法（DFS、BFS）</li>
+                    <li>理解贪心思想，能设计贪心策略</li>
+                    <li>掌握前缀和、差分等优化技巧</li>
+                </ul>
+
+                <h3>编程能力</h3>
+                <ul>
+                    <li>熟练使用STL容器（vector、set、map等）</li>
+                    <li>能根据场景选择合适的数据结构</li>
+                    <li>编写高效简洁的代码</li>
+                    <li>具备调试和优化能力</li>
+                    <li>代码规范，可读性强</li>
+                </ul>
+
+                <h3>思维能力</h3>
+                <ul>
+                    <li>问题分析和建模能力</li>
+                    <li>算法复杂度分析能力</li>
+                    <li>举一反三，触类旁通</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 18: 第三阶段预告 -->
+        <div class="slide">
+            <h2>第三阶段预告</h2>
+            <div class="content">
+                <h3>模块五：动态规划（12课时）</h3>
+                <ul>
+                    <li>DP基础与记忆化搜索</li>
+                    <li>线性DP（最长上升子序列、最长公共子序列）</li>
+                    <li>背包问题（0-1背包、完全背包、多重背包）</li>
+                    <li>区间DP</li>
+                    <li>树形DP</li>
+                    <li>状态压缩DP</li>
+                </ul>
+
+                <h3>模块六：数据结构（10课时）</h3>
+                <ul>
+                    <li>树与二叉树基础</li>
+                    <li>二叉搜索树</li>
+                    <li>并查集</li>
+                    <li>树状数组</li>
+                    <li>线段树</li>
+                    <li>字符串算法（KMP、字典树）</li>
+                </ul>
+
+                <h3>模块七：图论基础（8课时）</h3>
+                <ul>
+                    <li>图的存储与遍历</li>
+                    <li>最短路算法（Dijkstra、Floyd）</li>
+                    <li>最小生成树（Kruskal、Prim）</li>
+                    <li>拓扑排序</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 19: 自我评估标准 -->
+        <div class="slide">
+            <h2>自我评估标准</h2>
+            <div class="content">
+                <div class="success">
+                    <h3>90-100分：优秀</h3>
+                    <ul>
+                        <li>所有知识点掌握扎实</li>
+                        <li>能独立完成所有编程题</li>
+                        <li>代码规范，思路清晰</li>
+                        <li>可以开始第三阶段学习</li>
+                    </ul>
+                </div>
+
+                <div class="tip">
+                    <h3>75-89分：良好</h3>
+                    <ul>
+                        <li>大部分知识点掌握</li>
+                        <li>能完成大部分编程题</li>
+                        <li>需要继续巩固练习</li>
+                        <li>建议再做20道题后进入第三阶段</li>
+                    </ul>
+                </div>
+
+                <div class="warning">
+                    <h3>60-74分：及格</h3>
+                    <ul>
+                        <li>基础知识基本掌握</li>
+                        <li>简单题能完成</li>
+                        <li>需要大量练习</li>
+                        <li>建议重新学习薄弱章节</li>
+                    </ul>
+                </div>
+
+                <div style="background: #f8d7da; border-left: 4px solid #dc3545; padding: 15px; margin: 20px 0; border-radius: 5px;">
+                    <h3>60分以下：需加强</h3>
+                    <ul>
+                        <li>重新学习薄弱章节</li>
+                        <li>从基础题开始练习</li>
+                        <li>寻求老师帮助</li>
+                        <li>暂缓进入第三阶段</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 20: 学习资源推荐 -->
+        <div class="slide">
+            <h2>继续学习资源</h2>
+            <div class="content">
+                <h3>在线资源</h3>
+                <ul>
+                    <li><strong>LeetCode中文站：</strong>https://leetcode.cn/ - 海量算法题</li>
+                    <li><strong>洛谷OJ：</strong>https://www.luogu.com.cn/ - CSP训练平台</li>
+                    <li><strong>CSP-J历年真题：</strong>官方题库，针对性训练</li>
+                    <li><strong>cppreference：</strong>https://zh.cppreference.com/ - C++ STL文档</li>
+                </ul>
+
+                <h3>推荐书籍</h3>
+                <ul>
+                    <li><strong>《算法竞赛入门经典》</strong>（刘汝佳）- 入门必读</li>
+                    <li><strong>《算法竞赛进阶指南》</strong>（李煜东）- 进阶提高</li>
+                    <li><strong>《算法导论》</strong>（CLRS）- 算法理论</li>
+                    <li><strong>《C++ Primer》</strong>- C++语言详解</li>
+                </ul>
+
+                <h3>学习社区</h3>
+                <ul>
+                    <li><strong>洛谷社区：</strong>交流讨论，题解分享</li>
+                    <li><strong>知乎算法专栏：</strong>算法学习经验分享</li>
+                    <li><strong>GitHub：</strong>开源代码学习</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 21: 重点记忆 -->
+        <div class="slide">
+            <h2>重点记忆</h2>
+            <div class="content">
+                <table>
+                    <tr>
+                        <th>知识点</th>
+                        <th>时间复杂度</th>
+                        <th>适用场景</th>
+                    </tr>
+                    <tr>
+                        <td>快速排序</td>
+                        <td>O(n log n)平均</td>
+                        <td>一般排序</td>
+                    </tr>
+                    <tr>
+                        <td>归并排序</td>
+                        <td>O(n log n)稳定</td>
+                        <td>需要稳定排序</td>
+                    </tr>
+                    <tr>
+                        <td>二分查找</td>
+                        <td>O(log n)</td>
+                        <td>有序数组查找</td>
+                    </tr>
+                    <tr>
+                        <td>前缀和</td>
+                        <td>O(1)查询</td>
+                        <td>区间和查询</td>
+                    </tr>
+                    <tr>
+                        <td>双指针</td>
+                        <td>O(n)</td>
+                        <td>数组/字符串处理</td>
+                    </tr>
+                    <tr>
+                        <td>DFS</td>
+                        <td>O(V+E)</td>
+                        <td>全搜索、回溯</td>
+                    </tr>
+                    <tr>
+                        <td>BFS</td>
+                        <td>O(V+E)</td>
+                        <td>最短路径</td>
+                    </tr>
+                    <tr>
+                        <td>map查找</td>
+                        <td>O(log n)</td>
+                        <td>键值映射</td>
+                    </tr>
+                    <tr>
+                        <td>unordered_map</td>
+                        <td>O(1)平均</td>
+                        <td>快速查找</td>
+                    </tr>
+                    <tr>
+                        <td>priority_queue</td>
+                        <td>O(log n)</td>
+                        <td>维护前K大/小</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- Slide 22: 下节预告 -->
+        <div class="slide">
+            <h2>下一阶段开始</h2>
+            <div class="content center">
+                <h3 style="color: #667eea; margin: 50px 0;">第43课：动态规划基础</h3>
+                <div style="text-align: left; max-width: 800px; margin: 0 auto;">
+                    <h3>主要内容：</h3>
+                    <ul style="font-size: 1.2em; line-height: 2;">
+                        <li>动态规划的基本思想</li>
+                        <li>记忆化搜索</li>
+                        <li>状态定义与转移方程</li>
+                        <li>经典DP问题：斐波那契、爬楼梯</li>
+                    </ul>
+                    <div class="success" style="margin-top: 30px;">
+                        <strong>恭喜：</strong>完成第二阶段学习，正式进入算法进阶阶段！
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 23: Q&A -->
+        <div class="slide">
+            <h2>Q & A</h2>
+            <div class="content center">
+                <h3 style="font-size: 2em; color: #667eea; margin: 80px 0 40px 0;">问题与解答</h3>
+                <p style="font-size: 1.3em; line-height: 2;">
+                    请提出你的问题<br><br>
+                    关于测试题目、知识点理解、<br>
+                    学习方法或第三阶段准备的任何疑问
+                </p>
+            </div>
+        </div>
+
+        <!-- Slide 24: 结束页 -->
+        <div class="slide">
+            <div class="title-slide">
+                <h1>恭喜完成第二阶段学习！</h1>
+                <p style="margin-top: 30px; font-size: 1.3em; color: #666; line-height: 2;">
+                    你已经掌握了进阶算法和STL<br>
+                    具备了扎实的算法基础<br>
+                    准备好迎接更具挑战的动态规划和数据结构<br><br>
+                    <span style="color: #667eea; font-weight: bold; font-size: 1.2em;">继续努力，向CSP-J进阶冲刺！</span>
+                </p>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="navigation">
+            <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">上一页</button>
+            <span class="page-info">
+                <span id="currentSlide">1</span> / <span id="totalSlides">24</span>
+            </span>
+            <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">下一页</button>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 1;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+
+        document.getElementById('totalSlides').textContent = totalSlides;
+
+        function showSlide(n) {
+            slides.forEach(slide => slide.classList.remove('active'));
+            slides[n - 1].classList.add('active');
+
+            document.getElementById('currentSlide').textContent = n;
+
+            document.getElementById('prevBtn').disabled = n === 1;
+            document.getElementById('nextBtn').disabled = n === totalSlides;
+        }
+
+        function changeSlide(direction) {
+            currentSlide += direction;
+            if (currentSlide < 1) currentSlide = 1;
+            if (currentSlide > totalSlides) currentSlide = totalSlides;
+            showSlide(currentSlide);
+        }
+
+        // 键盘事件
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'ArrowLeft') {
+                changeSlide(-1);
+            } else if (event.key === 'ArrowRight') {
+                changeSlide(1);
+            }
+        });
+
+        // 代码显示/隐藏
+        function toggleCode(btn) {
+            const codeBlock = btn.nextElementSibling;
+            if (codeBlock.style.display === 'none') {
+                codeBlock.style.display = 'block';
+                btn.textContent = '隐藏代码 ▲';
+            } else {
+                codeBlock.style.display = 'none';
+                btn.textContent = '显示代码 ▼';
+            }
+        }
+
+        // 初始化
+        showSlide(1);
+    </script>
+</body>
+</html>

@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第67课 - 数据结构综合练习</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 60px;
+            position: relative;
+        }
+
+        .slide {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        h2 {
+            color: #764ba2;
+            font-size: 2em;
+            margin: 30px 0 20px 0;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        h3 {
+            color: #555;
+            font-size: 1.5em;
+            margin: 25px 0 15px 0;
+        }
+
+        p, li {
+            color: #333;
+            line-height: 1.8;
+            font-size: 1.1em;
+            margin: 10px 0;
+        }
+
+        ul {
+            margin-left: 30px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.95em;
+        }
+
+        table th {
+            background: #667eea;
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+
+        table td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        table tr:hover {
+            background: #f5f5f5;
+        }
+
+        .code-example {
+            margin: 20px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            border-radius: 5px;
+        }
+
+        .problem-desc {
+            background: #f0f4ff;
+            padding: 15px;
+            border-left: 4px solid #667eea;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+
+        .show-code-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            margin: 10px 0;
+            transition: background 0.3s;
+        }
+
+        .show-code-btn:hover {
+            background: #764ba2;
+        }
+
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin-top: 10px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.9em;
+            line-height: 1.5;
+        }
+
+        .page-number {
+            position: absolute;
+            top: 20px;
+            right: 40px;
+            color: #667eea;
+            font-size: 1em;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            gap: 20px;
+        }
+
+        .nav-buttons button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background 0.3s;
+        }
+
+        .nav-buttons button:hover:not(:disabled) {
+            background: #764ba2;
+        }
+
+        .nav-buttons button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .highlight {
+            background: #fff3cd;
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+
+        .important {
+            color: #d63031;
+            font-weight: bold;
+        }
+
+        .comparison-box {
+            display: flex;
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .comparison-item {
+            flex: 1;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border: 2px solid #667eea;
+        }
+
+        .summary-box {
+            background: linear-gradient(135deg, #667eea15, #764ba215);
+            padding: 25px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border: 2px solid #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="page-number"><span id="current-slide">1</span> / <span id="total-slides">25</span></div>
+
+        <!-- Slide 1: 封面 -->
+        <div class="slide active">
+            <h1 style="margin-top: 100px;">第67课</h1>
+            <h1>数据结构综合练习</h1>
+            <p style="text-align: center; font-size: 1.3em; margin-top: 50px; color: #667eea;">
+                Data Structure Comprehensive Practice
+            </p>
+            <p style="text-align: center; margin-top: 30px; color: #666;">
+                巩固和综合运用第三阶段所学数据结构
+            </p>
+        </div>
+
+        <!-- Slide 2: 课程目标 -->
+        <div class="slide">
+            <h2>课程目标</h2>
+            <ul style="margin-top: 30px;">
+                <li>系统回顾第三阶段所学数据结构</li>
+                <li>掌握数据结构选择策略（什么情况用什么结构）</li>
+                <li>提高数据结构问题的分析能力</li>
+                <li>能够综合运用多种数据结构解决复杂问题</li>
+                <li>熟练掌握各数据结构的实现和应用技巧</li>
+            </ul>
+        </div>
+
+        <!-- Slide 3: 数据结构总览 -->
+        <div class="slide">
+            <h2>第三阶段数据结构总览</h2>
+            <table>
+                <tr>
+                    <th>数据结构</th>
+                    <th>课程</th>
+                    <th>时间复杂度</th>
+                    <th>典型应用</th>
+                </tr>
+                <tr>
+                    <td>单链表/双向链表</td>
+                    <td>43-44课</td>
+                    <td>O(n)</td>
+                    <td>动态序列、LRU缓存</td>
+                </tr>
+                <tr>
+                    <td>树与二叉树</td>
+                    <td>51课</td>
+                    <td>O(n)</td>
+                    <td>层次结构、表达式树</td>
+                </tr>
+                <tr>
+                    <td>图</td>
+                    <td>52课</td>
+                    <td>O(V+E)</td>
+                    <td>路径问题、连通性</td>
+                </tr>
+                <tr>
+                    <td>并查集</td>
+                    <td>60课</td>
+                    <td>O(α(n))</td>
+                    <td>动态连通性</td>
+                </tr>
+                <tr>
+                    <td>堆/优先队列</td>
+                    <td>61课</td>
+                    <td>O(log n)</td>
+                    <td>Top K、优先级</td>
+                </tr>
+                <tr>
+                    <td>哈希表</td>
+                    <td>62课</td>
+                    <td>O(1)平均</td>
+                    <td>快速查找、去重</td>
+                </tr>
+                <tr>
+                    <td>树状数组</td>
+                    <td>63课</td>
+                    <td>O(log n)</td>
+                    <td>区间和</td>
+                </tr>
+                <tr>
+                    <td>线段树</td>
+                    <td>64课</td>
+                    <td>O(log n)</td>
+                    <td>RMQ、区间操作</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Slide 4: 数据结构选择指南 -->
+        <div class="slide">
+            <h2>数据结构选择指南</h2>
+            <div style="margin-top: 30px;">
+                <h3>按问题类型选择</h3>
+                <table>
+                    <tr>
+                        <th>问题类型</th>
+                        <th>推荐数据结构</th>
+                        <th>关键词</th>
+                    </tr>
+                    <tr>
+                        <td>动态连通性</td>
+                        <td>并查集</td>
+                        <td>连通、合并、分组</td>
+                    </tr>
+                    <tr>
+                        <td>区间查询/修改</td>
+                        <td>线段树、树状数组</td>
+                        <td>区间、范围、批量修改</td>
+                    </tr>
+                    <tr>
+                        <td>Top K问题</td>
+                        <td>堆/优先队列</td>
+                        <td>最大、最小、前K个</td>
+                    </tr>
+                    <tr>
+                        <td>快速查找/去重</td>
+                        <td>哈希表、set</td>
+                        <td>查找、存在性、唯一性</td>
+                    </tr>
+                    <tr>
+                        <td>有序数据操作</td>
+                        <td>平衡BST、set/map</td>
+                        <td>有序、排序、第K大</td>
+                    </tr>
+                    <tr>
+                        <td>字符串前缀匹配</td>
+                        <td>字典树Trie</td>
+                        <td>前缀、模式匹配</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- Slide 5: 链表问题 - 反转链表II -->
+        <div class="slide">
+            <h2>链表综合应用</h2>
+            <div class="code-example">
+                <h3>问题1：反转链表II（区间反转）</h3>
+                <p class="problem-desc">
+                    <strong>题目：</strong>给定一个单链表和两个整数left和right，反转从位置left到right的链表节点。位置从1开始计数。<br>
+                    <strong>输入：</strong>链表：1->2->3->4->5，left=2，right=4<br>
+                    <strong>输出：</strong>1->4->3->2->5
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>ListNode* reverseBetween(ListNode* head, int left, int right) {
+    if (!head || left == right) return head;
+
+    ListNode* dummy = new ListNode(0);
+    dummy->next = head;
+
+    // 找到left的前一个节点
+    ListNode* pre = dummy;
+    for (int i = 1; i < left; i++) {
+        pre = pre->next;
+    }
+
+    // 反转[left, right]区间
+    ListNode* cur = pre->next;
+    ListNode* next = nullptr;
+
+    for (int i = 0; i < right - left; i++) {
+        next = cur->next;
+        cur->next = next->next;
+        next->next = pre->next;
+        pre->next = next;
+    }
+
+    return dummy->next;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 6: 链表排序 -->
+        <div class="slide">
+            <h2>链表综合应用</h2>
+            <div class="code-example">
+                <h3>问题2：链表排序（归并排序）</h3>
+                <p class="problem-desc">
+                    <strong>题目：</strong>给定一个链表的头节点head，使用归并排序对链表进行排序，要求时间复杂度O(n log n)，空间复杂度O(1)。<br>
+                    <strong>输入：</strong>4->2->1->3<br>
+                    <strong>输出：</strong>1->2->3->4<br>
+                    <strong>思路：</strong>使用快慢指针找中点，递归排序左右两部分，合并有序链表
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>// 合并两个有序链表
+ListNode* merge(ListNode* l1, ListNode* l2) {
+    ListNode dummy(0);
+    ListNode* tail = &dummy;
+
+    while (l1 && l2) {
+        if (l1->val < l2->val) {
+            tail->next = l1;
+            l1 = l1->next;
+        } else {
+            tail->next = l2;
+            l2 = l2->next;
+        }
+        tail = tail->next;
+    }
+
+    tail->next = l1 ? l1 : l2;
+    return dummy.next;
+}
+
+// 归并排序链表
+ListNode* sortList(ListNode* head) {
+    if (!head || !head->next) return head;
+
+    // 快慢指针找中点
+    ListNode* slow = head;
+    ListNode* fast = head->next;
+    while (fast && fast->next) {
+        slow = slow->next;
+        fast = fast->next->next;
+    }
+
+    // 分割链表
+    ListNode* mid = slow->next;
+    slow->next = nullptr;
+
+    // 递归排序并合并
+    return merge(sortList(head), sortList(mid));
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 7: 树的最近公共祖先 -->
+        <div class="slide">
+            <h2>树的综合应用</h2>
+            <div class="code-example">
+                <h3>问题3：二叉树的最近公共祖先（LCA）</h3>
+                <p class="problem-desc">
+                    <strong>题目：</strong>给定一个二叉树和两个节点p和q，找到它们的最近公共祖先。<br>
+                    <strong>思路：</strong><br>
+                    1. 如果当前节点是p或q，返回当前节点<br>
+                    2. 递归查找左右子树<br>
+                    3. 如果p和q分别在左右子树，当前节点就是LCA<br>
+                    4. 否则LCA在左子树或右子树中
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>TreeNode* lowestCommonAncestor(TreeNode* root, TreeNode* p, TreeNode* q) {
+    // 基本情况
+    if (!root || root == p || root == q) {
+        return root;
+    }
+
+    // 在左右子树中查找
+    TreeNode* left = lowestCommonAncestor(root->left, p, q);
+    TreeNode* right = lowestCommonAncestor(root->right, p, q);
+
+    // 如果p和q分别在左右子树
+    if (left && right) {
+        return root;
+    }
+
+    // 否则返回非空的那个
+    return left ? left : right;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 8: 二叉树序列化 -->
+        <div class="slide">
+            <h2>树的综合应用</h2>
+            <div class="code-example">
+                <h3>问题4：二叉树的序列化与反序列化</h3>
+                <p class="problem-desc">
+                    <strong>题目：</strong>设计一个算法，将二叉树序列化为字符串，并能够将字符串反序列化回二叉树。<br>
+                    <strong>思路：</strong>使用前序遍历进行序列化，用"null"表示空节点，用逗号分隔。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>class Codec {
+public:
+    // 序列化
+    string serialize(TreeNode* root) {
+        if (!root) return "null";
+
+        string result = to_string(root->val);
+        result += "," + serialize(root->left);
+        result += "," + serialize(root->right);
+
+        return result;
+    }
+
+    // 反序列化
+    TreeNode* deserialize(string data) {
+        queue<string> nodes;
+        stringstream ss(data);
+        string item;
+
+        while (getline(ss, item, ',')) {
+            nodes.push(item);
+        }
+
+        return buildTree(nodes);
+    }
+
+private:
+    TreeNode* buildTree(queue<string>& nodes) {
+        string val = nodes.front();
+        nodes.pop();
+
+        if (val == "null") return nullptr;
+
+        TreeNode* root = new TreeNode(stoi(val));
+        root->left = buildTree(nodes);
+        root->right = buildTree(nodes);
+
+        return root;
+    }
+};</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 9: 课程表问题 -->
+        <div class="slide">
+            <h2>图的综合应用</h2>
+            <div class="code-example">
+                <h3>问题5：课程表问题（拓扑排序）</h3>
+                <p class="problem-desc">
+                    <strong>题目：</strong>你需要选n门课程，记为0到n-1。有些课程有前置课程，例如要学习课程0需要先完成课程1，表示为[0,1]。判断是否可能完成所有课程的学习。<br>
+                    <strong>思路：</strong>使用拓扑排序，BFS处理入度为0的节点。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>bool canFinish(int numCourses, vector<vector<int>>& prerequisites) {
+    vector<vector<int>> graph(numCourses);
+    vector<int> inDegree(numCourses, 0);
+
+    // 建立邻接表和入度数组
+    for (auto& pre : prerequisites) {
+        graph[pre[1]].push_back(pre[0]);
+        inDegree[pre[0]]++;
+    }
+
+    // 将所有入度为0的课程加入队列
+    queue<int> q;
+    for (int i = 0; i < numCourses; i++) {
+        if (inDegree[i] == 0) {
+            q.push(i);
+        }
+    }
+
+    // BFS拓扑排序
+    int count = 0;
+    while (!q.empty()) {
+        int course = q.front();
+        q.pop();
+        count++;
+
+        for (int next : graph[course]) {
+            inDegree[next]--;
+            if (inDegree[next] == 0) {
+                q.push(next);
+            }
+        }
+    }
+
+    return count == numCourses;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 10: 岛屿数量 -->
+        <div class="slide">
+            <h2>并查集应用</h2>
+            <div class="code-example">
+                <h3>问题6：岛屿数量（并查集解法）</h3>
+                <p class="problem-desc">
+                    <strong>题目：</strong>给定一个由'1'（陆地）和'0'（水）组成的二维网格，计算岛屿的数量。岛屿被水包围，通过水平或垂直连接相邻的陆地形成。<br>
+                    <strong>思路：</strong>使用并查集维护连通分量，遍历网格将相邻的陆地合并。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>class UnionFind {
+    vector<int> parent, rank;
+    int count;
+public:
+    UnionFind(int n) : parent(n), rank(n, 0), count(0) {
+        for (int i = 0; i < n; i++) parent[i] = i;
+    }
+
+    int find(int x) {
+        if (parent[x] != x) parent[x] = find(parent[x]);
+        return parent[x];
+    }
+
+    void unite(int x, int y) {
+        int rootX = find(x), rootY = find(y);
+        if (rootX != rootY) {
+            if (rank[rootX] < rank[rootY]) parent[rootX] = rootY;
+            else if (rank[rootX] > rank[rootY]) parent[rootY] = rootX;
+            else { parent[rootY] = rootX; rank[rootX]++; }
+            count--;
+        }
+    }
+    void setCount(int n) { count = n; }
+    int getCount() { return count; }
+};
+
+int numIslands(vector<vector<char>>& grid) {
+    int m = grid.size(), n = grid[0].size();
+    UnionFind uf(m * n);
+
+    int lands = 0;
+    for (int i = 0; i < m; i++)
+        for (int j = 0; j < n; j++)
+            if (grid[i][j] == '1') lands++;
+    uf.setCount(lands);
+
+    int dx[] = {0, 1}, dy[] = {1, 0};
+    for (int i = 0; i < m; i++) {
+        for (int j = 0; j < n; j++) {
+            if (grid[i][j] == '1') {
+                for (int k = 0; k < 2; k++) {
+                    int ni = i + dx[k], nj = j + dy[k];
+                    if (ni < m && nj < n && grid[ni][nj] == '1') {
+                        uf.unite(i * n + j, ni * n + nj);
+                    }
+                }
+            }
+        }
+    }
+    return uf.getCount();
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 11: 数据流中位数 -->
+        <div class="slide">
+            <h2>堆的综合应用</h2>
+            <div class="code-example">
+                <h3>问题7：数据流中的中位数</h3>
+                <p class="problem-desc">
+                    <strong>题目：</strong>设计一个支持以下操作的数据结构：addNum(int num) 添加元素，findMedian() 返回中位数。<br>
+                    <strong>思路：</strong>使用两个堆：大顶堆存较小的一半，小顶堆存较大的一半。保持大顶堆元素数≥小顶堆。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>class MedianFinder {
+private:
+    priority_queue<int> maxHeap;  // 大顶堆，存较小的一半
+    priority_queue<int, vector<int>, greater<int>> minHeap;  // 小顶堆
+
+public:
+    MedianFinder() {}
+
+    void addNum(int num) {
+        maxHeap.push(num);
+        minHeap.push(maxHeap.top());
+        maxHeap.pop();
+
+        if (maxHeap.size() < minHeap.size()) {
+            maxHeap.push(minHeap.top());
+            minHeap.pop();
+        }
+    }
+
+    double findMedian() {
+        if (maxHeap.size() > minHeap.size()) {
+            return maxHeap.top();
+        }
+        return (maxHeap.top() + minHeap.top()) / 2.0;
+    }
+};</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 12: 合并K个链表 -->
+        <div class="slide">
+            <h2>堆的综合应用</h2>
+            <div class="code-example">
+                <h3>问题8：合并K个升序链表</h3>
+                <p class="problem-desc">
+                    <strong>题目：</strong>给定K个升序链表，将它们合并为一个升序链表。<br>
+                    <strong>思路：</strong>使用小顶堆维护K个链表的当前最小节点，每次取出堆顶加入结果链表。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>struct Compare {
+    bool operator()(ListNode* a, ListNode* b) {
+        return a->val > b->val;
+    }
+};
+
+ListNode* mergeKLists(vector<ListNode*>& lists) {
+    priority_queue<ListNode*, vector<ListNode*>, Compare> minHeap;
+
+    // 将所有链表的头节点加入堆
+    for (ListNode* list : lists) {
+        if (list) minHeap.push(list);
+    }
+
+    ListNode dummy(0);
+    ListNode* tail = &dummy;
+
+    while (!minHeap.empty()) {
+        ListNode* node = minHeap.top();
+        minHeap.pop();
+
+        tail->next = node;
+        tail = tail->next;
+
+        if (node->next) {
+            minHeap.push(node->next);
+        }
+    }
+
+    return dummy.next;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 13: 树状数组应用 -->
+        <div class="slide">
+            <h2>树状数组应用</h2>
+            <div class="code-example">
+                <h3>问题9：区间和查询（树状数组）</h3>
+                <p class="problem-desc">
+                    <strong>题目：</strong>给定一个整数数组nums，支持update(i, val)更新元素和sumRange(i, j)查询区间和。<br>
+                    <strong>思路：</strong>使用树状数组，支持O(log n)的单点修改和前缀和查询。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>class BIT {
+private:
+    vector<int> tree, nums;
+    int n;
+
+    int lowbit(int x) { return x & (-x); }
+
+public:
+    BIT(vector<int>& arr) {
+        n = arr.size();
+        tree.resize(n + 1, 0);
+        nums = arr;
+        for (int i = 0; i < n; i++) add(i + 1, arr[i]);
+    }
+
+    void add(int i, int delta) {
+        while (i <= n) {
+            tree[i] += delta;
+            i += lowbit(i);
+        }
+    }
+
+    int query(int i) {
+        int sum = 0;
+        while (i > 0) {
+            sum += tree[i];
+            i -= lowbit(i);
+        }
+        return sum;
+    }
+
+    void update(int i, int val) {
+        int delta = val - nums[i];
+        nums[i] = val;
+        add(i + 1, delta);
+    }
+
+    int sumRange(int i, int j) {
+        return query(j + 1) - query(i);
+    }
+};</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 14: 线段树应用 -->
+        <div class="slide">
+            <h2>线段树应用</h2>
+            <div class="code-example">
+                <h3>问题10：区间最大值查询（线段树）</h3>
+                <p class="problem-desc">
+                    <strong>题目：</strong>给定一个整数数组nums，支持update(i, val)更新元素和queryMax(i, j)查询区间最大值。<br>
+                    <strong>思路：</strong>使用线段树，每个节点维护区间最大值。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>class SegmentTree {
+private:
+    vector<int> tree, nums;
+    int n;
+
+    void build(int node, int start, int end) {
+        if (start == end) {
+            tree[node] = nums[start];
+            return;
+        }
+        int mid = (start + end) / 2;
+        build(2*node+1, start, mid);
+        build(2*node+2, mid+1, end);
+        tree[node] = max(tree[2*node+1], tree[2*node+2]);
+    }
+
+    int query(int node, int start, int end, int L, int R) {
+        if (R < start || L > end) return INT_MIN;
+        if (L <= start && end <= R) return tree[node];
+
+        int mid = (start + end) / 2;
+        return max(query(2*node+1, start, mid, L, R),
+                   query(2*node+2, mid+1, end, L, R));
+    }
+
+public:
+    SegmentTree(vector<int>& arr) {
+        nums = arr;
+        n = arr.size();
+        tree.resize(4 * n);
+        build(0, 0, n - 1);
+    }
+
+    int queryMax(int L, int R) {
+        return query(0, 0, n - 1, L, R);
+    }
+};</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 15: LRU缓存 -->
+        <div class="slide">
+            <h2>综合问题：LRU缓存</h2>
+            <div class="code-example">
+                <h3>LRU（最近最少使用）缓存</h3>
+                <p class="problem-desc">
+                    <strong>题目：</strong>实现LRU缓存，支持get(key)和put(key, value)操作，容量达到上限时删除最久未使用的项。<br>
+                    <strong>思路：</strong>使用双向链表维护访问顺序（头部=最近使用），使用哈希表实现O(1)查找。<br>
+                    <strong>涉及数据结构：</strong>双向链表 + 哈希表
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>struct DListNode {
+    int key, value;
+    DListNode *prev, *next;
+    DListNode(int k, int v) : key(k), value(v), prev(nullptr), next(nullptr) {}
+};
+
+class LRUCache {
+private:
+    int capacity;
+    unordered_map<int, DListNode*> cache;
+    DListNode *head, *tail;
+
+    void addToHead(DListNode* node) {
+        node->next = head->next;
+        node->prev = head;
+        head->next->prev = node;
+        head->next = node;
+    }
+
+    void removeNode(DListNode* node) {
+        node->prev->next = node->next;
+        node->next->prev = node->prev;
+    }
+
+public:
+    LRUCache(int cap) : capacity(cap) {
+        head = new DListNode(0, 0);
+        tail = new DListNode(0, 0);
+        head->next = tail;
+        tail->prev = head;
+    }
+
+    int get(int key) {
+        if (cache.find(key) == cache.end()) return -1;
+        DListNode* node = cache[key];
+        removeNode(node);
+        addToHead(node);
+        return node->value;
+    }
+
+    void put(int key, int value) {
+        if (cache.find(key) != cache.end()) {
+            DListNode* node = cache[key];
+            node->value = value;
+            removeNode(node);
+            addToHead(node);
+        } else {
+            DListNode* node = new DListNode(key, value);
+            cache[key] = node;
+            addToHead(node);
+
+            if (cache.size() > capacity) {
+                DListNode* removed = tail->prev;
+                removeNode(removed);
+                cache.erase(removed->key);
+                delete removed;
+            }
+        }
+    }
+};</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 16: 数据结构对比表 -->
+        <div class="slide">
+            <h2>数据结构对比总结</h2>
+            <h3>查询操作对比</h3>
+            <table>
+                <tr>
+                    <th>数据结构</th>
+                    <th>查找</th>
+                    <th>插入</th>
+                    <th>删除</th>
+                    <th>适用场景</th>
+                </tr>
+                <tr>
+                    <td>数组</td>
+                    <td>O(n)</td>
+                    <td>O(n)</td>
+                    <td>O(n)</td>
+                    <td>固定大小、随机访问</td>
+                </tr>
+                <tr>
+                    <td>链表</td>
+                    <td>O(n)</td>
+                    <td>O(1)</td>
+                    <td>O(1)</td>
+                    <td>频繁插入删除</td>
+                </tr>
+                <tr>
+                    <td>哈希表</td>
+                    <td>O(1)平均</td>
+                    <td>O(1)平均</td>
+                    <td>O(1)平均</td>
+                    <td>快速查找、去重</td>
+                </tr>
+                <tr>
+                    <td>平衡BST</td>
+                    <td>O(log n)</td>
+                    <td>O(log n)</td>
+                    <td>O(log n)</td>
+                    <td>有序操作</td>
+                </tr>
+                <tr>
+                    <td>堆</td>
+                    <td>O(n)</td>
+                    <td>O(log n)</td>
+                    <td>O(log n)</td>
+                    <td>优先级、Top K</td>
+                </tr>
+                <tr>
+                    <td>并查集</td>
+                    <td>O(α(n))</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>动态连通性</td>
+                </tr>
+                <tr>
+                    <td>线段树</td>
+                    <td>O(log n)</td>
+                    <td>O(log n)</td>
+                    <td>O(log n)</td>
+                    <td>区间操作</td>
+                </tr>
+                <tr>
+                    <td>树状数组</td>
+                    <td>O(log n)</td>
+                    <td>O(log n)</td>
+                    <td>-</td>
+                    <td>前缀和、单点修改</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Slide 17: 实现难度对比 -->
+        <div class="slide">
+            <h2>实现难度对比</h2>
+            <table>
+                <tr>
+                    <th>数据结构</th>
+                    <th>实现难度</th>
+                    <th>代码量</th>
+                    <th>易错点</th>
+                </tr>
+                <tr>
+                    <td>数组</td>
+                    <td>★☆☆☆☆</td>
+                    <td>少</td>
+                    <td>越界</td>
+                </tr>
+                <tr>
+                    <td>链表</td>
+                    <td>★★☆☆☆</td>
+                    <td>中</td>
+                    <td>指针操作</td>
+                </tr>
+                <tr>
+                    <td>哈希表</td>
+                    <td>★★★☆☆</td>
+                    <td>多</td>
+                    <td>哈希函数、冲突</td>
+                </tr>
+                <tr>
+                    <td>平衡BST</td>
+                    <td>★★★★☆</td>
+                    <td>多</td>
+                    <td>旋转、平衡</td>
+                </tr>
+                <tr>
+                    <td>堆</td>
+                    <td>★★☆☆☆</td>
+                    <td>中</td>
+                    <td>上浮下沉</td>
+                </tr>
+                <tr>
+                    <td>并查集</td>
+                    <td>★★☆☆☆</td>
+                    <td>少</td>
+                    <td>路径压缩</td>
+                </tr>
+                <tr>
+                    <td>线段树</td>
+                    <td>★★★★☆</td>
+                    <td>多</td>
+                    <td>递归、懒惰标记</td>
+                </tr>
+                <tr>
+                    <td>树状数组</td>
+                    <td>★★★☆☆</td>
+                    <td>少</td>
+                    <td>lowbit理解</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Slide 18: 数据结构选择策略总结 -->
+        <div class="slide">
+            <h2>数据结构选择策略</h2>
+            <div class="summary-box">
+                <h3>选择三步骤</h3>
+                <ol>
+                    <li><strong>分析问题特征</strong>
+                        <ul>
+                            <li>需要快速查找？→ 哈希表</li>
+                            <li>需要有序？→ 平衡BST、堆</li>
+                            <li>需要区间操作？→ 线段树、树状数组</li>
+                            <li>需要动态连通性？→ 并查集</li>
+                        </ul>
+                    </li>
+                    <li><strong>考虑时间空间权衡</strong>
+                        <ul>
+                            <li>时间敏感？→ 选时间复杂度低的</li>
+                            <li>空间受限？→ 选空间复杂度低的</li>
+                        </ul>
+                    </li>
+                    <li><strong>考虑实现难度</strong>
+                        <ul>
+                            <li>比赛中优先选简单的实现</li>
+                            <li>能用STL就用STL</li>
+                        </ul>
+                    </li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- Slide 19: 常见错误总结 -->
+        <div class="slide">
+            <h2>常见错误总结</h2>
+            <div class="comparison-box">
+                <div class="comparison-item">
+                    <h3>链表操作</h3>
+                    <ul>
+                        <li>忘记处理空指针</li>
+                        <li>修改指针顺序错误</li>
+                        <li>内存泄漏</li>
+                    </ul>
+                </div>
+                <div class="comparison-item">
+                    <h3>树的遍历</h3>
+                    <ul>
+                        <li>递归边界条件遗漏</li>
+                        <li>左右子树顺序错误</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="comparison-box">
+                <div class="comparison-item">
+                    <h3>并查集</h3>
+                    <ul>
+                        <li>忘记路径压缩</li>
+                        <li>find和union函数写错</li>
+                    </ul>
+                </div>
+                <div class="comparison-item">
+                    <h3>堆操作</h3>
+                    <ul>
+                        <li>上浮下沉逻辑错误</li>
+                        <li>索引计算错误</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="comparison-box">
+                <div class="comparison-item">
+                    <h3>线段树</h3>
+                    <ul>
+                        <li>区间处理边界错误</li>
+                        <li>懒惰标记下传遗漏</li>
+                    </ul>
+                </div>
+                <div class="comparison-item">
+                    <h3>树状数组</h3>
+                    <ul>
+                        <li>lowbit函数理解错误</li>
+                        <li>索引从0还是1开始</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 20: 课堂练习 -->
+        <div class="slide">
+            <h2>课堂练习</h2>
+            <div class="code-example">
+                <h3>练习1：设计推特</h3>
+                <p>实现一个简化版的推特，支持：</p>
+                <ul>
+                    <li>postTweet(userId, tweetId)：发推文</li>
+                    <li>getNewsFeed(userId)：获取用户关注的人的最新10条推文</li>
+                    <li>follow(followerId, followeeId)：关注</li>
+                    <li>unfollow(followerId, followeeId)：取消关注</li>
+                </ul>
+                <p><strong>提示：</strong>使用哈希表+堆</p>
+            </div>
+            <div class="code-example" style="margin-top: 20px;">
+                <h3>练习2：前K个高频元素</h3>
+                <p>给定一个整数数组和一个整数k，返回出现频率前k高的元素。</p>
+                <p><strong>提示：</strong>使用哈希表+堆</p>
+            </div>
+            <div class="code-example" style="margin-top: 20px;">
+                <h3>练习3：二叉树的右视图</h3>
+                <p>给定一个二叉树，返回从右侧看能看到的节点值。</p>
+                <p><strong>提示：</strong>使用层序遍历（BFS）</p>
+            </div>
+        </div>
+
+        <!-- Slide 21: 课后作业 - 必做题 -->
+        <div class="slide">
+            <h2>课后作业 - 必做题</h2>
+            <div class="code-example">
+                <h3>1. P3366：【模板】最小生成树</h3>
+                <ul>
+                    <li>题目链接：https://www.luogu.com.cn/problem/P3366</li>
+                    <li>难度：普及+/提高</li>
+                    <li>知识点：图、最小生成树、并查集</li>
+                </ul>
+            </div>
+            <div class="code-example">
+                <h3>2. P3378：【模板】堆</h3>
+                <ul>
+                    <li>题目链接：https://www.luogu.com.cn/problem/P3378</li>
+                    <li>难度：普及/提高-</li>
+                    <li>知识点：堆、优先队列</li>
+                </ul>
+            </div>
+            <div class="code-example">
+                <h3>3. P3374：【模板】树状数组1</h3>
+                <ul>
+                    <li>题目链接：https://www.luogu.com.cn/problem/P3374</li>
+                    <li>难度：普及+/提高</li>
+                    <li>知识点：树状数组、区间和</li>
+                </ul>
+            </div>
+            <div class="code-example">
+                <h3>4. LeetCode 146：LRU缓存</h3>
+                <ul>
+                    <li>题目链接：https://leetcode.cn/problems/lru-cache/</li>
+                    <li>难度：中等</li>
+                    <li>知识点：哈希表、双向链表</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 22: 课后作业 - 选做题 -->
+        <div class="slide">
+            <h2>课后作业 - 选做题</h2>
+            <div class="code-example">
+                <h3>1. LeetCode 355：设计推特</h3>
+                <ul>
+                    <li>题目链接：https://leetcode.cn/problems/design-twitter/</li>
+                    <li>难度：中等</li>
+                    <li>知识点：哈希表、堆、设计</li>
+                </ul>
+            </div>
+            <div class="code-example">
+                <h3>2. LeetCode 297：二叉树的序列化与反序列化</h3>
+                <ul>
+                    <li>题目链接：https://leetcode.cn/problems/serialize-and-deserialize-binary-tree/</li>
+                    <li>难度：困难</li>
+                    <li>知识点：树、DFS、设计</li>
+                </ul>
+            </div>
+            <div class="code-example">
+                <h3>3. P3919：【模板】可持久化线段树1（主席树）</h3>
+                <ul>
+                    <li>题目链接：https://www.luogu.com.cn/problem/P3919</li>
+                    <li>难度：省选/NOI-</li>
+                    <li>知识点：可持久化数据结构、线段树</li>
+                </ul>
+            </div>
+            <div class="code-example">
+                <h3>4. LeetCode 239：滑动窗口最大值</h3>
+                <ul>
+                    <li>题目链接：https://leetcode.cn/problems/sliding-window-maximum/</li>
+                    <li>难度：困难</li>
+                    <li>知识点：单调队列、堆</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 23: 学习建议 -->
+        <div class="slide">
+            <h2>学习建议</h2>
+            <div class="summary-box">
+                <h3>提高建议</h3>
+                <ol>
+                    <li><strong>多做题</strong>：每种数据结构至少5-10道题</li>
+                    <li><strong>写模板</strong>：整理各种数据结构的代码模板</li>
+                    <li><strong>画图理解</strong>：复杂操作一定要画图</li>
+                    <li><strong>对比学习</strong>：同类数据结构对比优缺点</li>
+                    <li><strong>定期复习</strong>：巩固已学知识</li>
+                </ol>
+            </div>
+            <div class="summary-box" style="margin-top: 30px;">
+                <h3>数据结构核心要点</h3>
+                <ul>
+                    <li><strong>理解原理</strong>：知道为什么用这个结构</li>
+                    <li><strong>掌握操作</strong>：熟练实现基本操作</li>
+                    <li><strong>分析复杂度</strong>：时间和空间复杂度</li>
+                    <li><strong>应用场景</strong>：什么问题用什么结构</li>
+                    <li><strong>优化技巧</strong>：路径压缩、懒惰标记等</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 24: 课后总结 -->
+        <div class="slide">
+            <h2>课后总结</h2>
+            <div class="summary-box">
+                <h3>经过第三阶段的学习，你已经掌握了：</h3>
+                <ul>
+                    <li>动态规划的各种类型（线性DP、背包DP、区间DP、树形DP等）</li>
+                    <li>常用数据结构的实现和应用（链表、树、图、堆、并查集等）</li>
+                    <li>高级数据结构（线段树、树状数组、字典树、平衡BST）</li>
+                    <li>问题分析和算法设计能力</li>
+                    <li>数据结构选择策略</li>
+                </ul>
+            </div>
+            <div class="summary-box" style="margin-top: 30px;">
+                <h3>接下来进入第四阶段：冲刺复习</h3>
+                <ul>
+                    <li>计算机基础知识</li>
+                    <li>初赛真题精讲</li>
+                    <li>复赛真题精讲</li>
+                    <li>全真模拟测试</li>
+                    <li>考前冲刺</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 25: Q&A和结束页 -->
+        <div class="slide">
+            <h2>Q&A 答疑环节</h2>
+            <div class="summary-box">
+                <h3>常见问题</h3>
+                <ul>
+                    <li><strong>Q：如何快速判断应该用哪种数据结构？</strong><br>
+                        A：先识别关键词（连通、区间、Top K等），然后根据时间复杂度要求选择。</li>
+                    <li><strong>Q：线段树和树状数组有什么区别？</strong><br>
+                        A：线段树功能更强大但代码复杂，树状数组代码简洁但功能有限。区间和优先用树状数组，区间最值用线段树。</li>
+                    <li><strong>Q：并查集的路径压缩有多重要？</strong><br>
+                        A：非常重要！路径压缩可以将复杂度从O(n)降到O(α(n))，几乎是常数时间。</li>
+                    <li><strong>Q：LRU缓存为什么要用双向链表？</strong><br>
+                        A：双向链表可以O(1)删除任意节点，单链表需要O(n)找前驱节点。</li>
+                </ul>
+            </div>
+            <div style="text-align: center; margin-top: 60px;">
+                <h1 style="color: #667eea;">恭喜完成第三阶段！</h1>
+                <p style="font-size: 1.3em; color: #666; margin-top: 20px;">
+                    继续努力，向CSP-J冲刺！
+                </p>
+            </div>
+        </div>
+
+        <!-- 导航按钮 -->
+        <div class="nav-buttons">
+            <button id="prev-btn" onclick="prevSlide()">上一页</button>
+            <button id="next-btn" onclick="nextSlide()">下一页</button>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+
+        document.getElementById('total-slides').textContent = totalSlides;
+
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = n;
+            if (currentSlide >= totalSlides) currentSlide = totalSlides - 1;
+            if (currentSlide < 0) currentSlide = 0;
+            slides[currentSlide].classList.add('active');
+            document.getElementById('current-slide').textContent = currentSlide + 1;
+
+            prevBtn.disabled = currentSlide === 0;
+            nextBtn.disabled = currentSlide === totalSlides - 1;
+        }
+
+        function nextSlide() {
+            showSlide(currentSlide + 1);
+        }
+
+        function prevSlide() {
+            showSlide(currentSlide - 1);
+        }
+
+        function toggleCode(btn) {
+            const codeBlock = btn.nextElementSibling;
+            if (codeBlock.style.display === 'none') {
+                codeBlock.style.display = 'block';
+                btn.textContent = '隐藏代码 ▲';
+            } else {
+                codeBlock.style.display = 'none';
+                btn.textContent = '显示代码 ▼';
+            }
+        }
+
+        // 键盘导航
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') prevSlide();
+            if (e.key === 'ArrowRight') nextSlide();
+        });
+
+        // 初始化
+        showSlide(0);
+    </script>
+</body>
+</html>

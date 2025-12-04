@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>高精度加法与减法-课件</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 60px;
+            position: relative;
+        }
+
+        .slide {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        h2 {
+            color: #764ba2;
+            font-size: 2em;
+            margin: 30px 0 20px 0;
+            border-left: 5px solid #667eea;
+            padding-left: 15px;
+        }
+
+        h3 {
+            color: #555;
+            font-size: 1.5em;
+            margin: 25px 0 15px 0;
+        }
+
+        p, li {
+            color: #333;
+            line-height: 1.8;
+            font-size: 1.1em;
+            margin: 10px 0;
+        }
+
+        ul, ol {
+            margin-left: 30px;
+        }
+
+        .highlight {
+            background: linear-gradient(120deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .code-example {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .problem-desc {
+            background: #f0f4ff;
+            padding: 15px;
+            border-left: 4px solid #667eea;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+
+        .show-code-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            margin: 10px 0;
+            transition: background 0.3s;
+        }
+
+        .show-code-btn:hover {
+            background: #764ba2;
+        }
+
+        pre {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-size: 0.95em;
+            line-height: 1.5;
+        }
+
+        code {
+            font-family: 'Consolas', 'Monaco', monospace;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid #eee;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        button:hover:not(:disabled) {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .page-number {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            color: #667eea;
+            font-size: 1.1em;
+            font-weight: bold;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .algorithm-box {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .note-box {
+            background: #d1ecf1;
+            border-left: 4px solid #0c5460;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+
+        .warning-box {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+
+        /* 左侧导航栏样式 */
+        .side-nav { position: fixed; left: 0; top: 0; width: 280px; height: 100vh; background: rgba(255, 255, 255, 0.98); box-shadow: 2px 0 15px rgba(0, 0, 0, 0.1); z-index: 1001; transform: translateX(-280px); transition: transform 0.3s ease; display: flex; flex-direction: column; }
+        .side-nav:hover, .side-nav.expanded { transform: translateX(0); }
+        .side-nav-toggle { position: absolute; right: -32px; top: 50%; transform: translateY(-50%); width: 32px; height: 60px; background: rgba(102, 126, 234, 0.9); border: none; border-radius: 0 8px 8px 0; cursor: pointer; box-shadow: 2px 0 10px rgba(0, 0, 0, 0.15); display: flex; align-items: center; justify-content: center; font-size: 1em; color: white; }
+        .side-nav-toggle:hover { background: #764ba2; width: 36px; }
+        .side-nav-header { padding: 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; font-size: 1.1em; font-weight: bold; text-align: center; }
+        .side-nav-list { flex: 1; overflow-y: auto; padding: 10px 0; }
+        .side-nav-item { padding: 12px 20px; cursor: pointer; border-left: 4px solid transparent; transition: all 0.2s; font-size: 0.95em; color: #333; display: flex; align-items: center; gap: 10px; }
+        .side-nav-item:hover { background: #f0f4ff; border-left-color: #667eea; }
+        .side-nav-item.active { background: #e8eeff; border-left-color: #667eea; color: #667eea; font-weight: bold; }
+        .side-nav-item .page-num { background: #667eea; color: white; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.8em; flex-shrink: 0; }
+        .side-nav-item.active .page-num { background: #764ba2; }
+        .side-nav-item .page-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .slide-container { transition: margin-left 0.3s ease; }
+    </style>
+</head>
+<body>
+    <!-- 左侧导航栏 -->
+    <nav class="side-nav" id="sideNav">
+        <button class="side-nav-toggle" onclick="toggleNav()" title="展开/收起导航"><span id="navToggleIcon">☰</span></button>
+        <div class="side-nav-header">📑 页面导航</div>
+        <div class="side-nav-list" id="navList"></div>
+    </nav>
+
+    <div class="container">
+        <div class="page-number"><span id="currentSlide">1</span> / <span id="totalSlides">20</span></div>
+
+        <!-- Slide 1: 标题页 -->
+        <div class="slide active">
+            <h1 style="margin-top: 100px; font-size: 3em;">高精度加法与减法</h1>
+            <p style="text-align: center; font-size: 1.5em; color: #666; margin-top: 30px;">
+                Big Integer Addition and Subtraction
+            </p>
+            <p style="text-align: center; margin-top: 60px; color: #888;">
+                CSP-J C++基础课程<br>
+                第一阶段 - 基础算法
+            </p>
+        </div>
+
+        <!-- Slide 2: 学习目标 -->
+        <div class="slide">
+            <h1>学习目标</h1>
+            <div class="highlight">
+                <h3 style="color: white;">知识目标</h3>
+                <ul style="color: white;">
+                    <li>理解高精度计算的概念和应用场景</li>
+                    <li>掌握高精度加法的实现原理</li>
+                    <li>掌握高精度减法的实现原理</li>
+                    <li>理解进位和借位的处理方法</li>
+                </ul>
+            </div>
+            <div style="margin-top: 30px;">
+                <h3>能力目标</h3>
+                <ul>
+                    <li>能够实现高精度加法和减法算法</li>
+                    <li>能够处理前导零问题</li>
+                    <li>培养模拟手算过程的算法设计能力</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 3: 什么是高精度计算 -->
+        <div class="slide">
+            <h1>什么是高精度计算？</h1>
+            <h2>数据类型的限制</h2>
+            <table>
+                <tr>
+                    <th>数据类型</th>
+                    <th>范围</th>
+                    <th>约数</th>
+                </tr>
+                <tr>
+                    <td>int</td>
+                    <td>-2³¹ ~ 2³¹-1</td>
+                    <td>约 ±21亿</td>
+                </tr>
+                <tr>
+                    <td>long long</td>
+                    <td>-2⁶³ ~ 2⁶³-1</td>
+                    <td>约 ±9×10¹⁸</td>
+                </tr>
+            </table>
+            <div class="warning-box">
+                <strong>问题：</strong>如果要计算100位、1000位的大数怎么办？
+            </div>
+            <div class="highlight">
+                <p style="color: white;"><strong>高精度计算</strong>：对超出基本数据类型范围的大整数进行精确计算</p>
+            </div>
+        </div>
+
+        <!-- Slide 4: 高精度数的存储 -->
+        <div class="slide">
+            <h1>高精度数的存储</h1>
+            <h2>存储方式对比</h2>
+            <div class="code-example">
+                <h3>方式1：字符串存储</h3>
+                <pre><code>string a = "12345678901234567890";</code></pre>
+            </div>
+            <div class="code-example">
+                <h3>方式2：数组存储（推荐）</h3>
+                <pre><code>int a[MAX];  // 存储每一位数字
+int lenA;    // 数字的长度</code></pre>
+            </div>
+            <h3>为什么用数组？</h3>
+            <ul>
+                <li>✓ 便于逐位计算</li>
+                <li>✓ 方便处理进位和借位</li>
+                <li>✓ 效率较高</li>
+            </ul>
+        </div>
+
+        <!-- Slide 5: 数组存储顺序 -->
+        <div class="slide">
+            <h1>数组存储顺序</h1>
+            <h2>正序存储 vs 逆序存储</h2>
+            <div class="code-example">
+                <h3>正序存储（高位在前）</h3>
+                <pre><code>数字：12345
+数组：a[0]=1, a[1]=2, a[2]=3, a[3]=4, a[4]=5</code></pre>
+            </div>
+            <div class="algorithm-box">
+                <h3>逆序存储（推荐）</h3>
+                <pre><code>数字：12345
+数组：a[0]=5, a[1]=4, a[2]=3, a[3]=2, a[4]=1</code></pre>
+                <strong>优势：</strong>进位时不需要移动其他位，a[0]是个位，a[1]是十位...
+            </div>
+        </div>
+
+        <!-- Slide 6: 高精度加法原理 -->
+        <div class="slide">
+            <h1>高精度加法原理</h1>
+            <h2>手算过程</h2>
+            <pre><code>    1 2 3 4 5
+  + 6 7 8 9 0
+  -----------
+  = 8 0 2 3 5
+
+从个位开始相加：
+5 + 0 = 5
+4 + 9 = 13，进位1，保留3
+3 + 8 + 1(进位) = 12，进位1，保留2
+2 + 7 + 1(进位) = 10，进位1，保留0
+1 + 6 + 1(进位) = 8</code></pre>
+            <div class="highlight">
+                <h3 style="color: white;">算法步骤</h3>
+                <ol style="color: white;">
+                    <li>从最低位开始逐位相加</li>
+                    <li>加上上一位的进位</li>
+                    <li>如果和 ≥ 10，产生进位</li>
+                    <li>保留个位，进位传递到下一位</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- Slide 7: 高精度加法代码 -->
+        <div class="slide">
+            <h1>高精度加法代码实现</h1>
+            <div class="code-example">
+                <h3>示例：实现高精度加法</h3>
+                <p class="problem-desc">
+                    <strong>题目描述：</strong>给定两个非负大整数a和b，计算a+b的值。<br>
+                    <strong>输入：</strong>两个不超过100位的非负整数<br>
+                    <strong>输出：</strong>它们的和
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+
+const int MAX = 10000;
+
+// 高精度加法：c = a + b
+void add(int a[], int lenA, int b[], int lenB, int c[], int& lenC) {
+    int carry = 0;  // 进位
+    lenC = 0;
+
+    int maxLen = max(lenA, lenB);
+    for (int i = 0; i < maxLen; i++) {
+        int sum = carry;
+        if (i < lenA) sum += a[i];
+        if (i < lenB) sum += b[i];
+
+        c[lenC++] = sum % 10;  // 保留个位
+        carry = sum / 10;       // 计算进位
+    }
+
+    // 处理最后的进位
+    if (carry > 0) {
+        c[lenC++] = carry;
+    }
+}
+
+void print(int a[], int len) {
+    for (int i = len - 1; i >= 0; i--) {
+        cout << a[i];
+    }
+    cout << endl;
+}
+
+int main() {
+    string strA, strB;
+    cin >> strA >> strB;
+
+    int a[MAX], b[MAX], c[MAX];
+    int lenA = strA.length();
+    int lenB = strB.length();
+
+    // 逆序存储
+    for (int i = 0; i < lenA; i++) {
+        a[i] = strA[lenA - 1 - i] - '0';
+    }
+    for (int i = 0; i < lenB; i++) {
+        b[i] = strB[lenB - 1 - i] - '0';
+    }
+
+    int lenC;
+    add(a, lenA, b, lenB, c, lenC);
+    print(c, lenC);
+
+    return 0;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 8: 高精度减法原理 -->
+        <div class="slide">
+            <h1>高精度减法原理</h1>
+            <h2>手算过程</h2>
+            <pre><code>    8 0 2 3 5
+  - 1 2 3 4 5
+  -----------
+  = 6 7 8 9 0
+
+从个位开始相减：
+5 - 5 = 0
+3 - 4，不够减，向前借位，13 - 4 = 9
+0 - 3 - 1(借位)，不够减，向前借位，10 - 3 - 1 = 6
+0 - 2 - 1(借位)，不够减，向前借位，10 - 2 - 1 = 7
+8 - 1 - 1(借位) = 6</code></pre>
+            <div class="warning-box">
+                <strong>前提条件：</strong>确保被减数 ≥ 减数（否则结果为负）
+            </div>
+        </div>
+
+        <!-- Slide 9: 比较大小函数 -->
+        <div class="slide">
+            <h1>比较大小函数</h1>
+            <div class="code-example">
+                <h3>实现高精度数比较</h3>
+                <pre><code>// 比较两个高精度数的大小（逆序存储）
+// 返回值：1表示a>b，0表示a=b，-1表示a<b
+int compare(int a[], int lenA, int b[], int lenB) {
+    if (lenA > lenB) return 1;
+    if (lenA < lenB) return -1;
+
+    // 长度相同，从高位开始比较
+    for (int i = lenA - 1; i >= 0; i--) {
+        if (a[i] > b[i]) return 1;
+        if (a[i] < b[i]) return -1;
+    }
+
+    return 0;  // 相等
+}</code></pre>
+            </div>
+            <div class="note-box">
+                <strong>注意：</strong>先比较长度，长度大的数字大；长度相同时从高位开始比较
+            </div>
+        </div>
+
+        <!-- Slide 10: 高精度减法代码 -->
+        <div class="slide">
+            <h1>高精度减法代码实现</h1>
+            <div class="code-example">
+                <h3>示例：实现高精度减法</h3>
+                <p class="problem-desc">
+                    <strong>题目描述：</strong>给定两个非负大整数a和b，计算a-b的值。<br>
+                    <strong>输入：</strong>两个不超过100位的非负整数<br>
+                    <strong>输出：</strong>它们的差（如果a&lt;b输出负号）
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button><pre class="code-block" style="display: none;"><code>#include &lt;iostream&gt;
+#include &lt;string&gt;
+using namespace std;
+
+const int MAX = 10000;
+
+// 比较两个高精度数的大小
+int compare(int a[], int lenA, int b[], int lenB) {
+    if (lenA &gt; lenB) return 1;
+    if (lenA &lt; lenB) return -1;
+    for (int i = lenA - 1; i &gt;= 0; i--) {
+        if (a[i] &gt; b[i]) return 1;
+        if (a[i] &lt; b[i]) return -1;
+    }
+    return 0;
+}
+
+// 高精度减法：c = a - b （要求 a &gt;= b）
+void subtract(int a[], int lenA, int b[], int lenB, int c[], int&amp; lenC) {
+    int borrow = 0;
+    lenC = 0;
+
+    for (int i = 0; i &lt; lenA; i++) {
+        int diff = a[i] - borrow;
+        if (i &lt; lenB) diff -= b[i];
+
+        if (diff &lt; 0) {
+            diff += 10;
+            borrow = 1;
+        } else {
+            borrow = 0;
+        }
+        c[lenC++] = diff;
+    }
+
+    // 去除前导零
+    while (lenC &gt; 1 &amp;&amp; c[lenC - 1] == 0) {
+        lenC--;
+    }
+}
+
+void print(int a[], int len) {
+    for (int i = len - 1; i &gt;= 0; i--) {
+        cout &lt;&lt; a[i];
+    }
+    cout &lt;&lt; endl;
+}
+
+int main() {
+    string strA, strB;
+    cin &gt;&gt; strA &gt;&gt; strB;
+
+    int a[MAX], b[MAX], c[MAX];
+    int lenA = strA.length();
+    int lenB = strB.length();
+
+    // 逆序存储
+    for (int i = 0; i &lt; lenA; i++) {
+        a[i] = strA[lenA - 1 - i] - '0';
+    }
+    for (int i = 0; i &lt; lenB; i++) {
+        b[i] = strB[lenB - 1 - i] - '0';
+    }
+
+    int lenC;
+    int cmp = compare(a, lenA, b, lenB);
+
+    if (cmp &gt;= 0) {
+        subtract(a, lenA, b, lenB, c, lenC);
+        print(c, lenC);
+    } else {
+        subtract(b, lenB, a, lenA, c, lenC);
+        cout &lt;&lt; "-";
+        print(c, lenC);
+    }
+
+    return 0;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 11: 前导零处理 -->
+        <div class="slide">
+            <h1>前导零处理</h1>
+            <h2>为什么要处理前导零？</h2>
+            <div class="code-example">
+                <pre><code>1000 - 999 = 1  （正确）
+1000 - 999 = 0001  （错误，有前导零）</code></pre>
+            </div>
+            <h2>处理方法</h2>
+            <div class="algorithm-box">
+                <pre><code>// 去除前导零
+while (lenC > 1 && c[lenC - 1] == 0) {
+    lenC--;
+}</code></pre>
+            </div>
+            <div class="warning-box">
+                <strong>注意：</strong>至少保留一位数（lenC > 1），防止结果为0时输出空串
+            </div>
+        </div>
+
+        <!-- Slide 12: 优化技巧 -->
+        <div class="slide">
+            <h1>优化与技巧</h1>
+            <h2>1. 使用vector简化代码</h2>
+            <pre><code>#include &lt;vector&gt;
+
+vector&lt;int&gt; add(vector&lt;int&gt; a, vector&lt;int&gt; b) {
+    vector&lt;int&gt; c;
+    int carry = 0;
+    int maxLen = max(a.size(), b.size());
+
+    for (int i = 0; i < maxLen || carry; i++) {
+        if (i < a.size()) carry += a[i];
+        if (i < b.size()) carry += b[i];
+        c.push_back(carry % 10);
+        carry /= 10;
+    }
+
+    return c;
+}</code></pre>
+        </div>
+
+        <!-- Slide 13: 课堂练习1 -->
+        <div class="slide">
+            <h1>课堂练习1：高精度加法</h1>
+            <div class="problem-desc">
+                <h3>题目描述</h3>
+                <p>实现高精度加法，输入两个不超过100位的非负整数，输出它们的和。</p>
+                <h3>输入样例</h3>
+                <pre><code>123456789
+987654321</code></pre>
+                <h3>输出样例</h3>
+                <pre><code>1111111110</code></pre>
+            </div>
+            <div class="note-box">
+                <strong>思考：</strong>
+                <ul>
+                    <li>如何将字符串转换为逆序数组？</li>
+                    <li>如何处理进位？</li>
+                    <li>如何输出结果？</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 14: 课堂练习2 -->
+        <div class="slide">
+            <h1>课堂练习2：高精度减法</h1>
+            <div class="problem-desc">
+                <h3>题目描述</h3>
+                <p>实现高精度减法，输入两个不超过100位的非负整数a和b，输出a-b。如果a<b，输出负号。</p>
+                <h3>输入样例</h3>
+                <pre><code>987654321
+123456789</code></pre>
+                <h3>输出样例</h3>
+                <pre><code>864197532</code></pre>
+            </div>
+            <div class="note-box">
+                <strong>思考：</strong>
+                <ul>
+                    <li>如何比较两个数的大小？</li>
+                    <li>如何处理借位？</li>
+                    <li>如何去除前导零？</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 15: 常见问题 -->
+        <div class="slide">
+            <h1>常见问题与解答</h1>
+            <h3>Q1: 为什么用逆序存储？</h3>
+            <div class="note-box">
+                进位时直接在数组末尾添加，不需要移动其他元素；下标对应位数更自然
+            </div>
+            <h3>Q2: 如何处理负数？</h3>
+            <div class="note-box">
+                分别记录符号，将运算转换为正数运算，根据符号规则确定结果符号
+            </div>
+            <h3>Q3: 什么时候处理前导零？</h3>
+            <div class="note-box">
+                <strong>加法：</strong>通常不产生前导零<br>
+                <strong>减法：</strong>必须去除前导零
+            </div>
+        </div>
+
+        <!-- Slide 16: 经典例题 -->
+        <div class="slide">
+            <h1>经典例题</h1>
+            <h2>洛谷 P1601：A+B Problem（高精度）</h2>
+            <div class="code-example">
+                <p><strong>链接：</strong>https://www.luogu.com.cn/problem/P1601</p>
+                <p><strong>难度：</strong>普及-</p>
+                <p><strong>知识点：</strong>高精度加法</p>
+            </div>
+            <h2>洛谷 P2142：高精度减法</h2>
+            <div class="code-example">
+                <p><strong>链接：</strong>https://www.luogu.com.cn/problem/P2142</p>
+                <p><strong>难度：</strong>普及-</p>
+                <p><strong>知识点：</strong>高精度减法、大小比较</p>
+            </div>
+        </div>
+
+        <!-- Slide 17: 课程总结 -->
+        <div class="slide">
+            <h1>课程总结</h1>
+            <div class="highlight">
+                <h3 style="color: white;">核心知识点</h3>
+                <ul style="color: white;">
+                    <li>高精度数的逆序存储方式</li>
+                    <li>高精度加法：逐位相加 + 进位处理</li>
+                    <li>高精度减法：大小比较 + 借位处理 + 前导零</li>
+                </ul>
+            </div>
+            <h2>重点难点</h2>
+            <ul>
+                <li><strong>进位和借位：</strong>模拟手算过程，注意传递</li>
+                <li><strong>数组存储：</strong>理解逆序存储的优势</li>
+                <li><strong>边界条件：</strong>测试0、相等、前导零等情况</li>
+            </ul>
+        </div>
+
+        <!-- Slide 18: 课后作业 -->
+        <div class="slide">
+            <h1>课后作业</h1>
+            <h2>必做题</h2>
+            <ol>
+                <li>
+                    <strong>洛谷 P1601：A+B Problem（高精度）</strong><br>
+                    链接：https://www.luogu.com.cn/problem/P1601<br>
+                    难度：普及-
+                </li>
+                <li>
+                    <strong>洛谷 P2142：高精度减法</strong><br>
+                    链接：https://www.luogu.com.cn/problem/P2142<br>
+                    难度：普及-
+                </li>
+            </ol>
+            <h2>选做题</h2>
+            <ol>
+                <li>
+                    <strong>洛谷 P1009：阶乘之和</strong><br>
+                    链接：https://www.luogu.com.cn/problem/P1009<br>
+                    难度：普及/提高-
+                </li>
+            </ol>
+        </div>
+
+        <!-- Slide 19: 下节预告 -->
+        <div class="slide">
+            <h1>下节预告</h1>
+            <div class="highlight" style="text-align: center; padding: 50px;">
+                <h2 style="color: white; margin: 20px 0;">高精度乘法与除法</h2>
+                <p style="color: white; font-size: 1.2em;">
+                    学习高精度乘法和除法的实现<br>
+                    掌握竖式乘法和除法的模拟<br>
+                    解决更复杂的大数运算问题
+                </p>
+            </div>
+        </div>
+
+        <!-- Slide 20: 结束页 -->
+        <div class="slide">
+            <h1 style="margin-top: 150px; text-align: center; font-size: 3em;">谢谢观看！</h1>
+            <p style="text-align: center; font-size: 1.5em; color: #666; margin-top: 50px;">
+                继续努力，攻克高精度计算！
+            </p>
+            <p style="text-align: center; margin-top: 80px; color: #888;">
+                有问题随时提问<br>
+                下节课见！
+            </p>
+        </div>
+
+        <!-- 导航按钮 -->
+        <div class="navigation">
+            <button id="prevBtn" onclick="changeSlide(-1)">上一页</button>
+            <button id="nextBtn" onclick="changeSlide(1)">下一页</button>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+
+        document.getElementById('totalSlides').textContent = totalSlides;
+
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + totalSlides) % totalSlides;
+            slides[currentSlide].classList.add('active');
+
+            document.getElementById('currentSlide').textContent = currentSlide + 1;
+
+            // 更新按钮状态
+            document.getElementById('prevBtn').disabled = currentSlide === 0;
+            document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+        }
+
+        function changeSlide(direction) {
+            showSlide(currentSlide + direction);
+        }
+
+        // 键盘导航
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'ArrowLeft') {
+                changeSlide(-1);
+            } else if (event.key === 'ArrowRight') {
+                changeSlide(1);
+            }
+        });
+
+        // 交互式代码显示
+        function toggleCode(btn) {
+            const codeBlock = btn.nextElementSibling;
+            if (codeBlock.style.display === 'none') {
+                codeBlock.style.display = 'block';
+                btn.textContent = '隐藏代码 ▲';
+                btn.style.background = '#764ba2';
+            } else {
+                codeBlock.style.display = 'none';
+                btn.textContent = '显示代码 ▼';
+                btn.style.background = '#667eea';
+            }
+        }
+
+        // 导航栏功能
+        const slideTitles = [
+            "首页",
+            "学习目标",
+            "什么是高精度计算",
+            "高精度数的存储",
+            "数组存储顺序",
+            "高精度加法原理",
+            "高精度加法代码",
+            "高精度减法原理",
+            "比较大小函数",
+            "高精度减法代码",
+            "前导零处理",
+            "优化技巧",
+            "课堂练习1",
+            "课堂练习2",
+            "常见问题与解答",
+            "经典例题",
+            "课程总结",
+            "课后作业",
+            "下节预告",
+            "尾页"
+        ];
+
+        function initNavigation() {
+            const navList = document.getElementById('navList');
+            slideTitles.forEach((title, index) => {
+                const navItem = document.createElement('div');
+                navItem.className = 'side-nav-item';
+                if (index === 0) navItem.classList.add('active');
+                navItem.innerHTML = `
+                    <span class="page-num">${index + 1}</span>
+                    <span class="page-title">${title}</span>
+                `;
+                navItem.onclick = () => goToSlide(index);
+                navList.appendChild(navItem);
+            });
+        }
+
+        function goToSlide(index) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = index;
+            slides[currentSlide].classList.add('active');
+
+            document.getElementById('currentSlide').textContent = currentSlide + 1;
+
+            // 更新按钮状态
+            document.getElementById('prevBtn').disabled = currentSlide === 0;
+            document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+
+            // 更新导航栏激活状态
+            updateNavActive();
+        }
+
+        function updateNavActive() {
+            const navItems = document.querySelectorAll('.side-nav-item');
+            navItems.forEach((item, index) => {
+                if (index === currentSlide) {
+                    item.classList.add('active');
+                } else {
+                    item.classList.remove('active');
+                }
+            });
+        }
+
+        function toggleNav() {
+            const sideNav = document.getElementById('sideNav');
+            sideNav.classList.toggle('expanded');
+        }
+
+        // 更新原有的 showSlide 函数，添加导航栏更新
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + totalSlides) % totalSlides;
+            slides[currentSlide].classList.add('active');
+
+            document.getElementById('currentSlide').textContent = currentSlide + 1;
+
+            // 更新按钮状态
+            document.getElementById('prevBtn').disabled = currentSlide === 0;
+            document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+
+            // 更新导航栏激活状态
+            updateNavActive();
+        }
+
+        // 初始化
+        initNavigation();
+        showSlide(0);
+    </script>
+</body>
+</html>

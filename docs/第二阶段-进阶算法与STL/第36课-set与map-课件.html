@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第36课：set与map</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .slide {
+            background: white;
+            border-radius: 20px;
+            padding: 60px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            min-height: 600px;
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 3em;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        h2 {
+            color: #764ba2;
+            font-size: 2em;
+            margin: 30px 0 20px 0;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        h3 {
+            color: #667eea;
+            font-size: 1.5em;
+            margin: 25px 0 15px 0;
+        }
+
+        .cover {
+            text-align: center;
+            padding: 100px 0;
+        }
+
+        .cover h1 {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+
+        .cover p {
+            font-size: 1.5em;
+            color: #666;
+        }
+
+        ul, ol {
+            margin: 20px 0;
+            padding-left: 40px;
+        }
+
+        li {
+            margin: 15px 0;
+            font-size: 1.2em;
+            line-height: 1.8;
+        }
+
+        .code-example {
+            margin: 20px 0;
+        }
+
+        .problem-desc {
+            background: #f0f4ff;
+            padding: 15px;
+            border-left: 4px solid #667eea;
+            margin: 10px 0;
+            line-height: 1.6;
+        }
+
+        .show-code-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            margin: 10px 0;
+            transition: background 0.3s;
+        }
+
+        .show-code-btn:hover {
+            background: #764ba2;
+        }
+
+        pre {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 10px;
+            overflow-x: auto;
+            margin: 15px 0;
+            line-height: 1.6;
+        }
+
+        code {
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.95em;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .nav-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .nav-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .page-number {
+            color: #667eea;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+
+        .note {
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+        .highlight {
+            background: #fff3cd;
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+
+        p {
+            line-height: 1.8;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Slide 1: 封面 -->
+        <div class="slide active">
+            <div class="cover">
+                <h1>第36课</h1>
+                <h1>set与map</h1>
+                <p>掌握C++关联容器的使用</p>
+            </div>
+        </div>
+
+        <!-- Slide 2: 课程目标 -->
+        <div class="slide">
+            <h1>课程目标</h1>
+            <ul>
+                <li>理解set的特点和用途</li>
+                <li>掌握set的基本操作</li>
+                <li>理解map的键值对存储</li>
+                <li>掌握map的基本操作</li>
+                <li>了解multiset和multimap</li>
+                <li>掌握迭代器的使用</li>
+            </ul>
+        </div>
+
+        <!-- Slide 3: 什么是set -->
+        <div class="slide">
+            <h1>什么是set</h1>
+            <h2>set：有序集合</h2>
+            <ul>
+                <li><strong>元素唯一</strong>：自动去重</li>
+                <li><strong>自动排序</strong>：默认升序</li>
+                <li><strong>基于红黑树实现</strong></li>
+                <li><strong>查找效率</strong>：O(log n)</li>
+            </ul>
+            <div class="note">
+                <strong>典型应用场景：</strong><br>
+                • 需要去重的数据<br>
+                • 需要维护有序集合<br>
+                • 快速查找元素是否存在
+            </div>
+        </div>
+
+        <!-- Slide 4: set声明与初始化 -->
+        <div class="slide">
+            <h1>set声明与初始化</h1>
+            <pre><code>#include &lt;set&gt;
+using namespace std;
+
+// 空set
+set&lt;int&gt; s1;
+
+// 使用初始化列表
+set&lt;int&gt; s2 = {3, 1, 4, 1, 5, 9};
+// 自动去重排序：{1, 3, 4, 5, 9}
+
+// 从数组初始化
+int arr[] = {3, 1, 4, 1, 5};
+set&lt;int&gt; s3(arr, arr + 5);
+
+// 降序set
+set&lt;int, greater&lt;int&gt;&gt; s4 = {1, 3, 5, 7};
+// 结果：{7, 5, 3, 1}</code></pre>
+        </div>
+
+        <!-- Slide 5: set基本操作 -->
+        <div class="slide">
+            <h1>set基本操作</h1>
+            <pre><code>set&lt;int&gt; s;
+
+// 插入元素
+s.insert(10);
+s.insert(20);
+s.insert(10);  // 重复元素不会插入
+
+// 删除元素
+s.erase(10);  // 删除值为10的元素
+
+// 查找元素
+if (s.find(20) != s.end()) {
+    cout &lt;&lt; "找到20" &lt;&lt; endl;
+}
+
+// count（只能是0或1）
+if (s.count(20)) {
+    cout &lt;&lt; "20存在" &lt;&lt; endl;
+}
+
+// 大小
+cout &lt;&lt; s.size() &lt;&lt; endl;
+
+// 清空
+s.clear();
+
+// 判空
+if (s.empty()) {
+    cout &lt;&lt; "set为空" &lt;&lt; endl;
+}</code></pre>
+        </div>
+
+        <!-- Slide 6: set遍历 -->
+        <div class="slide">
+            <h1>set遍历方法</h1>
+            <pre><code>set&lt;int&gt; s = {1, 3, 5, 7, 9};
+
+// 正向遍历
+for (auto it = s.begin(); it != s.end(); it++) {
+    cout &lt;&lt; *it &lt;&lt; " ";
+}
+// 输出：1 3 5 7 9
+
+// 范围for（推荐）
+for (int x : s) {
+    cout &lt;&lt; x &lt;&lt; " ";
+}
+
+// 反向遍历
+for (auto it = s.rbegin(); it != s.rend(); it++) {
+    cout &lt;&lt; *it &lt;&lt; " ";
+}
+// 输出：9 7 5 3 1</code></pre>
+        </div>
+
+        <!-- Slide 7: lower_bound和upper_bound -->
+        <div class="slide">
+            <h1>lower_bound和upper_bound</h1>
+            <pre><code>set&lt;int&gt; s = {1, 3, 5, 7, 9};
+
+// lower_bound：第一个 &gt;= x 的元素
+auto it1 = s.lower_bound(5);  // 指向5
+auto it2 = s.lower_bound(6);  // 指向7
+
+// upper_bound：第一个 &gt; x 的元素
+auto it3 = s.upper_bound(5);  // 指向7
+auto it4 = s.upper_bound(6);  // 指向7
+
+// 输出结果
+if (it1 != s.end()) cout &lt;&lt; *it1 &lt;&lt; endl;  // 5
+if (it2 != s.end()) cout &lt;&lt; *it2 &lt;&lt; endl;  // 7</code></pre>
+            <div class="note">
+                <strong>应用场景：</strong>快速查找某个范围内的元素，例如查找第一个大于等于x的元素。
+            </div>
+        </div>
+
+        <!-- Slide 8: multiset -->
+        <div class="slide">
+            <h1>multiset</h1>
+            <h2>multiset：允许重复元素的set</h2>
+            <pre><code>#include &lt;set&gt;
+
+multiset&lt;int&gt; ms = {1, 2, 2, 3, 3, 3};
+
+// 插入
+ms.insert(2);  // 可以插入重复元素
+
+// count统计个数
+cout &lt;&lt; ms.count(2) &lt;&lt; endl;  // 输出: 3
+
+// erase删除所有相同元素
+ms.erase(2);  // 删除所有2
+
+// 只删除一个元素
+auto it = ms.find(3);
+if (it != ms.end()) {
+    ms.erase(it);  // 只删除一个3
+}</code></pre>
+        </div>
+
+        <!-- Slide 9: 代码示例1 - 两个数组的交集 -->
+        <div class="slide">
+            <h1>代码示例</h1>
+            <div class="code-example">
+                <h3>示例1：两个数组的交集</h3>
+                <p class="problem-desc">
+                    <strong>题目描述：</strong>给定两个数组，编写一个函数来计算它们的交集。结果中的每个元素必须是唯一的，可以不考虑输出结果的顺序。<br>
+                    <strong>示例：</strong>输入nums1 = [1,2,2,1], nums2 = [2,2]，输出[2]<br>
+                    <strong>思路：</strong>使用set自动去重，然后查找公共元素
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>// LeetCode 349
+vector&lt;int&gt; intersection(vector&lt;int&gt;& nums1, vector&lt;int&gt;& nums2) {
+    set&lt;int&gt; s1(nums1.begin(), nums1.end());
+    set&lt;int&gt; result;
+
+    for (int num : nums2) {
+        if (s1.count(num)) {
+            result.insert(num);
+        }
+    }
+
+    return vector&lt;int&gt;(result.begin(), result.end());
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 10: 什么是map -->
+        <div class="slide">
+            <h1>什么是map</h1>
+            <h2>map：键值对容器</h2>
+            <ul>
+                <li><strong>键（key）唯一</strong></li>
+                <li><strong>按键自动排序</strong></li>
+                <li><strong>基于红黑树实现</strong></li>
+                <li><strong>查找效率</strong>：O(log n)</li>
+            </ul>
+            <div class="note">
+                <strong>典型应用场景：</strong><br>
+                • 统计频率（字符、单词、数字等）<br>
+                • 建立映射关系<br>
+                • 快速查找对应值
+            </div>
+        </div>
+
+        <!-- Slide 11: map声明与初始化 -->
+        <div class="slide">
+            <h1>map声明与初始化</h1>
+            <pre><code>#include &lt;map&gt;
+using namespace std;
+
+// 空map
+map&lt;string, int&gt; m1;
+
+// 使用初始化列表
+map&lt;string, int&gt; m2 = {
+    {"apple", 3},
+    {"banana", 2},
+    {"orange", 5}
+};
+
+// 降序map（按key排序）
+map&lt;int, string, greater&lt;int&gt;&gt; m3;</code></pre>
+        </div>
+
+        <!-- Slide 12: map基本操作 -->
+        <div class="slide">
+            <h1>map基本操作</h1>
+            <pre><code>map&lt;string, int&gt; m;
+
+// 插入元素
+m["apple"] = 3;
+m["banana"] = 2;
+m.insert({"orange", 5});
+m.insert(make_pair("grape", 4));
+
+// 访问元素
+cout &lt;&lt; m["apple"] &lt;&lt; endl;  // 3
+
+// 修改元素
+m["apple"] = 10;
+
+// 查找元素
+if (m.find("apple") != m.end()) {
+    cout &lt;&lt; "找到apple" &lt;&lt; endl;
+}
+
+// count（只能是0或1）
+if (m.count("apple")) {
+    cout &lt;&lt; "apple存在" &lt;&lt; endl;
+}
+
+// 删除元素
+m.erase("apple");
+
+// 大小和清空
+cout &lt;&lt; m.size() &lt;&lt; endl;
+m.clear();</code></pre>
+        </div>
+
+        <!-- Slide 13: map遍历 -->
+        <div class="slide">
+            <h1>map遍历方法</h1>
+            <pre><code>map&lt;string, int&gt; m = {
+    {"apple", 3},
+    {"banana", 2},
+    {"orange", 5}
+};
+
+// 迭代器遍历
+for (auto it = m.begin(); it != m.end(); it++) {
+    cout &lt;&lt; it-&gt;first &lt;&lt; ": " &lt;&lt; it-&gt;second &lt;&lt; endl;
+}
+
+// 范围for（推荐）
+for (auto& pair : m) {
+    cout &lt;&lt; pair.first &lt;&lt; ": " &lt;&lt; pair.second &lt;&lt; endl;
+}
+
+// 结构化绑定（C++17）
+for (auto& [key, value] : m) {
+    cout &lt;&lt; key &lt;&lt; ": " &lt;&lt; value &lt;&lt; endl;
+}</code></pre>
+        </div>
+
+        <!-- Slide 14: map的[]运算符 -->
+        <div class="slide">
+            <h1>map的[]运算符</h1>
+            <div class="note">
+                <strong>重要：</strong>[]运算符会自动创建不存在的键！
+            </div>
+            <pre><code>map&lt;string, int&gt; m;
+
+// []会自动创建不存在的键
+cout &lt;&lt; m["apple"] &lt;&lt; endl;  // 输出0（默认值）
+m["apple"] = 3;
+
+// find不会创建键
+auto it = m.find("banana");
+if (it != m.end()) {
+    cout &lt;&lt; it-&gt;second &lt;&lt; endl;
+}
+
+// 安全访问（不创建键）
+if (m.count("banana")) {
+    cout &lt;&lt; m["banana"] &lt;&lt; endl;
+}</code></pre>
+        </div>
+
+        <!-- Slide 15: 代码示例2 - 字符统计 -->
+        <div class="slide">
+            <h1>代码示例</h1>
+            <div class="code-example">
+                <h3>示例2：字符频率统计</h3>
+                <p class="problem-desc">
+                    <strong>题目描述：</strong>统计字符串中每个字符出现的次数，并按字符顺序输出统计结果。<br>
+                    <strong>输入：</strong>字符串"hello world"<br>
+                    <strong>输出：</strong>每个字符及其出现次数<br>
+                    <strong>思路：</strong>使用map自动排序，key为字符，value为出现次数
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>// 统计字符串中每个字符出现的次数
+string s = "hello world";
+map&lt;char, int&gt; cnt;
+
+for (char c : s) {
+    cnt[c]++;
+}
+
+// 输出统计结果
+for (auto& [ch, count] : cnt) {
+    cout &lt;&lt; ch &lt;&lt; ": " &lt;&lt; count &lt;&lt; endl;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 16: 代码示例3 - 字母异位词 -->
+        <div class="slide">
+            <h1>代码示例</h1>
+            <div class="code-example">
+                <h3>示例3：有效的字母异位词</h3>
+                <p class="problem-desc">
+                    <strong>题目描述：</strong>给定两个字符串s和t，判断t是否是s的字母异位词。字母异位词是通过重新排列不同单词或短语的字母而形成的单词或短语，通常只使用所有原始字母一次。<br>
+                    <strong>示例：</strong>输入s = "anagram", t = "nagaram"，输出true<br>
+                    <strong>思路：</strong>统计两个字符串的字符频率，比较是否相同
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>// LeetCode 242
+bool isAnagram(string s, string t) {
+    if (s.length() != t.length()) return false;
+
+    map&lt;char, int&gt; cnt;
+    for (char c : s) cnt[c]++;
+    for (char c : t) cnt[c]--;
+
+    for (auto& [ch, count] : cnt) {
+        if (count != 0) return false;
+    }
+
+    return true;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 17: 代码示例4 - 两数之和 -->
+        <div class="slide">
+            <h1>代码示例</h1>
+            <div class="code-example">
+                <h3>示例4：两数之和</h3>
+                <p class="problem-desc">
+                    <strong>题目描述：</strong>给定一个整数数组nums和一个目标值target，在该数组中找出和为目标值的那两个整数，并返回它们的数组下标。<br>
+                    <strong>示例：</strong>输入nums = [2,7,11,15], target = 9，输出[0,1]<br>
+                    <strong>思路：</strong>使用map存储每个数字及其索引，查找complement
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>// LeetCode 1
+vector&lt;int&gt; twoSum(vector&lt;int&gt;& nums, int target) {
+    map&lt;int, int&gt; m;  // {值, 索引}
+
+    for (int i = 0; i &lt; nums.size(); i++) {
+        int complement = target - nums[i];
+        if (m.count(complement)) {
+            return {m[complement], i};
+        }
+        m[nums[i]] = i;
+    }
+
+    return {};
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 18: multimap -->
+        <div class="slide">
+            <h1>multimap</h1>
+            <h2>multimap：允许键重复的map</h2>
+            <pre><code>#include &lt;map&gt;
+
+multimap&lt;string, int&gt; mm;
+
+// 插入
+mm.insert({"apple", 3});
+mm.insert({"apple", 5});
+mm.insert({"banana", 2});
+
+// count统计某个键的个数
+cout &lt;&lt; mm.count("apple") &lt;&lt; endl;  // 2
+
+// equal_range获取某个键的所有元素
+auto range = mm.equal_range("apple");
+for (auto it = range.first; it != range.second; it++) {
+    cout &lt;&lt; it-&gt;second &lt;&lt; " ";
+}
+// 输出：3 5</code></pre>
+            <div class="note">
+                <strong>注意：</strong>multimap不能使用[]运算符，因为一个键可能对应多个值。
+            </div>
+        </div>
+
+        <!-- Slide 19: unordered_set和unordered_map -->
+        <div class="slide">
+            <h1>无序容器</h1>
+            <h2>基于哈希表实现</h2>
+            <pre><code>#include &lt;unordered_set&gt;
+#include &lt;unordered_map&gt;
+
+unordered_set&lt;int&gt; us = {1, 3, 5, 7, 9};
+unordered_map&lt;string, int&gt; um = {{"a", 1}, {"b", 2}};
+
+// 基本操作与set/map相同
+us.insert(11);
+um["c"] = 3;
+
+if (us.count(5)) {
+    cout &lt;&lt; "找到5" &lt;&lt; endl;
+}</code></pre>
+            <ul>
+                <li>元素无序</li>
+                <li>查找O(1)平均时间</li>
+                <li>不支持lower_bound/upper_bound</li>
+            </ul>
+        </div>
+
+        <!-- Slide 20: 有序vs无序容器 -->
+        <div class="slide">
+            <h1>有序容器 vs 无序容器</h1>
+            <table>
+                <tr>
+                    <th>特性</th>
+                    <th>set/map</th>
+                    <th>unordered_set/map</th>
+                </tr>
+                <tr>
+                    <td>实现</td>
+                    <td>红黑树</td>
+                    <td>哈希表</td>
+                </tr>
+                <tr>
+                    <td>有序性</td>
+                    <td>有序</td>
+                    <td>无序</td>
+                </tr>
+                <tr>
+                    <td>查找</td>
+                    <td>O(log n)</td>
+                    <td>O(1)平均</td>
+                </tr>
+                <tr>
+                    <td>迭代器</td>
+                    <td>双向</td>
+                    <td>前向</td>
+                </tr>
+                <tr>
+                    <td>内存</td>
+                    <td>较少</td>
+                    <td>较多</td>
+                </tr>
+            </table>
+            <div class="note">
+                <strong>选择建议：</strong>需要有序用set/map，只需查找用unordered_set/map，需要范围查询用set/map。
+            </div>
+        </div>
+
+        <!-- Slide 21: 课堂练习 -->
+        <div class="slide">
+            <h1>课堂练习</h1>
+            <h3>练习1：数组去重</h3>
+            <p>使用set对数组去重并排序，输出去重后的结果。</p>
+
+            <h3>练习2：单词频率统计</h3>
+            <p>读入一段文本，使用map统计每个单词出现的次数，并按字典序输出。</p>
+
+            <h3>练习3：第K大元素</h3>
+            <p>使用set维护前K大的元素，每次插入新元素时更新set。</p>
+        </div>
+
+        <!-- Slide 22: 课后作业 -->
+        <div class="slide">
+            <h1>课后作业</h1>
+            <h2>必做题</h2>
+            <ol>
+                <li>两个数组的交集（LeetCode 349）</li>
+                <li>有效的字母异位词（LeetCode 242）</li>
+                <li>两数之和（LeetCode 1）</li>
+            </ol>
+
+            <h2>选做题</h2>
+            <ol>
+                <li>前K个高频元素（LeetCode 347）</li>
+                <li>字母异位词分组（LeetCode 49）</li>
+                <li>存在重复元素II（LeetCode 219）</li>
+            </ol>
+
+            <h2>挑战题</h2>
+            <ol>
+                <li>LRU缓存（LeetCode 146）</li>
+                <li>全O(1)的数据结构（LeetCode 432）</li>
+            </ol>
+        </div>
+
+        <!-- Slide 23: 课堂小结 -->
+        <div class="slide">
+            <h1>课堂小结</h1>
+            <h2>今天我们学习了：</h2>
+            <ul>
+                <li><strong>set</strong>：有序集合，自动去重，O(log n)查找</li>
+                <li><strong>multiset</strong>：允许重复元素的set</li>
+                <li><strong>map</strong>：键值对容器，按键排序</li>
+                <li><strong>multimap</strong>：允许键重复的map</li>
+                <li><strong>无序容器</strong>：unordered_set/map，O(1)查找</li>
+                <li><strong>迭代器</strong>：遍历和访问容器元素</li>
+            </ul>
+            <div class="note">
+                <strong>重点记忆：</strong>set/map基于红黑树，有序且查找O(log n)；unordered_set/map基于哈希表，无序且查找O(1)。
+            </div>
+        </div>
+
+        <!-- Slide 24: 下节预告 -->
+        <div class="slide">
+            <h1>下节预告</h1>
+            <div class="cover">
+                <h2>第37课：stack、queue与priority_queue</h2>
+                <p style="margin-top: 50px; font-size: 1.3em; line-height: 2;">
+                    下节课我们将学习：<br>
+                    • stack栈（后进先出）<br>
+                    • queue队列（先进先出）<br>
+                    • deque双端队列<br>
+                    • priority_queue优先队列（堆）
+                </p>
+            </div>
+        </div>
+
+        <!-- Slide 25: Q&A -->
+        <div class="slide">
+            <h1>Q&A 答疑环节</h1>
+            <div class="cover">
+                <h2>常见问题</h2>
+                <div style="text-align: left; margin-top: 50px; font-size: 1.2em; line-height: 2;">
+                    <p><strong>Q1：什么时候用set，什么时候用unordered_set？</strong></p>
+                    <p>A：需要有序或范围查询用set，只需快速查找存在性用unordered_set。</p>
+
+                    <p><strong>Q2：map的[]和find有什么区别？</strong></p>
+                    <p>A：[]会自动创建不存在的键，find只查找不创建。</p>
+
+                    <p><strong>Q3：什么时候用multiset/multimap？</strong></p>
+                    <p>A：当需要存储重复元素或重复键时使用。</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 26: 结束页 -->
+        <div class="slide">
+            <div class="cover">
+                <h1>感谢学习！</h1>
+                <p style="margin-top: 50px; font-size: 1.5em;">
+                    set和map是非常常用的容器<br>
+                    多练习统计和查找问题<br>
+                    我们下节课再见！
+                </p>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="navigation">
+            <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">上一页</button>
+            <span class="page-number">
+                <span id="currentSlide">1</span> / <span id="totalSlides">26</span>
+            </span>
+            <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">下一页</button>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+
+        document.getElementById('totalSlides').textContent = totalSlides;
+
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + totalSlides) % totalSlides;
+            slides[currentSlide].classList.add('active');
+
+            document.getElementById('currentSlide').textContent = currentSlide + 1;
+
+            document.getElementById('prevBtn').disabled = currentSlide === 0;
+            document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+        }
+
+        function changeSlide(direction) {
+            showSlide(currentSlide + direction);
+        }
+
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'ArrowLeft') {
+                if (currentSlide > 0) changeSlide(-1);
+            } else if (event.key === 'ArrowRight') {
+                if (currentSlide < totalSlides - 1) changeSlide(1);
+            }
+        });
+
+        function toggleCode(btn) {
+            const codeBlock = btn.nextElementSibling;
+            if (codeBlock.style.display === 'none') {
+                codeBlock.style.display = 'block';
+                btn.textContent = '隐藏代码 ▲';
+            } else {
+                codeBlock.style.display = 'none';
+                btn.textContent = '显示代码 ▼';
+            }
+        }
+
+        showSlide(0);
+    </script>
+</body>
+</html>

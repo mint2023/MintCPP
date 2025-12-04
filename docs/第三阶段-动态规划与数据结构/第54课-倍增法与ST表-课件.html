@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>新课程-倍增法与ST表-课件</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .slide-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 1000px;
+            min-height: 600px;
+            padding: 60px;
+            position: relative;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .slide {
+            display: none;
+        }
+
+        .slide.active {
+            display: block;
+            animation: slideIn 0.5s;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        h2 {
+            color: #764ba2;
+            font-size: 2em;
+            margin-bottom: 25px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        h3 {
+            color: #667eea;
+            font-size: 1.5em;
+            margin: 25px 0 15px 0;
+        }
+
+        p {
+            line-height: 1.8;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+            color: #333;
+        }
+
+        ul {
+            margin: 20px 0;
+            padding-left: 30px;
+        }
+
+        li {
+            margin: 12px 0;
+            line-height: 1.8;
+            font-size: 1.1em;
+            color: #444;
+        }
+
+        .problem-desc {
+            background: #f0f4ff;
+            padding: 20px;
+            border-left: 5px solid #667eea;
+            margin: 20px 0;
+            border-radius: 5px;
+            font-size: 1.05em;
+            line-height: 1.8;
+        }
+
+        .code-example {
+            margin: 25px 0;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #e0e0e0;
+        }
+
+        .show-code-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1.05em;
+            margin: 15px 0;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .show-code-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        pre {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 0.95em;
+            line-height: 1.6;
+            margin: 15px 0;
+        }
+
+        code {
+            font-family: 'Consolas', 'Monaco', monospace;
+        }
+
+        .navigation {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .nav-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .page-indicator {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            background: rgba(102, 126, 234, 0.1);
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+            background: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        th {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-size: 1.05em;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .highlight {
+            background: linear-gradient(120deg, #fef08a 0%, #fde047 100%);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .center-title {
+            text-align: center;
+            margin-top: 150px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            font-size: 1.3em;
+            margin-top: 20px;
+        }
+
+        .visual-box {
+            background: #f0f4ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border: 2px dashed #667eea;
+        }
+
+        .formula {
+            background: #fff3cd;
+            padding: 15px;
+            border-left: 4px solid #ffc107;
+            margin: 20px 0;
+            font-family: 'Consolas', monospace;
+            font-size: 1.1em;
+        }
+
+        .note {
+            background: #d1ecf1;
+            border-left: 4px solid #17a2b8;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .important {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="slide-container">
+        <div class="page-indicator">
+            <span id="currentSlide">1</span> / <span id="totalSlides">25</span>
+        </div>
+
+        <!-- Slide 1: 封面 -->
+        <div class="slide active">
+            <h1 class="center-title">新课程</h1>
+            <h1 class="center-title">倍增法与ST表</h1>
+            <p class="subtitle">Binary Lifting & Sparse Table</p>
+            <p class="subtitle" style="margin-top: 50px;">CSP-J 第三阶段 · 高级数据结构</p>
+        </div>
+
+        <!-- Slide 2: 课程目标 -->
+        <div class="slide">
+            <h2>课程目标</h2>
+            <ul>
+                <li><strong>理解倍增思想</strong>：掌握将问题分解为2的幂次的核心思想</li>
+                <li><strong>掌握ST表</strong>：学会构建Sparse Table并进行O(1)区间查询</li>
+                <li><strong>解决RMQ问题</strong>：区间最值查询（Range Minimum/Maximum Query）</li>
+                <li><strong>倍增求LCA</strong>：在树上高效求解最近公共祖先</li>
+                <li><strong>复杂度分析</strong>：理解预处理O(n log n)、查询O(1)的原理</li>
+                <li><strong>算法对比</strong>：掌握ST表与线段树的区别和适用场景</li>
+            </ul>
+        </div>
+
+        <!-- Slide 3: 倍增思想引入 -->
+        <div class="slide">
+            <h2>什么是倍增思想？</h2>
+            <div class="visual-box">
+                <h3>核心思想</h3>
+                <p>将问题分解为<span class="highlight">2的幂次</span>，从而将时间复杂度从<strong>O(n)</strong>优化到<strong>O(log n)</strong></p>
+            </div>
+
+            <h3>生活中的例子</h3>
+            <ul>
+                <li><strong>跳台阶</strong>：要跳到第100级，如果每次跳1级需要100次<br>
+                    如果可以跳1、2、4、8、16、32、64级，只需7次！<br>
+                    <span class="highlight">100 = 64 + 32 + 4</span></li>
+                <li><strong>二分查找</strong>：在100万个数中查找，每次排除一半<br>
+                    只需要约20次比较就能找到！</li>
+            </ul>
+
+            <div class="note">
+                <strong>关键</strong>：100 = 1100100₂ = 64 + 32 + 4，任何数都可以分解为2的幂次之和！
+            </div>
+        </div>
+
+        <!-- Slide 4: 快速幂问题 -->
+        <div class="slide">
+            <h2>倍增思想第一课：快速幂</h2>
+            <div class="code-example">
+                <h3>问题：计算 a^n</h3>
+                <div class="problem-desc">
+                    <strong>题目描述：</strong>给定整数a和非负整数n，计算a^n的值。要求时间复杂度为O(log n)。<br><br>
+                    <strong>示例：</strong><br>
+                    输入：a = 2, n = 10<br>
+                    输出：1024<br><br>
+                    <strong>思路：</strong>将指数n转换为二进制，例如10 = 1010₂ = 8 + 2<br>
+                    所以 2^10 = 2^8 × 2^2 = 256 × 4 = 1024
+                </div>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre style="display: none;"><code>// 快速幂算法
+long long quick_power(long long a, int n) {
+    long long result = 1;
+    long long base = a;
+
+    while (n > 0) {
+        // 如果当前二进制位为1，乘上对应的base
+        if (n & 1) {  // 等价于 n % 2 == 1
+            result *= base;
+        }
+        // base每次平方：a -> a^2 -> a^4 -> a^8 ...
+        base *= base;
+        // 右移一位，处理下一个二进制位
+        n >>= 1;  // 等价于 n /= 2
+    }
+
+    return result;
+}</code></pre>
+            </div>
+
+            <div class="important">
+                <strong>复杂度对比：</strong><br>
+                朴素算法：O(n) - 计算2^1000000需要100万次乘法<br>
+                快速幂：O(log n) - 计算2^1000000只需20次乘法！
+            </div>
+        </div>
+
+        <!-- Slide 5: 快速幂演示 -->
+        <div class="slide">
+            <h2>快速幂演示：计算 2^10</h2>
+            <div class="visual-box">
+                <p><strong>步骤1：</strong>将10转换为二进制：10 = 1010₂</p>
+                <table>
+                    <tr>
+                        <th>循环次数</th>
+                        <th>n (二进制)</th>
+                        <th>最低位</th>
+                        <th>base</th>
+                        <th>result</th>
+                    </tr>
+                    <tr>
+                        <td>初始</td>
+                        <td>1010</td>
+                        <td>-</td>
+                        <td>2</td>
+                        <td>1</td>
+                    </tr>
+                    <tr>
+                        <td>1</td>
+                        <td>1010</td>
+                        <td>0</td>
+                        <td>2² = 4</td>
+                        <td>1</td>
+                    </tr>
+                    <tr>
+                        <td>2</td>
+                        <td>101</td>
+                        <td>1</td>
+                        <td>4² = 16</td>
+                        <td>1 × 4 = 4</td>
+                    </tr>
+                    <tr>
+                        <td>3</td>
+                        <td>10</td>
+                        <td>0</td>
+                        <td>16² = 256</td>
+                        <td>4</td>
+                    </tr>
+                    <tr>
+                        <td>4</td>
+                        <td>1</td>
+                        <td>1</td>
+                        <td>256² = 65536</td>
+                        <td>4 × 256 = 1024</td>
+                    </tr>
+                </table>
+            </div>
+            <p style="text-align: center; font-size: 1.3em; margin-top: 30px;">
+                <span class="highlight">2^10 = 2^2 × 2^8 = 4 × 256 = 1024</span>
+            </p>
+        </div>
+
+        <!-- Slide 6: ST表引入 -->
+        <div class="slide">
+            <h2>ST表（Sparse Table）</h2>
+            <h3>什么是ST表？</h3>
+            <p>ST表是一种数据结构，专门用于解决<strong>静态区间查询</strong>问题（数据不修改）</p>
+
+            <h3>适用场景</h3>
+            <ul>
+                <li><strong>RMQ问题</strong>：区间最小值/最大值查询</li>
+                <li><strong>区间GCD</strong>：查询区间最大公约数</li>
+                <li><strong>区间按位与/或</strong>：查询区间按位运算结果</li>
+                <li><strong>共同点</strong>：满足"可重复贡献"的操作（幂等性）</li>
+            </ul>
+
+            <div class="note">
+                <strong>幂等性：</strong>min(x, x) = x，max(x, x) = x，gcd(x, x) = x<br>
+                即使某些元素被计算多次，也不影响结果
+            </div>
+
+            <div class="important">
+                <strong>限制：</strong>ST表只适用于<strong>静态数据</strong>（不支持修改）<br>
+                如果需要修改数据，必须使用线段树！
+            </div>
+        </div>
+
+        <!-- Slide 7: ST表的定义 -->
+        <div class="slide">
+            <h2>ST表的数据结构</h2>
+            <div class="formula">
+                st[i][j] 表示从位置i开始，长度为2^j的区间的最值
+            </div>
+
+            <h3>示例理解</h3>
+            <p>对于数组 a = [3, 1, 4, 1, 5, 9, 2, 6]</p>
+            <ul>
+                <li><strong>st[0][0]</strong>：从0开始，长度2^0=1，即区间[0,0]，值为3</li>
+                <li><strong>st[0][1]</strong>：从0开始，长度2^1=2，即区间[0,1]，值为min(3,1)=1</li>
+                <li><strong>st[0][2]</strong>：从0开始，长度2^2=4，即区间[0,3]，值为min(3,1,4,1)=1</li>
+                <li><strong>st[3][2]</strong>：从3开始，长度2^2=4，即区间[3,6]，值为min(1,5,9,2)=1</li>
+            </ul>
+
+            <div class="visual-box">
+                <p><strong>关键思想：</strong>预处理所有<span class="highlight">长度为2的幂次</span>的区间信息<br>
+                查询时用两个预处理好的区间覆盖查询区间</p>
+            </div>
+        </div>
+
+        <!-- Slide 8: ST表的构建 -->
+        <div class="slide">
+            <h2>ST表的构建：动态规划</h2>
+            <div class="formula">
+                st[i][0] = a[i]  // 长度为1的区间<br><br>
+                st[i][j] = min(st[i][j-1], st[i + 2^(j-1)][j-1])
+            </div>
+
+            <h3>状态转移理解</h3>
+            <p>长度为2^j的区间可以分成两个长度为2^(j-1)的区间：</p>
+            <ul>
+                <li><strong>左半部分：</strong>st[i][j-1]，从i开始，长度2^(j-1)</li>
+                <li><strong>右半部分：</strong>st[i + 2^(j-1)][j-1]，从i+2^(j-1)开始，长度2^(j-1)</li>
+            </ul>
+
+            <div class="visual-box">
+                <p><strong>例子：</strong>st[0][2]表示区间[0,3]，长度4</p>
+                <p>可以分解为：</p>
+                <p>• st[0][1]：区间[0,1]，长度2</p>
+                <p>• st[2][1]：区间[2,3]，长度2</p>
+                <p>因此：st[0][2] = min(st[0][1], st[2][1])</p>
+            </div>
+        </div>
+
+        <!-- Slide 9: ST表构建代码 -->
+        <div class="slide">
+            <h2>ST表构建：完整代码</h2>
+            <div class="code-example">
+                <h3>问题：构建ST表支持RMQ查询</h3>
+                <div class="problem-desc">
+                    <strong>题目描述：</strong>给定一个长度为n的数组a[]，构建ST表以支持快速查询任意区间[l, r]的最小值。<br><br>
+                    <strong>示例：</strong><br>
+                    输入数组：[3, 1, 4, 1, 5, 9, 2, 6]<br>
+                    查询[2, 5]：应返回1（区间内最小值）<br>
+                    查询[4, 7]：应返回2（区间内最小值）
+                </div>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre style="display: none;"><code>const int MAXN = 100005;
+const int MAXLOG = 20;
+
+int n;
+int a[MAXN];
+int st[MAXN][MAXLOG];  // ST表
+
+// 构建ST表
+void build_st() {
+    // 初始化：长度为1的区间
+    for (int i = 0; i < n; i++) {
+        st[i][0] = a[i];
+    }
+
+    // 动态规划：从小区间到大区间
+    for (int j = 1; (1 << j) <= n; j++) {
+        for (int i = 0; i + (1 << j) - 1 < n; i++) {
+            // 状态转移
+            st[i][j] = min(st[i][j-1], st[i + (1 << (j-1))][j-1]);
+        }
+    }
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 10: RMQ查询原理 -->
+        <div class="slide">
+            <h2>RMQ查询：O(1)时间复杂度</h2>
+            <h3>核心思想：区间覆盖</h3>
+            <p>用两个长度为2^k的<strong>重叠区间</strong>覆盖查询区间[l, r]</p>
+
+            <div class="formula">
+                len = r - l + 1<br>
+                k = log₂(len)<br><br>
+                query(l, r) = min(st[l][k], st[r - 2^k + 1][k])
+            </div>
+
+            <h3>为什么可以重叠？</h3>
+            <ul>
+                <li>最小值操作满足<strong>幂等性</strong>：min(x, x) = x</li>
+                <li>即使某些元素被计算两次，不影响结果</li>
+                <li>同理适用于：max、gcd、按位与、按位或</li>
+            </ul>
+
+            <div class="important">
+                <strong>不能用于求和！</strong><br>
+                加法不满足幂等性：sum(x, x) = 2x ≠ x<br>
+                如果区间有重叠，求和会出错！
+            </div>
+        </div>
+
+        <!-- Slide 11: RMQ查询可视化 -->
+        <div class="slide">
+            <h2>RMQ查询可视化示例</h2>
+            <div class="visual-box">
+                <p><strong>数组：</strong>[3, 1, 4, 1, 5, 9, 2, 6]</p>
+                <p><strong>索引：</strong> 0  1  2  3  4  5  6  7</p>
+                <br>
+                <p><strong>查询区间[2, 6]：</strong></p>
+                <p>• len = 6 - 2 + 1 = 5</p>
+                <p>• k = log₂(5) = 2（向下取整），2^2 = 4</p>
+                <p>• 左区间：[2, 5]，长度4</p>
+                <p>• 右区间：[3, 6]，长度4</p>
+                <br>
+                <pre style="background: white; color: #333; border: 2px solid #667eea;">
+数组：[3, 1, 4, 1, 5, 9, 2, 6]
+索引： 0  1  2  3  4  5  6  7
+
+左区间：      [4, 1, 5, 9]
+右区间：         [1, 5, 9, 2]
+并集：        [4, 1, 5, 9, 2]  完整覆盖[2,6]
+
+st[2][2] = min(4,1,5,9) = 1
+st[3][2] = min(1,5,9,2) = 1
+结果 = min(1, 1) = 1
+                </pre>
+            </div>
+        </div>
+
+        <!-- Slide 12: RMQ查询代码 -->
+        <div class="slide">
+            <h2>RMQ查询：完整代码</h2>
+            <div class="code-example">
+                <h3>区间最小值查询实现</h3>
+                <div class="problem-desc">
+                    <strong>功能：</strong>查询区间[l, r]的最小值，时间复杂度O(1)<br><br>
+                    <strong>关键：</strong>计算k = log₂(区间长度)，用两个长度为2^k的区间覆盖
+                </div>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre style="display: none;"><code>// 查询区间[l, r]的最小值
+int query(int l, int r) {
+    // 计算区间长度
+    int len = r - l + 1;
+
+    // 计算最大的k，使得2^k <= len
+    int k = log2(len);  // 或使用：__builtin_clz(1) - __builtin_clz(len)
+
+    // 用两个长度为2^k的区间覆盖[l, r]
+    // 左区间：[l, l+2^k-1]
+    // 右区间：[r-2^k+1, r]
+    return min(st[l][k], st[r - (1 << k) + 1][k]);
+}
+
+// 完整使用示例
+int main() {
+    cin >> n;
+    for (int i = 0; i < n; i++) {
+        cin >> a[i];
+    }
+
+    build_st();  // 构建ST表
+
+    int q;
+    cin >> q;
+    while (q--) {
+        int l, r;
+        cin >> l >> r;
+        cout << query(l, r) << endl;  // O(1)查询
+    }
+    return 0;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 13: 倍增LCA引入 -->
+        <div class="slide">
+            <h2>倍增法在树上的应用：求LCA</h2>
+            <h3>什么是LCA？</h3>
+            <p><strong>LCA（Lowest Common Ancestor）</strong>：最近公共祖先</p>
+            <p>是指树上两个节点的最近的共同祖先节点</p>
+
+            <div class="visual-box">
+                <pre style="background: white; color: #333; border: 2px solid #667eea;">
+树结构示例：
+        1
+       / \
+      2   3
+     / \   \
+    4   5   6
+       /
+      7
+
+LCA(4, 7) = 2
+LCA(4, 6) = 1
+LCA(5, 7) = 5
+LCA(2, 3) = 1
+                </pre>
+            </div>
+
+            <h3>应用场景</h3>
+            <ul>
+                <li>树上两点距离计算</li>
+                <li>树上路径查询</li>
+                <li>族谱关系判断</li>
+            </ul>
+        </div>
+
+        <!-- Slide 14: 倍增LCA原理 -->
+        <div class="slide">
+            <h2>倍增LCA：核心思想</h2>
+            <div class="formula">
+                fa[i][j] 表示节点i向上跳2^j步后到达的祖先
+            </div>
+
+            <h3>状态转移</h3>
+            <div class="formula">
+                fa[i][0] = parent[i]  // 向上跳1步，就是父节点<br><br>
+                fa[i][j] = fa[fa[i][j-1]][j-1]  // 向上跳2^j步 = 先跳2^(j-1)步，再跳2^(j-1)步
+            </div>
+
+            <h3>查询步骤</h3>
+            <ol>
+                <li><strong>步骤1：</strong>让两个节点跳到同一深度（用倍增快速跳）</li>
+                <li><strong>步骤2：</strong>如果两节点相同，直接返回</li>
+                <li><strong>步骤3：</strong>同时向上跳，找到LCA的下一层（倍增跳跃）</li>
+                <li><strong>步骤4：</strong>返回父节点，即为LCA</li>
+            </ol>
+        </div>
+
+        <!-- Slide 15: 倍增LCA代码（1） -->
+        <div class="slide">
+            <h2>倍增LCA：预处理</h2>
+            <div class="code-example">
+                <h3>构建倍增数组</h3>
+                <div class="problem-desc">
+                    <strong>目标：</strong>预处理fa[i][j]数组，fa[i][j]表示节点i向上跳2^j步的祖先<br><br>
+                    <strong>同时处理：</strong>每个节点的深度depth[i]
+                </div>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre style="display: none;"><code>const int MAXN = 100005;
+const int MAXLOG = 20;
+
+int n, q;
+vector&lt;int&gt; tree[MAXN];  // 邻接表存树
+int depth[MAXN];         // 深度
+int fa[MAXN][MAXLOG];    // fa[i][j]：i向上跳2^j步的祖先
+
+// DFS预处理深度和直接父节点
+void dfs(int u, int parent) {
+    depth[u] = depth[parent] + 1;
+    fa[u][0] = parent;  // 向上跳1步
+
+    for (int v : tree[u]) {
+        if (v != parent) {
+            dfs(v, u);
+        }
+    }
+}
+
+// 倍增预处理
+void build_lca() {
+    dfs(1, 0);  // 从根节点开始DFS
+
+    // 倍增预处理fa数组
+    for (int j = 1; j < MAXLOG; j++) {
+        for (int i = 1; i <= n; i++) {
+            if (fa[i][j-1] != 0) {
+                fa[i][j] = fa[fa[i][j-1]][j-1];
+            }
+        }
+    }
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 16: 倍增LCA代码（2） -->
+        <div class="slide">
+            <h2>倍增LCA：查询</h2>
+            <div class="code-example">
+                <h3>查询两个节点的LCA</h3>
+                <div class="problem-desc">
+                    <strong>步骤：</strong><br>
+                    1. 让深度大的节点向上跳到与另一节点同深度<br>
+                    2. 同时向上跳，直到找到LCA
+                </div>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre style="display: none;"><code>// 查询LCA
+int lca(int u, int v) {
+    // 保证u的深度不小于v
+    if (depth[u] < depth[v]) {
+        swap(u, v);
+    }
+
+    // 1. 让u和v跳到同一深度
+    int diff = depth[u] - depth[v];
+    for (int i = 0; i < MAXLOG; i++) {
+        if ((diff >> i) & 1) {  // 如果diff的第i位是1
+            u = fa[u][i];
+        }
+    }
+
+    // 如果u和v已经相同，直接返回
+    if (u == v) {
+        return u;
+    }
+
+    // 2. 同时向上跳，找到LCA的下一层
+    for (int i = MAXLOG - 1; i >= 0; i--) {
+        if (fa[u][i] != fa[v][i]) {
+            u = fa[u][i];
+            v = fa[v][i];
+        }
+    }
+
+    // 此时u和v的父节点就是LCA
+    return fa[u][0];
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 17: 倍增LCA示例 -->
+        <div class="slide">
+            <h2>倍增LCA查询示例</h2>
+            <div class="visual-box">
+                <pre style="background: white; color: #333; border: 2px solid #667eea;">
+树结构：            depth数组：
+        1           1: depth=1
+       / \          2: depth=2
+      2   3         3: depth=2
+     / \   \        4: depth=3
+    4   5   6       5: depth=3
+       /            6: depth=3
+      7             7: depth=4
+
+查询 LCA(4, 7)：
+1. depth[4]=3, depth[7]=4，让7向上跳1步到5
+2. 现在4和5同深度
+3. 尝试跳4步：fa[4][2]≠fa[5][2]（不相同，不能跳）
+4. 尝试跳2步：fa[4][1]≠fa[5][1]（不相同，不能跳）
+5. 尝试跳1步：fa[4][0]≠fa[5][0]（4→2, 5→2，相同！）
+6. 不跳，此时4和5的父节点都是2
+7. 返回 fa[4][0] = 2
+                </pre>
+            </div>
+        </div>
+
+        <!-- Slide 18: 时间复杂度分析 -->
+        <div class="slide">
+            <h2>时间复杂度分析</h2>
+            <table>
+                <tr>
+                    <th>算法/数据结构</th>
+                    <th>预处理</th>
+                    <th>查询</th>
+                    <th>修改</th>
+                    <th>空间</th>
+                </tr>
+                <tr>
+                    <td><strong>ST表</strong></td>
+                    <td>O(n log n)</td>
+                    <td><span class="highlight">O(1)</span></td>
+                    <td>✗</td>
+                    <td>O(n log n)</td>
+                </tr>
+                <tr>
+                    <td><strong>线段树</strong></td>
+                    <td>O(n)</td>
+                    <td>O(log n)</td>
+                    <td>O(log n)</td>
+                    <td>O(n)</td>
+                </tr>
+                <tr>
+                    <td><strong>倍增LCA</strong></td>
+                    <td>O(n log n)</td>
+                    <td>O(log n)</td>
+                    <td>-</td>
+                    <td>O(n log n)</td>
+                </tr>
+                <tr>
+                    <td><strong>朴素LCA</strong></td>
+                    <td>O(n)</td>
+                    <td>O(n)</td>
+                    <td>-</td>
+                    <td>O(n)</td>
+                </tr>
+            </table>
+
+            <div class="note">
+                <strong>关键优势：</strong><br>
+                • ST表：查询O(1)，适合大量查询的静态数据<br>
+                • 倍增LCA：查询O(log n)，比朴素算法快得多
+            </div>
+        </div>
+
+        <!-- Slide 19: ST表与线段树对比 -->
+        <div class="slide">
+            <h2>ST表 vs 线段树</h2>
+            <table>
+                <tr>
+                    <th>特性</th>
+                    <th>ST表</th>
+                    <th>线段树</th>
+                </tr>
+                <tr>
+                    <td>预处理时间</td>
+                    <td>O(n log n)</td>
+                    <td><span class="highlight">O(n)</span></td>
+                </tr>
+                <tr>
+                    <td>查询时间</td>
+                    <td><span class="highlight">O(1)</span></td>
+                    <td>O(log n)</td>
+                </tr>
+                <tr>
+                    <td>修改时间</td>
+                    <td>✗ 不支持</td>
+                    <td>O(log n)</td>
+                </tr>
+                <tr>
+                    <td>空间复杂度</td>
+                    <td>O(n log n)</td>
+                    <td><span class="highlight">O(n)</span></td>
+                </tr>
+                <tr>
+                    <td>适用场景</td>
+                    <td>静态区间查询</td>
+                    <td>动态区间查询和修改</td>
+                </tr>
+                <tr>
+                    <td>支持操作</td>
+                    <td>满足幂等性的操作</td>
+                    <td>任何可合并操作</td>
+                </tr>
+                <tr>
+                    <td>实现难度</td>
+                    <td><span class="highlight">简单</span></td>
+                    <td>中等</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Slide 20: 选择建议 -->
+        <div class="slide">
+            <h2>何时使用ST表？何时使用线段树？</h2>
+            <h3>使用ST表的场景</h3>
+            <ul>
+                <li>✅ 数据<strong>不需要修改</strong>（静态数据）</li>
+                <li>✅ 查询次数<strong>非常多</strong>（需要O(1)查询）</li>
+                <li>✅ 查询操作满足<strong>幂等性</strong>（min, max, gcd, AND, OR）</li>
+                <li>✅ 预处理时间可以接受（O(n log n)）</li>
+            </ul>
+
+            <h3>使用线段树的场景</h3>
+            <ul>
+                <li>✅ 需要<strong>修改数据</strong>（动态数据）</li>
+                <li>✅ 空间受限（只有O(n)空间）</li>
+                <li>✅ 需要区间修改操作</li>
+                <li>✅ 查询操作不满足幂等性（如求和、求积）</li>
+            </ul>
+
+            <div class="important">
+                <strong>简单判断：</strong>如果数据不修改，优先ST表；需要修改必须线段树！
+            </div>
+        </div>
+
+        <!-- Slide 21: 课堂练习 -->
+        <div class="slide">
+            <h2>课堂练习</h2>
+            <div class="code-example">
+                <h3>练习1：实现区间最大值查询</h3>
+                <div class="problem-desc">
+                    <strong>题目：</strong>给定一个长度为n的数组，支持q次查询，每次查询区间[l, r]的最大值。<br><br>
+                    <strong>要求：</strong>使用ST表实现，单次查询时间复杂度O(1)<br><br>
+                    <strong>提示：</strong>只需将构建和查询中的min改为max即可
+                </div>
+            </div>
+
+            <div class="code-example">
+                <h3>练习2：同时查询最小值和最大值</h3>
+                <div class="problem-desc">
+                    <strong>题目：</strong>给定一个长度为n的数组，支持查询区间[l, r]的最小值和最大值。<br><br>
+                    <strong>要求：</strong>构建两个ST表，分别维护最小值和最大值<br><br>
+                    <strong>提示：</strong>声明st_min和st_max两个数组
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 22: 课堂小结 -->
+        <div class="slide">
+            <h2>课堂小结</h2>
+            <h3>核心知识点</h3>
+            <ul>
+                <li><strong>倍增思想：</strong>将问题分解为2的幂次，优化到O(log n)</li>
+                <li><strong>快速幂：</strong>倍增思想的入门应用，计算a^n</li>
+                <li><strong>ST表：</strong>预处理O(n log n)，查询O(1)的静态区间查询</li>
+                <li><strong>RMQ问题：</strong>区间最值查询，ST表的经典应用</li>
+                <li><strong>倍增LCA：</strong>树上求最近公共祖先，查询O(log n)</li>
+            </ul>
+
+            <h3>关键公式</h3>
+            <div class="formula">
+                ST表：st[i][j] = min(st[i][j-1], st[i+2^(j-1)][j-1])<br>
+                查询：query(l,r) = min(st[l][k], st[r-2^k+1][k])<br>
+                LCA：fa[i][j] = fa[fa[i][j-1]][j-1]
+            </div>
+        </div>
+
+        <!-- Slide 23: 课后作业 -->
+        <div class="slide">
+            <h2>课后作业</h2>
+            <h3>必做题</h3>
+            <ol>
+                <li><strong>P3865：【模板】ST表</strong><br>
+                    链接：https://www.luogu.com.cn/problem/P3865<br>
+                    难度：普及+/提高 | 知识点：ST表基础</li>
+
+                <li><strong>P1226：【模板】快速幂</strong><br>
+                    链接：https://www.luogu.com.cn/problem/P1226<br>
+                    难度：普及- | 知识点：快速幂、倍增思想</li>
+
+                <li><strong>P3379：【模板】最近公共祖先（LCA）</strong><br>
+                    链接：https://www.luogu.com.cn/problem/P3379<br>
+                    难度：提高+/省选- | 知识点：倍增LCA</li>
+            </ol>
+
+            <h3>选做题</h3>
+            <ol>
+                <li><strong>P2880：[USACO07JAN] Balanced Lineup G</strong><br>
+                    难度：普及+/提高 | 知识点：同时维护最大值和最小值</li>
+            </ol>
+        </div>
+
+        <!-- Slide 24: Q&A -->
+        <div class="slide">
+            <h2>Q & A 答疑环节</h2>
+            <h3>常见问题</h3>
+            <ul>
+                <li><strong>Q1：为什么ST表不能用于求和？</strong><br>
+                    A：求和不满足幂等性，区间重叠会导致重复计算</li>
+
+                <li><strong>Q2：ST表和线段树哪个更好？</strong><br>
+                    A：各有优势。静态数据用ST表（查询快），动态数据用线段树</li>
+
+                <li><strong>Q3：倍增LCA中为什么要从大到小尝试跳跃？</strong><br>
+                    A：确保最后停在LCA的下一层，从大到小可以快速逼近</li>
+
+                <li><strong>Q4：log2函数会不会很慢？</strong><br>
+                    A：可以用位运算优化：__builtin_clz(1) - __builtin_clz(len)</li>
+            </ul>
+        </div>
+
+        <!-- Slide 25: 结束页 -->
+        <div class="slide">
+            <h1 class="center-title" style="margin-top: 100px;">掌握倍增思想</h1>
+            <h1 class="center-title">优化算法效率</h1>
+            <p class="subtitle" style="margin-top: 80px;">感谢学习！</p>
+            <p class="subtitle">继续加油，攻克更多算法难题！</p>
+            <div class="note" style="margin-top: 60px;">
+                <strong>下节预告：</strong>树状数组（Fenwick Tree）<br>
+                另一种高效的数据结构，支持单点修改和区间查询
+            </div>
+        </div>
+
+        <!-- 导航按钮 -->
+        <div class="navigation">
+            <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">◀ 上一页</button>
+            <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">下一页 ▶</button>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+
+        document.getElementById('totalSlides').textContent = totalSlides;
+
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + totalSlides) % totalSlides;
+            slides[currentSlide].classList.add('active');
+
+            document.getElementById('currentSlide').textContent = currentSlide + 1;
+
+            // 更新按钮状态
+            document.getElementById('prevBtn').disabled = currentSlide === 0;
+            document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+        }
+
+        function changeSlide(direction) {
+            showSlide(currentSlide + direction);
+        }
+
+        // 键盘事件
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'ArrowLeft') {
+                changeSlide(-1);
+            } else if (event.key === 'ArrowRight') {
+                changeSlide(1);
+            }
+        });
+
+        // 代码显示/隐藏
+        function toggleCode(btn) {
+            const codeBlock = btn.nextElementSibling;
+            if (codeBlock.style.display === 'none') {
+                codeBlock.style.display = 'block';
+                btn.textContent = '隐藏代码 ▲';
+            } else {
+                codeBlock.style.display = 'none';
+                btn.textContent = '显示代码 ▼';
+            }
+        }
+
+        // 初始化
+        showSlide(0);
+    </script>
+</body>
+</html>

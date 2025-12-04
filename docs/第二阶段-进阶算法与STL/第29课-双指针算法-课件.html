@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第29课 - 双指针算法</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .slide {
+            display: none;
+            padding: 60px;
+            min-height: 600px;
+            animation: fadeIn 0.5s;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        h2 {
+            color: #764ba2;
+            font-size: 2em;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        h3 {
+            color: #667eea;
+            font-size: 1.5em;
+            margin: 25px 0 15px 0;
+        }
+
+        .objectives {
+            background: #f0f4ff;
+            padding: 25px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .objectives ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .objectives li {
+            padding: 10px 0;
+            padding-left: 30px;
+            position: relative;
+            font-size: 1.1em;
+            line-height: 1.6;
+        }
+
+        .objectives li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #667eea;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .code-example {
+            margin: 20px 0;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 5px solid #667eea;
+        }
+
+        .problem-desc {
+            background: #f0f4ff;
+            padding: 15px;
+            border-left: 4px solid #667eea;
+            margin: 10px 0;
+            line-height: 1.6;
+        }
+
+        .show-code-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            margin: 10px 0;
+            transition: background 0.3s;
+        }
+
+        .show-code-btn:hover {
+            background: #764ba2;
+        }
+
+        pre {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            line-height: 1.5;
+            margin: 10px 0;
+        }
+
+        code {
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.95em;
+        }
+
+        .content-box {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border-left: 5px solid #764ba2;
+        }
+
+        .highlight {
+            background: #fff3cd;
+            padding: 15px;
+            border-left: 4px solid #ffc107;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+            font-weight: bold;
+        }
+
+        tr:hover {
+            background: #f5f5f5;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 60px;
+            background: #f8f9fa;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .nav-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background 0.3s;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            background: #764ba2;
+        }
+
+        .nav-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .page-number {
+            color: #667eea;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .practice-box {
+            background: #e8f5e9;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border-left: 5px solid #4caf50;
+        }
+
+        .practice-box h3 {
+            color: #2e7d32;
+        }
+
+        ul {
+            margin-left: 20px;
+            line-height: 1.8;
+        }
+
+        .ascii-diagram {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            white-space: pre;
+            overflow-x: auto;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Slide 1: 封面 -->
+        <div class="slide active">
+            <h1 style="margin-top: 100px; font-size: 3em;">第29课</h1>
+            <h1 style="font-size: 2.5em; margin-top: 20px;">双指针算法</h1>
+            <p style="text-align: center; font-size: 1.3em; color: #666; margin-top: 50px;">
+                Two Pointers Algorithm
+            </p>
+            <p style="text-align: center; font-size: 1.1em; color: #999; margin-top: 30px;">
+                CSP-J 第二阶段 - 进阶算法与STL
+            </p>
+        </div>
+
+        <!-- Slide 2: 课程目标 -->
+        <div class="slide">
+            <h2>课程目标</h2>
+            <div class="objectives">
+                <ul>
+                    <li>理解双指针算法的核心思想</li>
+                    <li>掌握对撞指针的应用</li>
+                    <li>掌握快慢指针的应用</li>
+                    <li>掌握滑动窗口技巧</li>
+                    <li>能够识别双指针问题</li>
+                    <li>理解双指针的优化原理</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 3: 双指针算法概述 -->
+        <div class="slide">
+            <h2>什么是双指针算法</h2>
+            <div class="content-box">
+                <h3>定义</h3>
+                <p><strong>双指针（Two Pointers）</strong>：使用两个指针在数组或序列上移动，以解决特定问题的算法技巧。</p>
+            </div>
+            <div class="highlight">
+                <h3>核心思想</h3>
+                <ul>
+                    <li>通过两个指针的协同移动</li>
+                    <li>减少不必要的重复计算</li>
+                    <li>将O(n²)优化到O(n)</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 4: 双指针的分类 -->
+        <div class="slide">
+            <h2>双指针的三大类型</h2>
+            <table>
+                <tr>
+                    <th>类型</th>
+                    <th>移动方式</th>
+                    <th>典型应用</th>
+                </tr>
+                <tr>
+                    <td><strong>对撞指针</strong></td>
+                    <td>从两端向中间移动</td>
+                    <td>有序数组查找、回文判断</td>
+                </tr>
+                <tr>
+                    <td><strong>快慢指针</strong></td>
+                    <td>不同速度移动</td>
+                    <td>链表环检测、找中点</td>
+                </tr>
+                <tr>
+                    <td><strong>滑动窗口</strong></td>
+                    <td>同向移动维护区间</td>
+                    <td>子串、子数组问题</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Slide 5: 对撞指针基本思想 -->
+        <div class="slide">
+            <h2>对撞指针 - 基本思想</h2>
+            <p style="font-size: 1.2em; margin-bottom: 20px;">两个指针分别从数组的两端开始，向中间移动，直到相遇或满足某个条件。</p>
+            <div class="ascii-diagram">[1, 2, 3, 4, 5, 6, 7, 8]
+ ↑                    ↑
+left               right
+
+根据条件移动左指针或右指针</div>
+            <div class="highlight">
+                <strong>应用场景：</strong>有序数组的查找问题、反转、回文判断
+            </div>
+        </div>
+
+        <!-- Slide 6: 对撞指针例题1 - 两数之和 -->
+        <div class="slide">
+            <h2>对撞指针 - 例题</h2>
+            <div class="code-example">
+                <h3>例题1：两数之和（有序数组）</h3>
+                <p class="problem-desc">
+                    <strong>题目：</strong>在有序数组中找两个数，使它们的和等于target。返回这两个数的索引。<br>
+                    <strong>输入：</strong>arr = [1, 2, 3, 4, 5, 6, 7], target = 9<br>
+                    <strong>输出：</strong>(2, 5) 表示 arr[2] + arr[5] = 3 + 6 = 9<br>
+                    <strong>思路：</strong>利用数组有序的特性，使用对撞指针从两端向中间搜索。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>// 返回两个数的索引
+pair&lt;int, int&gt; twoSum(int arr[], int n, int target) {
+    int left = 0, right = n - 1;
+
+    while (left &lt; right) {
+        int sum = arr[left] + arr[right];
+
+        if (sum == target) {
+            return {left, right};
+        } else if (sum &lt; target) {
+            left++;   // 和太小，左指针右移
+        } else {
+            right--;  // 和太大，右指针左移
+        }
+    }
+
+    return {-1, -1};  // 未找到
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 7: 对撞指针例题2 - 三数之和 -->
+        <div class="slide">
+            <h2>对撞指针 - 进阶应用</h2>
+            <div class="code-example">
+                <h3>例题2：三数之和</h3>
+                <p class="problem-desc">
+                    <strong>题目：</strong>找出数组中所有和为0的三元组，不能包含重复的三元组。<br>
+                    <strong>输入：</strong>nums = [-1, 0, 1, 2, -1, -4]<br>
+                    <strong>输出：</strong>[[-1, -1, 2], [-1, 0, 1]]<br>
+                    <strong>思路：</strong>先排序，固定一个数，然后用对撞指针找另外两个数。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>vector&lt;vector&lt;int&gt;&gt; threeSum(vector&lt;int&gt;& nums) {
+    vector&lt;vector&lt;int&gt;&gt; result;
+    sort(nums.begin(), nums.end());  // 先排序
+
+    int n = nums.size();
+    for (int i = 0; i &lt; n - 2; i++) {
+        // 跳过重复元素
+        if (i &gt; 0 && nums[i] == nums[i - 1]) continue;
+
+        int left = i + 1, right = n - 1;
+        int target = -nums[i];
+
+        while (left &lt; right) {
+            int sum = nums[left] + nums[right];
+
+            if (sum == target) {
+                result.push_back({nums[i], nums[left], nums[right]});
+
+                // 跳过重复元素
+                while (left &lt; right && nums[left] == nums[left + 1]) left++;
+                while (left &lt; right && nums[right] == nums[right - 1]) right--;
+
+                left++;
+                right--;
+            } else if (sum &lt; target) {
+                left++;
+            } else {
+                right--;
+            }
+        }
+    }
+
+    return result;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 8: 对撞指针例题3 - 盛最多水的容器 -->
+        <div class="slide">
+            <h2>对撞指针 - 经典问题</h2>
+            <div class="code-example">
+                <h3>例题3：盛最多水的容器</h3>
+                <p class="problem-desc">
+                    <strong>题目：</strong>给定数组height，height[i]代表第i条竖线的高度。找两条线与x轴构成的容器能容纳最多的水。<br>
+                    <strong>输入：</strong>height = [1,8,6,2,5,4,8,3,7]<br>
+                    <strong>输出：</strong>49（最大面积）<br>
+                    <strong>思路：</strong>从两端开始，每次移动较短的那一边，因为容器的高度由较短边决定。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>int maxArea(vector&lt;int&gt;& height) {
+    int left = 0, right = height.size() - 1;
+    int maxWater = 0;
+
+    while (left &lt; right) {
+        // 计算当前容量
+        int h = min(height[left], height[right]);
+        int width = right - left;
+        maxWater = max(maxWater, h * width);
+
+        // 移动较短的那一边
+        if (height[left] &lt; height[right]) {
+            left++;
+        } else {
+            right--;
+        }
+    }
+
+    return maxWater;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 9: 快慢指针基本思想 -->
+        <div class="slide">
+            <h2>快慢指针 - 基本思想</h2>
+            <p style="font-size: 1.2em; margin-bottom: 20px;">两个指针以不同的速度移动，通常用于链表问题。</p>
+            <div class="content-box">
+                <h3>常见速度设置</h3>
+                <ul>
+                    <li><strong>快指针：</strong>每次移动2步</li>
+                    <li><strong>慢指针：</strong>每次移动1步</li>
+                </ul>
+            </div>
+            <div class="highlight">
+                <strong>应用场景：</strong>链表环检测、找链表中点、找倒数第K个节点
+            </div>
+        </div>
+
+        <!-- Slide 10: 快慢指针例题1 - 链表环检测 -->
+        <div class="slide">
+            <h2>快慢指针 - 例题</h2>
+            <div class="code-example">
+                <h3>例题1：链表环检测</h3>
+                <p class="problem-desc">
+                    <strong>题目：</strong>判断链表是否有环。如果有环，快慢指针最终会相遇。<br>
+                    <strong>输入：</strong>head = [3,2,0,-4]，pos = 1（表示尾节点连接到索引1的节点）<br>
+                    <strong>输出：</strong>true（链表有环）<br>
+                    <strong>思路：</strong>快指针每次走2步，慢指针每次走1步。如果有环，它们一定会相遇。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>struct ListNode {
+    int val;
+    ListNode* next;
+    ListNode(int x) : val(x), next(nullptr) {}
+};
+
+bool hasCycle(ListNode* head) {
+    if (!head || !head-&gt;next) return false;
+
+    ListNode* slow = head;
+    ListNode* fast = head;
+
+    while (fast && fast-&gt;next) {
+        slow = slow-&gt;next;       // 慢指针走1步
+        fast = fast-&gt;next-&gt;next; // 快指针走2步
+
+        if (slow == fast) {
+            return true;  // 相遇，有环
+        }
+    }
+
+    return false;  // 快指针到达末尾，无环
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 11: 快慢指针例题2 - 找链表中点 -->
+        <div class="slide">
+            <h2>快慢指针 - 找中点</h2>
+            <div class="code-example">
+                <h3>例题2：找到链表中点</h3>
+                <p class="problem-desc">
+                    <strong>题目：</strong>给定一个单链表，找到链表的中间节点。如果有两个中间节点，返回第二个。<br>
+                    <strong>输入：</strong>head = [1,2,3,4,5]<br>
+                    <strong>输出：</strong>节点3（链表的中点）<br>
+                    <strong>思路：</strong>快指针走到末尾时，慢指针正好在中点。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>ListNode* findMiddle(ListNode* head) {
+    ListNode* slow = head;
+    ListNode* fast = head;
+
+    while (fast && fast-&gt;next) {
+        slow = slow-&gt;next;
+        fast = fast-&gt;next-&gt;next;
+    }
+
+    return slow;  // slow指向中点
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 12: 滑动窗口基本思想 -->
+        <div class="slide">
+            <h2>滑动窗口 - 基本思想</h2>
+            <p style="font-size: 1.2em; margin-bottom: 20px;">维护一个窗口（区间），通过移动窗口的左右边界来解决问题。</p>
+            <div class="ascii-diagram">[a, b, c, d, e, f, g]
+    ↑     ↑
+  left  right
+
+窗口：[b, c, d]</div>
+            <div class="highlight">
+                <strong>适用场景：</strong>子串、子数组的最值、统计等问题
+            </div>
+        </div>
+
+        <!-- Slide 13: 滑动窗口模板 -->
+        <div class="slide">
+            <h2>滑动窗口 - 算法模板</h2>
+            <div class="code-example">
+                <h3>滑动窗口基本模板</h3>
+                <pre><code>int slidingWindow(int arr[], int n) {
+    int left = 0, right = 0;
+    int result = 0;
+
+    while (right &lt; n) {
+        // 扩大窗口
+        窗口加入arr[right];
+        right++;
+
+        // 当窗口满足某个条件时，收缩窗口
+        while (窗口需要收缩) {
+            // 更新结果
+            result = ...;
+
+            // 缩小窗口
+            窗口移除arr[left];
+            left++;
+        }
+    }
+
+    return result;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 14: 滑动窗口例题1 - 最长无重复子串 -->
+        <div class="slide">
+            <h2>滑动窗口 - 例题</h2>
+            <div class="code-example">
+                <h3>例题1：最长无重复子串</h3>
+                <p class="problem-desc">
+                    <strong>题目：</strong>找出字符串中最长的不含重复字符的子串长度。<br>
+                    <strong>输入：</strong>s = "abcabcbb"<br>
+                    <strong>输出：</strong>3（最长子串是"abc"）<br>
+                    <strong>思路：</strong>使用set维护窗口内的字符，遇到重复字符时收缩左边界。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>#include &lt;unordered_set&gt;
+
+int lengthOfLongestSubstring(string s) {
+    unordered_set&lt;char&gt; window;
+    int left = 0, right = 0;
+    int maxLen = 0;
+
+    while (right &lt; s.length()) {
+        // 如果窗口中已有该字符，收缩左边界
+        while (window.count(s[right])) {
+            window.erase(s[left]);
+            left++;
+        }
+
+        // 扩大窗口
+        window.insert(s[right]);
+        right++;
+
+        // 更新最大长度
+        maxLen = max(maxLen, right - left);
+    }
+
+    return maxLen;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 15: 双指针优化技巧 - 去重 -->
+        <div class="slide">
+            <h2>双指针优化技巧 - 去重</h2>
+            <div class="code-example">
+                <h3>删除有序数组中的重复项</h3>
+                <p class="problem-desc">
+                    <strong>题目：</strong>给定有序数组，原地删除重复项，返回新数组长度。<br>
+                    <strong>输入：</strong>arr = [0,0,1,1,1,2,2,3,3,4]<br>
+                    <strong>输出：</strong>5，数组前5个元素为 [0,1,2,3,4]<br>
+                    <strong>思路：</strong>慢指针指向不重复元素的末尾，快指针遍历数组。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>int removeDuplicates(int arr[], int n) {
+    if (n == 0) return 0;
+
+    int slow = 0;  // 慢指针指向不重复元素的末尾
+
+    for (int fast = 1; fast &lt; n; fast++) {
+        if (arr[fast] != arr[slow]) {
+            slow++;
+            arr[slow] = arr[fast];
+        }
+    }
+
+    return slow + 1;  // 返回新数组长度
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 16: 双指针优化技巧 - 移动零 -->
+        <div class="slide">
+            <h2>双指针优化技巧 - 移动零</h2>
+            <div class="code-example">
+                <h3>将数组中的0移到末尾</h3>
+                <p class="problem-desc">
+                    <strong>题目：</strong>给定数组，将所有0移动到数组末尾，同时保持非零元素的相对顺序。<br>
+                    <strong>输入：</strong>arr = [0,1,0,3,12]<br>
+                    <strong>输出：</strong>[1,3,12,0,0]<br>
+                    <strong>思路：</strong>慢指针指向第一个0的位置，快指针找非零元素。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>void moveZeroes(int arr[], int n) {
+    int slow = 0;  // slow指向第一个0的位置
+
+    // 将非0元素移到前面
+    for (int fast = 0; fast &lt; n; fast++) {
+        if (arr[fast] != 0) {
+            arr[slow] = arr[fast];
+            slow++;
+        }
+    }
+
+    // 将剩余位置填0
+    for (int i = slow; i &lt; n; i++) {
+        arr[i] = 0;
+    }
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 17: 双指针综合应用 - 接雨水 -->
+        <div class="slide">
+            <h2>双指针综合应用</h2>
+            <div class="code-example">
+                <h3>接雨水（困难）</h3>
+                <p class="problem-desc">
+                    <strong>题目：</strong>给定数组代表柱子高度，计算下雨后能接多少雨水。<br>
+                    <strong>输入：</strong>height = [0,1,0,2,1,0,1,3,2,1,2,1]<br>
+                    <strong>输出：</strong>6<br>
+                    <strong>思路：</strong>使用对撞指针，维护左右两侧的最大高度，计算每个位置能接的雨水量。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>int trap(vector&lt;int&gt;& height) {
+    int left = 0, right = height.size() - 1;
+    int leftMax = 0, rightMax = 0;
+    int water = 0;
+
+    while (left &lt; right) {
+        if (height[left] &lt; height[right]) {
+            if (height[left] &gt;= leftMax) {
+                leftMax = height[left];
+            } else {
+                water += leftMax - height[left];
+            }
+            left++;
+        } else {
+            if (height[right] &gt;= rightMax) {
+                rightMax = height[right];
+            } else {
+                water += rightMax - height[right];
+            }
+            right--;
+        }
+    }
+
+    return water;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 18: 时间复杂度分析 -->
+        <div class="slide">
+            <h2>时间复杂度分析</h2>
+            <div class="content-box">
+                <h3>对撞指针：O(n)</h3>
+                <p>左右指针最多各移动n次，总共O(n)</p>
+            </div>
+            <div class="content-box">
+                <h3>滑动窗口：O(n)</h3>
+                <p>虽然有嵌套循环，但left和right各最多移动n次</p>
+                <pre style="background: white; color: #333;"><code>while (right &lt; n) {      // right移动n次
+    right++;
+    while (需要收缩) {
+        left++;          // left总共移动最多n次
+    }
+}</code></pre>
+            </div>
+            <div class="highlight">
+                <strong>关键：</strong>双指针算法将暴力O(n²)优化到O(n)
+            </div>
+        </div>
+
+        <!-- Slide 19: 课堂练习 -->
+        <div class="slide">
+            <h2>课堂练习</h2>
+            <div class="practice-box">
+                <h3>练习1：两数之和II</h3>
+                <p>在有序数组中找两个数之和等于target，返回索引。</p>
+            </div>
+            <div class="practice-box">
+                <h3>练习2：快乐数</h3>
+                <p>判断一个数是否为快乐数（使用快慢指针检测环）。</p>
+            </div>
+            <div class="practice-box">
+                <h3>练习3：长度最小的子数组</h3>
+                <p>找出和 ≥ target的最短连续子数组，返回其长度。</p>
+            </div>
+        </div>
+
+        <!-- Slide 20: 课堂小结 -->
+        <div class="slide">
+            <h2>课堂小结</h2>
+            <table>
+                <tr>
+                    <th>类型</th>
+                    <th>特点</th>
+                    <th>典型应用</th>
+                </tr>
+                <tr>
+                    <td>对撞指针</td>
+                    <td>从两端向中间</td>
+                    <td>两数之和、三数之和、盛水容器</td>
+                </tr>
+                <tr>
+                    <td>快慢指针</td>
+                    <td>不同速度移动</td>
+                    <td>链表环检测、找中点、倒数第K个</td>
+                </tr>
+                <tr>
+                    <td>滑动窗口</td>
+                    <td>维护区间同向移动</td>
+                    <td>最长无重复子串、最小覆盖子串</td>
+                </tr>
+            </table>
+            <div class="highlight" style="margin-top: 30px;">
+                <strong>核心优势：</strong>将O(n²)优化到O(n)，是必须掌握的算法技巧！
+            </div>
+        </div>
+
+        <!-- Slide 21: 课后作业 -->
+        <div class="slide">
+            <h2>课后作业</h2>
+            <div class="content-box">
+                <h3>基础题</h3>
+                <ul>
+                    <li>反转字符串</li>
+                    <li>删除有序数组中的重复项</li>
+                    <li>移动零</li>
+                </ul>
+            </div>
+            <div class="content-box">
+                <h3>进阶题</h3>
+                <ul>
+                    <li>三数之和（LeetCode 15）</li>
+                    <li>环形链表（LeetCode 141）</li>
+                    <li>无重复字符的最长子串（LeetCode 3）</li>
+                </ul>
+            </div>
+            <div class="content-box">
+                <h3>挑战题</h3>
+                <ul>
+                    <li>接雨水（LeetCode 42）</li>
+                    <li>最小覆盖子串（LeetCode 76）</li>
+                    <li>滑动窗口最大值（LeetCode 239）</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 22: 下节预告 -->
+        <div class="slide">
+            <h2>下节预告</h2>
+            <div class="content-box" style="padding: 40px; text-align: center;">
+                <h3 style="color: #667eea; font-size: 2em; margin-bottom: 30px;">第30课</h3>
+                <h3 style="font-size: 1.8em; margin-bottom: 20px;">STL简介与vector</h3>
+                <p style="font-size: 1.2em; color: #666; line-height: 1.8;">
+                    下节课将学习深度优先搜索（DFS），<br>
+                    掌握递归实现、回溯法和剪枝等重要技巧。
+                </p>
+            </div>
+        </div>
+
+        <!-- Slide 23: Q&A -->
+        <div class="slide">
+            <h2>课后思考</h2>
+            <div class="content-box">
+                <h3>1. 如何判断一个问题可以用双指针解决？</h3>
+                <p style="margin: 10px 0 20px 20px; color: #666;">提示：考虑问题是否涉及有序数组、区间、链表等特征</p>
+            </div>
+            <div class="content-box">
+                <h3>2. 对撞指针和滑动窗口的区别是什么？</h3>
+                <p style="margin: 10px 0 20px 20px; color: #666;">提示：指针移动方向和应用场景</p>
+            </div>
+            <div class="content-box">
+                <h3>3. 滑动窗口的时间复杂度为什么是O(n)？</h3>
+                <p style="margin: 10px 0 20px 20px; color: #666;">提示：虽然有嵌套循环，但每个指针最多移动n次</p>
+            </div>
+            <div class="content-box">
+                <h3>4. 快慢指针为什么能检测环？</h3>
+                <p style="margin: 10px 0 20px 20px; color: #666;">提示：类比操场跑步，速度不同最终会相遇</p>
+            </div>
+        </div>
+
+        <!-- Slide 24: 结束页 -->
+        <div class="slide">
+            <h1 style="margin-top: 150px; text-align: center; color: #667eea;">谢谢大家！</h1>
+            <p style="text-align: center; font-size: 1.5em; color: #764ba2; margin-top: 50px;">
+                勤加练习，熟练掌握双指针技巧
+            </p>
+            <p style="text-align: center; font-size: 1.2em; color: #999; margin-top: 30px;">
+                Questions?
+            </p>
+        </div>
+
+        <!-- Navigation -->
+        <div class="navigation">
+            <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">上一页</button>
+            <span class="page-number"><span id="currentSlide">1</span> / <span id="totalSlides">24</span></span>
+            <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">下一页</button>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 1;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+
+        document.getElementById('totalSlides').textContent = totalSlides;
+
+        function showSlide(n) {
+            slides.forEach(slide => slide.classList.remove('active'));
+            slides[n - 1].classList.add('active');
+
+            document.getElementById('currentSlide').textContent = n;
+            document.getElementById('prevBtn').disabled = (n === 1);
+            document.getElementById('nextBtn').disabled = (n === totalSlides);
+        }
+
+        function changeSlide(direction) {
+            currentSlide += direction;
+            if (currentSlide < 1) currentSlide = 1;
+            if (currentSlide > totalSlides) currentSlide = totalSlides;
+            showSlide(currentSlide);
+        }
+
+        // 键盘事件
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'ArrowLeft') {
+                changeSlide(-1);
+            } else if (event.key === 'ArrowRight') {
+                changeSlide(1);
+            }
+        });
+
+        // 代码显示/隐藏
+        function toggleCode(btn) {
+            const codeBlock = btn.nextElementSibling;
+            if (codeBlock.style.display === 'none') {
+                codeBlock.style.display = 'block';
+                btn.textContent = '隐藏代码 ▲';
+            } else {
+                codeBlock.style.display = 'none';
+                btn.textContent = '显示代码 ▼';
+            }
+        }
+
+        // 初始化
+        showSlide(1);
+    </script>
+</body>
+</html>

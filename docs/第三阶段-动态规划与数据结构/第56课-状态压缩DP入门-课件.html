@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第56课：状态压缩DP入门</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .slide {
+            display: none;
+            padding: 60px;
+            min-height: 600px;
+            animation: fadeIn 0.5s;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        h2 {
+            color: #764ba2;
+            font-size: 2em;
+            margin: 30px 0 20px 0;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        h3 {
+            color: #667eea;
+            font-size: 1.5em;
+            margin: 25px 0 15px 0;
+        }
+
+        .content {
+            font-size: 1.2em;
+            line-height: 1.8;
+            color: #333;
+        }
+
+        .code-example {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .problem-desc {
+            background: #f0f4ff;
+            padding: 15px;
+            border-left: 4px solid #667eea;
+            margin: 10px 0;
+            line-height: 1.6;
+        }
+
+        .show-code-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            margin: 10px 0;
+            transition: background 0.3s;
+        }
+
+        .show-code-btn:hover {
+            background: #764ba2;
+        }
+
+        pre {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin: 10px 0;
+            display: none;
+        }
+
+        code {
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.9em;
+        }
+
+        ul, ol {
+            margin: 20px 0;
+            padding-left: 40px;
+        }
+
+        li {
+            margin: 10px 0;
+            line-height: 1.6;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .highlight {
+            background: #fff3cd;
+            padding: 15px;
+            border-left: 4px solid #ffc107;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 60px;
+            background: #f8f9fa;
+            border-top: 2px solid #e9ecef;
+        }
+
+        .nav-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background 0.3s;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            background: #764ba2;
+        }
+
+        .nav-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .page-indicator {
+            color: #667eea;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .summary-box {
+            background: #e7f3ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .example-box {
+            background: #f0f4ff;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Slide 1: 封面 -->
+        <div class="slide active">
+            <div style="text-align: center; padding: 100px 0;">
+                <h1 style="font-size: 3.5em; margin-bottom: 30px;">第56课</h1>
+                <h2 style="font-size: 2.5em; border: none; color: #764ba2;">状态压缩DP入门</h2>
+                <p style="font-size: 1.3em; color: #666; margin-top: 50px;">用二进制表示状态，用位运算操作集合</p>
+            </div>
+        </div>
+
+        <!-- Slide 2: 课程目标 -->
+        <div class="slide">
+            <h1>课程目标</h1>
+            <div class="content">
+                <ul style="font-size: 1.3em; line-height: 2;">
+                    <li>理解状态压缩的基本思想和应用场景</li>
+                    <li>掌握二进制状态表示方法和位运算技巧</li>
+                    <li>掌握集合和子集的枚举方法</li>
+                    <li>能够识别和解决状态压缩DP问题</li>
+                    <li>熟悉旅行商、棋盘覆盖等经典问题</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 3: 什么是状态压缩 -->
+        <div class="slide">
+            <h1>什么是状态压缩</h1>
+            <div class="content">
+                <div class="summary-box">
+                    <h3>定义</h3>
+                    <p>状态压缩是一种用整数的二进制位来表示多个状态的技术，通过位运算来高效地操作和转移状态。</p>
+                </div>
+
+                <h3>示例说明</h3>
+                <div class="example-box">
+                    <p><strong>问题：</strong>5个物品，记录哪些物品被选中</p>
+                    <p><strong>传统方法：</strong>bool selected[5]（需要5个变量）</p>
+                    <p><strong>状态压缩：</strong>int state = 0b10101（只需1个整数）</p>
+                </div>
+
+                <h3>二进制表示</h3>
+                <ul>
+                    <li>0b00000 = 0 → 没有选择任何物品</li>
+                    <li>0b00001 = 1 → 只选择物品0</li>
+                    <li>0b00101 = 5 → 选择物品0和2</li>
+                    <li>0b10101 = 21 → 选择物品0、2、4</li>
+                    <li>0b11111 = 31 → 选择所有5个物品</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 4: 应用场景 -->
+        <div class="slide">
+            <h1>应用场景</h1>
+            <div class="content">
+                <h3>状态压缩DP适用于以下情况：</h3>
+                <ul style="font-size: 1.2em;">
+                    <li><strong>状态数量较少：</strong>通常n≤20（因为2^20约为100万，可接受）</li>
+                    <li><strong>集合问题：</strong>需要记录哪些元素被选中</li>
+                    <li><strong>排列问题：</strong>记录哪些位置已被占用</li>
+                    <li><strong>棋盘问题：</strong>记录某一行/列的状态</li>
+                    <li><strong>图的遍历：</strong>记录哪些节点已访问</li>
+                </ul>
+
+                <div class="highlight" style="margin-top: 40px;">
+                    <h3>复杂度分析</h3>
+                    <ul>
+                        <li>时间复杂度：通常为O(2^n × n^2)或O(2^n × m × n)</li>
+                        <li>空间复杂度：O(2^n × n)或更低</li>
+                        <li>适用规模：n≤20时可行，n>20时需要其他优化</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 5: 位运算基础 -->
+        <div class="slide">
+            <h1>位运算基础操作</h1>
+            <div class="content">
+                <table>
+                    <tr>
+                        <th>操作</th>
+                        <th>代码</th>
+                        <th>说明</th>
+                    </tr>
+                    <tr>
+                        <td>设置第i位为1</td>
+                        <td>state |= (1 << i)</td>
+                        <td>添加元素i</td>
+                    </tr>
+                    <tr>
+                        <td>设置第i位为0</td>
+                        <td>state &= ~(1 << i)</td>
+                        <td>删除元素i</td>
+                    </tr>
+                    <tr>
+                        <td>检查第i位</td>
+                        <td>if (state & (1 << i))</td>
+                        <td>元素i是否存在</td>
+                    </tr>
+                    <tr>
+                        <td>翻转第i位</td>
+                        <td>state ^= (1 << i)</td>
+                        <td>翻转元素i的状态</td>
+                    </tr>
+                    <tr>
+                        <td>统计1的个数</td>
+                        <td>__builtin_popcount(state)</td>
+                        <td>集合大小</td>
+                    </tr>
+                    <tr>
+                        <td>最低位的1</td>
+                        <td>state & (-state)</td>
+                        <td>最小元素</td>
+                    </tr>
+                    <tr>
+                        <td>清除最低位1</td>
+                        <td>state &= (state - 1)</td>
+                        <td>移除最小元素</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- Slide 6: 位运算代码示例 -->
+        <div class="slide">
+            <h1>位运算操作示例</h1>
+            <div class="content">
+                <div class="code-example">
+                    <h3>示例：基本位运算操作</h3>
+                    <p class="problem-desc">
+                        实现集合的基本操作：添加元素、删除元素、查询元素、统计元素个数等。使用一个整数表示集合，用位运算实现这些操作。
+                    </p>
+                    <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                    <pre><code>#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    int state = 0;  // 初始状态：空集
+    int n = 5;      // 元素个数
+
+    // 1. 添加元素2到集合
+    int i = 2;
+    state |= (1 << i);
+    cout << "添加元素2后：" << state << endl;
+
+    // 2. 从集合中删除元素2
+    state &= ~(1 << i);
+    cout << "删除元素2后：" << state << endl;
+
+    // 3. 检查元素2是否在集合中
+    state = 0b10101;  // state = 21
+    i = 2;
+    if (state & (1 << i)) {
+        cout << "元素" << i << "在集合中" << endl;
+    } else {
+        cout << "元素" << i << "不在集合中" << endl;
+    }
+
+    // 4. 翻转元素3
+    i = 3;
+    state ^= (1 << i);
+    cout << "翻转元素3后：" << state << endl;
+
+    // 5. 统计集合大小
+    int count = __builtin_popcount(state);
+    cout << "集合中元素个数：" << count << endl;
+
+    return 0;
+}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 7: 集合运算 -->
+        <div class="slide">
+            <h1>集合运算</h1>
+            <div class="content">
+                <table>
+                    <tr>
+                        <th>运算</th>
+                        <th>代码</th>
+                        <th>说明</th>
+                    </tr>
+                    <tr>
+                        <td>全集</td>
+                        <td>(1 << n) - 1</td>
+                        <td>所有n个元素</td>
+                    </tr>
+                    <tr>
+                        <td>交集</td>
+                        <td>s1 & s2</td>
+                        <td>共同元素</td>
+                    </tr>
+                    <tr>
+                        <td>并集</td>
+                        <td>s1 | s2</td>
+                        <td>所有元素</td>
+                    </tr>
+                    <tr>
+                        <td>补集</td>
+                        <td>((1<<n)-1) ^ state</td>
+                        <td>未选择的元素</td>
+                    </tr>
+                    <tr>
+                        <td>差集</td>
+                        <td>s1 & ~s2</td>
+                        <td>s1中但不在s2中的元素</td>
+                    </tr>
+                    <tr>
+                        <td>判断子集</td>
+                        <td>(s1 & s2) == s1</td>
+                        <td>s1是否为s2的子集</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- Slide 8: 枚举所有子集 -->
+        <div class="slide">
+            <h1>枚举所有子集</h1>
+            <div class="content">
+                <div class="code-example">
+                    <h3>示例1：枚举全集的所有子集</h3>
+                    <p class="problem-desc">
+                        给定n个元素（编号0到n-1），枚举所有可能的子集，并输出每个子集包含的元素。例如n=3时，应输出8个子集：空集、{0}、{1}、{2}、{0,1}、{0,2}、{1,2}、{0,1,2}。
+                    </p>
+                    <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                    <pre><code>#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    int n = 4;  // 元素个数
+    int full = (1 << n) - 1;  // 全集 = 2^n - 1
+
+    cout << "所有子集：" << endl;
+    // 枚举所有子集（从0到2^n-1）
+    for (int state = 0; state <= full; state++) {
+        cout << "子集" << state << "：{";
+        bool first = true;
+        for (int i = 0; i < n; i++) {
+            if (state & (1 << i)) {
+                if (!first) cout << ", ";
+                cout << i;
+                first = false;
+            }
+        }
+        cout << "}" << endl;
+    }
+
+    cout << "\n总共" << (full + 1) << "个子集" << endl;
+
+    return 0;
+}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 9: 枚举给定集合的子集 -->
+        <div class="slide">
+            <h1>枚举给定集合的子集</h1>
+            <div class="content">
+                <div class="summary-box">
+                    <h3>枚举技巧</h3>
+                    <p><strong>从大到小枚举（不包括空集）：</strong></p>
+                    <code style="background: white; padding: 5px;">for (int sub = state; sub; sub = (sub - 1) & state)</code>
+                    <p style="margin-top: 15px;"><strong>包括空集的版本：</strong></p>
+                    <code style="background: white; padding: 5px;">for (int sub = state; ; sub = (sub - 1) & state) { ... if (sub == 0) break; }</code>
+                </div>
+
+                <div class="code-example" style="margin-top: 20px;">
+                    <h3>示例2：枚举给定集合的所有子集</h3>
+                    <p class="problem-desc">
+                        给定一个集合state，枚举它的所有子集（包括空集）。例如集合{0, 2, 3}的所有子集为：空集、{0}、{2}、{3}、{0,2}、{0,3}、{2,3}、{0,2,3}。
+                    </p>
+                    <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                    <pre><code>void enumerateSubsets(int state, int n) {
+    cout << "包含空集的所有子集：" << endl;
+    for (int sub = state; ; sub = (sub - 1) & state) {
+        printSet(sub, n);
+        cout << endl;
+        if (sub == 0) break;
+    }
+}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 10: 枚举固定大小的子集 -->
+        <div class="slide">
+            <h1>枚举固定大小的子集</h1>
+            <div class="content">
+                <div class="code-example">
+                    <h3>示例3：枚举包含k个元素的所有子集</h3>
+                    <p class="problem-desc">
+                        给定n个元素，枚举所有包含恰好k个元素的子集。例如n=4, k=2时，应该输出：{0,1}、{0,2}、{0,3}、{1,2}、{1,3}、{2,3}共6个子集（即C(4,2)=6）。
+                    </p>
+                    <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                    <pre><code>#include &lt;iostream&gt;
+using namespace std;
+
+void printSet(int state, int n) {
+    cout << "{";
+    bool first = true;
+    for (int i = 0; i < n; i++) {
+        if (state & (1 << i)) {
+            if (!first) cout << ", ";
+            cout << i;
+            first = false;
+        }
+    }
+    cout << "}";
+}
+
+int main() {
+    int n = 4;  // 元素个数
+    int k = 2;  // 子集大小
+
+    cout << "所有包含" << k << "个元素的子集：" << endl;
+
+    int count = 0;
+    for (int state = 0; state < (1 << n); state++) {
+        // 检查state中1的个数是否为k
+        if (__builtin_popcount(state) == k) {
+            printSet(state, n);
+            cout << endl;
+            count++;
+        }
+    }
+
+    cout << "\n总共" << count << "个子集" << endl;
+
+    return 0;
+}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 11: TSP问题介绍 -->
+        <div class="slide">
+            <h1>经典问题：旅行商问题（TSP）</h1>
+            <div class="content">
+                <div class="summary-box">
+                    <h3>问题描述</h3>
+                    <p>有n个城市，旅行商从城市0出发，需要访问所有城市恰好一次，最后回到城市0。已知任意两个城市之间的距离，求最短路径的长度。</p>
+                </div>
+
+                <h3>输入格式</h3>
+                <ul>
+                    <li>第一行：城市数量n（n≤20）</li>
+                    <li>接下来n行n列：距离矩阵dist，dist[i][j]表示城市i到城市j的距离</li>
+                </ul>
+
+                <h3>状态设计</h3>
+                <div class="example-box">
+                    <p><strong>dp[state][i]</strong> = 已访问集合state中的城市，当前在城市i的最短距离</p>
+                    <p>state用二进制表示哪些城市已访问</p>
+                    <p>第i位为1表示城市i已访问</p>
+                </div>
+
+                <h3>状态转移</h3>
+                <div class="example-box">
+                    <p>dp[state | (1<<j)][j] = min(dp[state | (1<<j)][j], dp[state][i] + dist[i][j])</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 12: TSP代码实现 -->
+        <div class="slide">
+            <h1>TSP完整代码</h1>
+            <div class="content">
+                <div class="code-example">
+                    <h3>完整实现</h3>
+                    <p class="problem-desc">
+                        实现旅行商问题的状态压缩DP解法。时间复杂度O(2^n × n^2)，适用于n≤20的情况。
+                    </p>
+                    <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                    <pre><code>#include &lt;iostream&gt;
+#include &lt;cstring&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+
+const int MAXN = 20;
+const int INF = 1e9;
+
+int n;
+int dist[MAXN][MAXN];
+int dp[1 << MAXN][MAXN];
+
+int tsp() {
+    int full = (1 << n) - 1;
+    memset(dp, 0x3f, sizeof(dp));
+    dp[1][0] = 0;  // 从城市0出发
+
+    for (int state = 0; state <= full; state++) {
+        for (int i = 0; i < n; i++) {
+            if (!(state & (1 << i))) continue;
+            if (dp[state][i] >= INF) continue;
+
+            for (int j = 0; j < n; j++) {
+                if (state & (1 << j)) continue;
+                int newState = state | (1 << j);
+                dp[newState][j] = min(dp[newState][j],
+                                     dp[state][i] + dist[i][j]);
+            }
+        }
+    }
+
+    int ans = INF;
+    for (int i = 1; i < n; i++) {
+        ans = min(ans, dp[full][i] + dist[i][0]);
+    }
+    return ans;
+}
+
+int main() {
+    cin >> n;
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < n; j++) {
+            cin >> dist[i][j];
+        }
+    }
+    cout << tsp() << endl;
+    return 0;
+}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 13: 棋盘覆盖问题 -->
+        <div class="slide">
+            <h1>棋盘覆盖问题</h1>
+            <div class="content">
+                <div class="summary-box">
+                    <h3>问题描述</h3>
+                    <p>用1×2的骨牌覆盖n×m的棋盘（n行m列），骨牌可以横放或竖放，求有多少种不同的覆盖方案。</p>
+                </div>
+
+                <h3>限制条件</h3>
+                <ul>
+                    <li>1 ≤ n ≤ 11</li>
+                    <li>1 ≤ m ≤ 100</li>
+                    <li>n×m 必须是偶数（否则无法完全覆盖）</li>
+                </ul>
+
+                <h3>状态设计</h3>
+                <div class="example-box">
+                    <p><strong>dp[i][state]</strong> = 处理完前i-1列，第i列的状态为state时的方案数</p>
+                    <p>state的第j位为1：表示格子(j, i)被上一列的横向骨牌占用</p>
+                    <p>state的第j位为0：表示格子(j, i)未被占用</p>
+                </div>
+
+                <h3>核心思想</h3>
+                <p>逐列处理，对于每一列，枚举所有可能的状态。需要预处理判断两个相邻列的状态是否兼容。</p>
+            </div>
+        </div>
+
+        <!-- Slide 14: 棋盘覆盖代码 -->
+        <div class="slide">
+            <h1>棋盘覆盖完整代码</h1>
+            <div class="content">
+                <div class="code-example">
+                    <h3>完整实现</h3>
+                    <p class="problem-desc">
+                        实现棋盘覆盖问题的状态压缩DP解法。关键是预处理相邻列状态的兼容性：连续的空位必须是偶数个（用于竖放骨牌）。
+                    </p>
+                    <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                    <pre><code>#include &lt;iostream&gt;
+#include &lt;cstring&gt;
+using namespace std;
+
+const int MAXN = 12;
+const int MAXM = 110;
+
+int n, m;
+long long dp[MAXM][1 << MAXN];
+bool compatible[1 << MAXN][1 << MAXN];
+
+void preprocess() {
+    memset(compatible, false, sizeof(compatible));
+    for (int s1 = 0; s1 < (1 << n); s1++) {
+        for (int s2 = 0; s2 < (1 << n); s2++) {
+            bool valid = true;
+            int combined = s1 | s2;
+            int cnt = 0;
+            for (int i = 0; i < n; i++) {
+                if (combined & (1 << i)) {
+                    if (cnt % 2 == 1) {
+                        valid = false;
+                        break;
+                    }
+                    cnt = 0;
+                } else {
+                    cnt++;
+                }
+            }
+            if (cnt % 2 == 1) valid = false;
+            compatible[s1][s2] = valid;
+        }
+    }
+}
+
+long long solve() {
+    memset(dp, 0, sizeof(dp));
+    dp[0][0] = 1;
+    for (int i = 0; i < m; i++) {
+        for (int s1 = 0; s1 < (1 << n); s1++) {
+            if (dp[i][s1] == 0) continue;
+            for (int s2 = 0; s2 < (1 << n); s2++) {
+                if (compatible[s1][s2]) {
+                    dp[i + 1][s2] += dp[i][s1];
+                }
+            }
+        }
+    }
+    return dp[m][0];
+}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 15: 汉密尔顿路径 -->
+        <div class="slide">
+            <h1>汉密尔顿路径问题</h1>
+            <div class="content">
+                <div class="summary-box">
+                    <h3>问题描述</h3>
+                    <p>在一个有向图中，找到一条路径，恰好经过每个顶点一次。计算从起点start到终点end的汉密尔顿路径数量。</p>
+                </div>
+
+                <h3>状态设计</h3>
+                <div class="example-box">
+                    <p><strong>dp[state][i]</strong> = 已访问集合state中的节点，当前在节点i的路径数量</p>
+                </div>
+
+                <div class="code-example" style="margin-top: 20px;">
+                    <h3>代码实现</h3>
+                    <p class="problem-desc">
+                        类似LeetCode 980题，在网格图中找从起点到终点经过所有格子恰好一次的路径数。
+                    </p>
+                    <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                    <pre><code>int hamiltonianPath(int start, int end) {
+    memset(dp, 0, sizeof(dp));
+    dp[1 << start][start] = 1;
+
+    for (int state = 0; state < (1 << n); state++) {
+        for (int u = 0; u < n; u++) {
+            if (!(state & (1 << u))) continue;
+            if (dp[state][u] == 0) continue;
+
+            for (int v : graph[u]) {
+                if (state & (1 << v)) continue;
+                int newState = state | (1 << v);
+                dp[newState][v] += dp[state][u];
+            }
+        }
+    }
+
+    int full = (1 << n) - 1;
+    return dp[full][end];
+}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 16: 任务分配问题 -->
+        <div class="slide">
+            <h1>任务分配问题</h1>
+            <div class="content">
+                <div class="summary-box">
+                    <h3>问题描述</h3>
+                    <p>有n个任务需要分配给n个人完成，每个人完成每个任务有不同的代价。每个人恰好完成一个任务，每个任务恰好被一个人完成。求最小总代价。</p>
+                </div>
+
+                <h3>状态设计</h3>
+                <div class="example-box">
+                    <p><strong>dp[state]</strong> = 已分配任务集合为state时的最小代价</p>
+                    <p>当前分配的是第person个人（person = __builtin_popcount(state)）</p>
+                </div>
+
+                <div class="code-example" style="margin-top: 20px;">
+                    <h3>代码实现</h3>
+                    <p class="problem-desc">
+                        经典的任务分配问题，也称为指派问题（Assignment Problem）。状态压缩DP的时间复杂度为O(2^n × n)。
+                    </p>
+                    <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                    <pre><code>int minCostAssignment() {
+    memset(dp, 0x3f, sizeof(dp));
+    dp[0] = 0;
+
+    for (int state = 0; state < (1 << n); state++) {
+        if (dp[state] >= INF) continue;
+        int person = __builtin_popcount(state);
+
+        for (int task = 0; task < n; task++) {
+            if (state & (1 << task)) continue;
+            int newState = state | (1 << task);
+            dp[newState] = min(dp[newState],
+                              dp[state] + cost[person][task]);
+        }
+    }
+
+    return dp[(1 << n) - 1];
+}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 17: 子集和问题 -->
+        <div class="slide">
+            <h1>子集和问题</h1>
+            <div class="content">
+                <div class="summary-box">
+                    <h3>问题描述</h3>
+                    <p>给定一个整数数组nums和一个正整数k，判断是否能将数组划分为k个和相等的子集。</p>
+                </div>
+
+                <h3>状态设计</h3>
+                <div class="example-box">
+                    <p><strong>dp[state]</strong> = 当前已选元素集合为state时，当前子集的和对target取模的结果</p>
+                    <p>-1表示该状态不可达</p>
+                </div>
+
+                <div class="code-example" style="margin-top: 20px;">
+                    <h3>代码实现</h3>
+                    <p class="problem-desc">
+                        LeetCode 698题：划分为k个相等子集。关键思想是用取模操作判断当前子集是否已满，满了就开始新的子集。
+                    </p>
+                    <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                    <pre><code>bool canPartitionKSubsets(vector&lt;int&gt;& nums, int k) {
+    int sum = accumulate(nums.begin(), nums.end(), 0);
+    if (sum % k != 0) return false;
+
+    int target = sum / k;
+    int n = nums.size();
+    vector&lt;int&gt; dp(1 << n, -1);
+    dp[0] = 0;
+
+    for (int state = 0; state < (1 << n); state++) {
+        if (dp[state] == -1) continue;
+        for (int i = 0; i < n; i++) {
+            if (state & (1 << i)) continue;
+            int newState = state | (1 << i);
+            int newSum = dp[state] + nums[i];
+
+            if (newSum % target == 0) {
+                dp[newState] = 0;
+            } else if (newSum % target < target && dp[newState] == -1) {
+                dp[newState] = newSum % target;
+            }
+        }
+    }
+
+    return dp[(1 << n) - 1] == 0;
+}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 18: 状态压缩技巧总结 -->
+        <div class="slide">
+            <h1>状态压缩技巧总结</h1>
+            <div class="content">
+                <h3>枚举技巧</h3>
+                <div class="example-box">
+                    <p><strong>1. 枚举所有子集</strong></p>
+                    <code style="background: white; padding: 5px;">for (int state = 0; state < (1 << n); state++)</code>
+
+                    <p style="margin-top: 15px;"><strong>2. 枚举state的所有子集</strong></p>
+                    <code style="background: white; padding: 5px;">for (int sub = state; sub; sub = (sub - 1) & state)</code>
+
+                    <p style="margin-top: 15px;"><strong>3. 枚举包含k个元素的子集</strong></p>
+                    <code style="background: white; padding: 5px;">if (__builtin_popcount(state) == k)</code>
+
+                    <p style="margin-top: 15px;"><strong>4. 枚举state中的所有元素</strong></p>
+                    <code style="background: white; padding: 5px;">for (int i = 0; i < n; i++) if (state & (1 << i))</code>
+                </div>
+
+                <h3 style="margin-top: 30px;">优化技巧</h3>
+                <ul>
+                    <li>滚动数组：将dp[i][state]优化为dp[2][state]</li>
+                    <li>只存储必要状态：使用map代替数组</li>
+                    <li>分块处理：折半枚举</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 19: 复杂度分析 -->
+        <div class="slide">
+            <h1>复杂度分析</h1>
+            <div class="content">
+                <h3>时间复杂度</h3>
+                <table>
+                    <tr>
+                        <th>问题类型</th>
+                        <th>时间复杂度</th>
+                    </tr>
+                    <tr>
+                        <td>TSP问题</td>
+                        <td>O(2^n × n^2)</td>
+                    </tr>
+                    <tr>
+                        <td>棋盘覆盖</td>
+                        <td>O(m × 4^n)</td>
+                    </tr>
+                    <tr>
+                        <td>任务分配</td>
+                        <td>O(2^n × n)</td>
+                    </tr>
+                    <tr>
+                        <td>汉密尔顿路径</td>
+                        <td>O(2^n × n × m)</td>
+                    </tr>
+                </table>
+
+                <h3 style="margin-top: 30px;">可行的n值</h3>
+                <ul style="font-size: 1.2em;">
+                    <li>n ≤ 15：绝对安全</li>
+                    <li>n ≤ 20：通常可行</li>
+                    <li>n ≤ 22：需要优化</li>
+                    <li>n > 22：需要其他算法</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 20: 课堂练习 -->
+        <div class="slide">
+            <h1>课堂练习</h1>
+            <div class="content">
+                <div class="example-box">
+                    <h3>练习1：位运算基础操作</h3>
+                    <p>实现一个集合类，支持添加、删除、查询、打印集合中的元素。</p>
+                </div>
+
+                <div class="example-box">
+                    <h3>练习2：子集枚举练习</h3>
+                    <p>给定集合{0, 1, 2, 3, 4}，枚举所有包含元素0但不包含元素1的子集。</p>
+                </div>
+
+                <div class="example-box">
+                    <h3>练习3：简化的TSP</h3>
+                    <p>4个城市的TSP问题，手动计算最短路径。</p>
+                    <p>距离矩阵：</p>
+                    <pre style="display: block; background: white; color: black; padding: 10px;">
+0 10 15 20
+5  0  9 10
+6 13  0 12
+8  8  9  0</pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 21: 课后作业 -->
+        <div class="slide">
+            <h1>课后作业</h1>
+            <div class="content">
+                <h3>必做题</h3>
+                <ul>
+                    <li><strong>P1433：吃奶酪</strong> - 难度：普及+/提高 - TSP问题</li>
+                    <li><strong>P1879：Corn Fields G</strong> - 难度：普及+/提高 - 状态压缩DP、位运算</li>
+                    <li><strong>P2831：愤怒的小鸟</strong> - 难度：提高+/省选- - 状态压缩DP、枚举</li>
+                </ul>
+
+                <h3 style="margin-top: 30px;">选做题</h3>
+                <ul>
+                    <li><strong>P2704：炮兵阵地</strong> - 难度：提高+/省选- - 状态压缩DP、滚动数组</li>
+                    <li><strong>LeetCode 698：划分为k个相等子集</strong> - 难度：中等</li>
+                    <li><strong>LeetCode 980：不同路径III</strong> - 难度：困难</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 22: 重点总结 -->
+        <div class="slide">
+            <h1>重点总结</h1>
+            <div class="content">
+                <div class="summary-box">
+                    <h3>核心要点</h3>
+                    <ul style="font-size: 1.2em;">
+                        <li>状态压缩的本质：用整数的二进制位表示集合或状态</li>
+                        <li>位运算是基础：熟练掌握&、|、^、<<、>>等操作</li>
+                        <li>适用范围：n≤20的小规模集合问题</li>
+                        <li>枚举技巧：掌握各种子集枚举方法</li>
+                        <li>经典模型：TSP、棋盘覆盖、汉密尔顿路径、任务分配</li>
+                    </ul>
+                </div>
+
+                <div class="highlight" style="margin-top: 30px;">
+                    <h3>解题步骤</h3>
+                    <ol style="font-size: 1.1em;">
+                        <li>判断是否适合状态压缩（n≤20，需要记录选择状态）</li>
+                        <li>设计状态表示（用二进制表示集合）</li>
+                        <li>确定状态转移方程</li>
+                        <li>编写枚举逻辑（枚举状态、枚举决策）</li>
+                        <li>初始化和边界处理</li>
+                        <li>输出答案</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 23: 课后思考 -->
+        <div class="slide">
+            <h1>课后思考</h1>
+            <div class="content">
+                <div class="example-box">
+                    <h3>思考题1</h3>
+                    <p>状态压缩DP与普通DP的主要区别是什么？</p>
+                </div>
+
+                <div class="example-box">
+                    <h3>思考题2</h3>
+                    <p>为什么状态压缩DP通常只适用于n≤20的情况？</p>
+                </div>
+
+                <div class="example-box">
+                    <h3>思考题3</h3>
+                    <p>如何判断一个问题是否可以用状态压缩DP解决？</p>
+                </div>
+
+                <div class="example-box">
+                    <h3>思考题4</h3>
+                    <p>位运算相比普通数组操作有什么优势？</p>
+                </div>
+
+                <div class="example-box">
+                    <h3>思考题5</h3>
+                    <p>如何优化状态压缩DP的空间复杂度？</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 24: 下节预告 -->
+        <div class="slide">
+            <h1>下节预告</h1>
+            <div class="content" style="text-align: center; padding-top: 80px;">
+                <h2 style="font-size: 2.5em; color: #667eea; border: none;">第57课</h2>
+                <h3 style="font-size: 2em; margin-top: 30px;">路径DP与计数DP</h3>
+                <div class="summary-box" style="margin-top: 50px; text-align: left;">
+                    <p style="font-size: 1.2em;">下节课我们将学习：</p>
+                    <ul style="font-size: 1.1em;">
+                        <li>网格图上的路径计数问题</li>
+                        <li>带障碍的路径DP</li>
+                        <li>方案数统计问题</li>
+                        <li>组合数学与DP的结合</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 25: Q&A -->
+        <div class="slide">
+            <div style="text-align: center; padding: 100px 0;">
+                <h1 style="font-size: 4em; margin-bottom: 50px;">Q & A</h1>
+                <h2 style="font-size: 2em; color: #764ba2; border: none;">答疑时间</h2>
+                <p style="font-size: 1.3em; color: #666; margin-top: 50px;">有任何问题，欢迎提问！</p>
+            </div>
+        </div>
+
+        <!-- Slide 26: 结束页 -->
+        <div class="slide">
+            <div style="text-align: center; padding: 100px 0;">
+                <h1 style="font-size: 3.5em; margin-bottom: 30px;">感谢学习！</h1>
+                <p style="font-size: 1.5em; color: #666; margin-top: 50px;">状态压缩DP，让你的代码更简洁高效</p>
+                <p style="font-size: 1.2em; color: #999; margin-top: 30px;">记得完成课后作业哦~</p>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="navigation">
+            <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">上一页</button>
+            <span class="page-indicator">
+                <span id="currentSlide">1</span> / <span id="totalSlides">26</span>
+            </span>
+            <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">下一页</button>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+
+        document.getElementById('totalSlides').textContent = totalSlides;
+
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + totalSlides) % totalSlides;
+            slides[currentSlide].classList.add('active');
+
+            document.getElementById('currentSlide').textContent = currentSlide + 1;
+
+            document.getElementById('prevBtn').disabled = currentSlide === 0;
+            document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+        }
+
+        function changeSlide(direction) {
+            showSlide(currentSlide + direction);
+        }
+
+        function toggleCode(button) {
+            const codeBlock = button.nextElementSibling;
+            if (codeBlock.style.display === 'none' || codeBlock.style.display === '') {
+                codeBlock.style.display = 'block';
+                button.textContent = '隐藏代码 ▲';
+            } else {
+                codeBlock.style.display = 'none';
+                button.textContent = '显示代码 ▼';
+            }
+        }
+
+        // 键盘控制
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'ArrowLeft') {
+                if (currentSlide > 0) changeSlide(-1);
+            } else if (event.key === 'ArrowRight') {
+                if (currentSlide < totalSlides - 1) changeSlide(1);
+            }
+        });
+
+        // 初始化
+        showSlide(0);
+    </script>
+</body>
+</html>

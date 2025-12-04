@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第55课 树形DP基础 - 课件</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .slide {
+            display: none;
+            padding: 60px;
+            min-height: 600px;
+            animation: fadeIn 0.5s;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        h2 {
+            color: #764ba2;
+            font-size: 2em;
+            margin: 30px 0 20px 0;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        h3 {
+            color: #667eea;
+            font-size: 1.5em;
+            margin: 25px 0 15px 0;
+        }
+
+        .content {
+            font-size: 1.1em;
+            line-height: 1.8;
+            color: #333;
+        }
+
+        ul, ol {
+            margin-left: 30px;
+            margin-top: 15px;
+        }
+
+        li {
+            margin: 10px 0;
+            line-height: 1.8;
+        }
+
+        .problem-desc {
+            background: #f0f4ff;
+            padding: 20px;
+            border-left: 4px solid #667eea;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+
+        .show-code-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            margin: 15px 0;
+            transition: all 0.3s;
+        }
+
+        .show-code-btn:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .code-block {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 20px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-family: 'Consolas', 'Monaco', monospace;
+            line-height: 1.6;
+        }
+
+        .code-block code {
+            color: #333;
+            font-size: 0.95em;
+        }
+
+        .highlight {
+            background: #fff3cd;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+
+        .important {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+
+        .warning {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 60px;
+            background: #f8f9fa;
+            border-top: 2px solid #e9ecef;
+        }
+
+        .nav-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            background: #764ba2;
+            transform: scale(1.05);
+        }
+
+        .nav-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .page-number {
+            color: #667eea;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .example-box {
+            background: #f8f9fa;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .formula {
+            background: #fff;
+            border: 1px solid #dee2e6;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            text-align: center;
+            font-size: 1.1em;
+        }
+
+        pre {
+            margin: 0;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Slide 1: 封面 -->
+        <div class="slide active">
+            <div style="text-align: center; padding: 100px 0;">
+                <h1 style="font-size: 3.5em; margin-bottom: 30px;">第55课</h1>
+                <h2 style="font-size: 2.5em; border: none; color: #764ba2;">树形DP基础</h2>
+                <p style="font-size: 1.3em; color: #666; margin-top: 50px;">CSP-J 第三阶段课程</p>
+                <p style="font-size: 1.1em; color: #999; margin-top: 20px;">动态规划 + 数据结构</p>
+            </div>
+        </div>
+
+        <!-- Slide 2: 课程目标 -->
+        <div class="slide">
+            <h1>课程目标</h1>
+            <div class="content">
+                <div class="important">
+                    <h3>本节课我们将学习:</h3>
+                    <ul style="font-size: 1.2em; line-height: 2;">
+                        <li>理解树形DP的基本概念和特点</li>
+                        <li>掌握树形DP的状态定义方法</li>
+                        <li>掌握树形DP的状态转移过程</li>
+                        <li>能够识别和解决树形DP问题</li>
+                        <li>熟悉树形DP的常见题型</li>
+                    </ul>
+                </div>
+                <div class="warning">
+                    <strong>前置知识:</strong> 需要掌握树的基本概念(第51课)、DFS遍历、动态规划基础
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 3: 什么是树形DP -->
+        <div class="slide">
+            <h1>什么是树形DP</h1>
+            <div class="content">
+                <div class="example-box">
+                    <h3>定义</h3>
+                    <p><strong>树形DP:</strong> 在树结构上进行动态规划,利用树的递归性质,通常从叶子节点向根节点转移状态。</p>
+                </div>
+
+                <h3>核心特点</h3>
+                <ul>
+                    <li><span class="highlight">问题定义在树上</span> - 涉及节点之间的父子关系</li>
+                    <li><span class="highlight">状态与节点相关</span> - dp[u]表示以u为根的子树的某种性质</li>
+                    <li><span class="highlight">利用DFS遍历</span> - 通过深度优先搜索进行状态转移</li>
+                    <li><span class="highlight">子问题独立性</span> - 子树之间的DP状态相互独立</li>
+                </ul>
+
+                <div class="important" style="margin-top: 30px;">
+                    <strong>关键思想:</strong> 先递归处理子树,再根据子树的结果更新当前节点的状态
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 4: 树形DP的一般框架 -->
+        <div class="slide">
+            <h1>树形DP的一般框架</h1>
+            <div class="content">
+                <h3>代码模板</h3>
+                <div class="code-block"><code>const int MAXN = 10005;
+vector&lt;int&gt; tree[MAXN];  // 邻接表存储树
+int dp[MAXN][STATE];     // dp[节点][状态]
+int value[MAXN];         // 节点权值
+
+void dfs(int u, int parent) {
+    // 初始化当前节点的DP状态
+    dp[u][0] = ...;
+    dp[u][1] = ...;
+
+    // 遍历所有子节点
+    for (int v : tree[u]) {
+        if (v == parent) continue;  // 避免回到父节点
+
+        // 递归处理子树
+        dfs(v, u);
+
+        // 根据子节点的DP状态更新当前节点
+        dp[u][0] = f(dp[u][0], dp[v][0], dp[v][1]);
+        dp[u][1] = g(dp[u][1], dp[v][0], dp[v][1]);
+    }
+}</code></div>
+            </div>
+        </div>
+
+        <!-- Slide 5: 树形DP的思考步骤 -->
+        <div class="slide">
+            <h1>树形DP的思考步骤</h1>
+            <div class="content">
+                <div class="example-box">
+                    <h3>第一步: 状态定义</h3>
+                    <p>确定dp数组的维度和含义,通常是 <strong>dp[u][状态]</strong> 表示以u为根的子树在某状态下的最优值</p>
+                </div>
+
+                <div class="example-box">
+                    <h3>第二步: 状态转移</h3>
+                    <p>从子节点的DP值推导当前节点的DP值,注意不同状态之间的转移关系</p>
+                </div>
+
+                <div class="example-box">
+                    <h3>第三步: 边界条件</h3>
+                    <p>确定叶子节点的初始值和空节点的处理方式</p>
+                </div>
+
+                <div class="example-box">
+                    <h3>第四步: 答案获取</h3>
+                    <p>根节点的DP值通常就是最终答案,或需要综合所有节点的DP值</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 6: 问题一 - 树的直径 -->
+        <div class="slide">
+            <h1>问题一: 树的直径</h1>
+            <div class="content">
+                <div class="problem-desc">
+                    <h3>问题描述</h3>
+                    <p>给定一棵树,求树中最长的路径长度(即树的直径)。</p>
+                    <p><strong>树的直径定义:</strong> 树中任意两个节点之间最长的简单路径的边数。</p>
+                    <br>
+                    <strong>示例:</strong>
+                    <pre>        1
+       /|\
+      2 3 4
+     /   \
+    5     6
+
+可能的最长路径: 5 → 2 → 1 → 3 → 6  长度为4
+这就是树的直径</pre>
+                </div>
+
+                <h3>解法思路</h3>
+                <ul>
+                    <li><strong>方法1:</strong> 两次DFS - 先找最远点,再从最远点找直径</li>
+                    <li><strong>方法2:</strong> 树形DP - 维护每个节点向下的最长和次长路径</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 7: 树的直径 - 树形DP解法 -->
+        <div class="slide">
+            <h1>树的直径 - 树形DP解法</h1>
+            <div class="content">
+                <h3>状态定义</h3>
+                <div class="formula">
+                    dp[u] = 以u为根的子树中,从u出发向下的最长路径长度
+                </div>
+
+                <h3>状态转移</h3>
+                <div class="important">
+                    <p>对于节点u的每个子节点v:</p>
+                    <ol>
+                        <li>递归计算 dp[v]</li>
+                        <li>更新 dp[u] = max(dp[u], dp[v] + 1)</li>
+                        <li>用前两长的路径更新直径: <br>
+                            <strong>diameter = max(diameter, longest + second_longest)</strong></li>
+                    </ol>
+                </div>
+
+                <div class="warning">
+                    <strong>核心思想:</strong> 树的直径要么经过当前节点(最长+次长),要么在某个子树中
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 8: 树的直径 - 代码实现 -->
+        <div class="slide">
+            <h1>树的直径 - 代码实现</h1>
+            <div class="content">
+                <div class="problem-desc">
+                    <strong>题目:</strong> 给定一棵有n个节点的树,求树的直径。
+                    <br><strong>输入:</strong> 第一行n,接下来n-1行每行两个整数u v表示边
+                    <br><strong>输出:</strong> 树的直径长度
+                </div>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <div class="code-block" style="display: none;"><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+using namespace std;
+
+const int MAXN = 10005;
+vector&lt;int&gt; tree[MAXN];
+int dp[MAXN];      // dp[u] = 从u出发向下的最长路径
+int diameter = 0;  // 树的直径
+
+void dfs(int u, int parent) {
+    int max1 = 0, max2 = 0;  // 最长和次长路径
+
+    for (int v : tree[u]) {
+        if (v == parent) continue;
+        dfs(v, u);
+
+        int len = dp[v] + 1;  // 经过子节点v的路径长度
+
+        // 更新最长和次长路径
+        if (len > max1) {
+            max2 = max1;
+            max1 = len;
+        } else if (len > max2) {
+            max2 = len;
+        }
+    }
+
+    dp[u] = max1;  // 从u出发的最长路径
+    diameter = max(diameter, max1 + max2);  // 经过u的最长路径
+}
+
+int main() {
+    int n;
+    cin >> n;
+
+    for (int i = 0; i < n - 1; i++) {
+        int u, v;
+        cin >> u >> v;
+        tree[u].push_back(v);
+        tree[v].push_back(u);
+    }
+
+    dfs(1, -1);
+    cout << "树的直径: " << diameter << endl;
+    return 0;
+}</code></div>
+            </div>
+        </div>
+
+        <!-- Slide 9: 问题二 - 树的最大独立集 -->
+        <div class="slide">
+            <h1>问题二: 树的最大独立集</h1>
+            <div class="content">
+                <div class="problem-desc">
+                    <h3>问题描述</h3>
+                    <p>给定一棵带权树,选择一些节点,使得<strong>没有两个相邻节点同时被选中</strong>,且选中节点的权值和最大。</p>
+                    <br>
+                    <strong>示例:</strong>
+                    <pre>        1(5)
+       /    \
+    2(3)    3(4)
+    / \
+ 4(2) 5(6)
+
+可能的独立集:
+{1, 4, 5} 权值和 = 5 + 2 + 6 = 13  ✓ 最优
+{2, 3}    权值和 = 3 + 4 = 7
+{1, 4}    权值和 = 5 + 2 = 7</pre>
+                </div>
+
+                <div class="important">
+                    <strong>关键约束:</strong> 选择节点u后,它的所有子节点都不能选
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 10: 树的最大独立集 - 状态设计 -->
+        <div class="slide">
+            <h1>树的最大独立集 - 状态设计</h1>
+            <div class="content">
+                <h3>状态定义</h3>
+                <div class="formula">
+                    dp[u][0] = 不选择节点u时,以u为根的子树的最大权值和<br>
+                    dp[u][1] = 选择节点u时,以u为根的子树的最大权值和
+                </div>
+
+                <h3>状态转移</h3>
+                <div class="example-box">
+                    <h3>情况1: 不选u</h3>
+                    <p>子节点可选可不选,取最大值:</p>
+                    <div class="formula">
+                        dp[u][0] = Σ max(dp[v][0], dp[v][1])
+                    </div>
+                </div>
+
+                <div class="example-box">
+                    <h3>情况2: 选u</h3>
+                    <p>子节点都不能选:</p>
+                    <div class="formula">
+                        dp[u][1] = value[u] + Σ dp[v][0]
+                    </div>
+                </div>
+
+                <div class="warning">
+                    <strong>最终答案:</strong> max(dp[root][0], dp[root][1])
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 11: 树的最大独立集 - 代码实现 -->
+        <div class="slide">
+            <h1>树的最大独立集 - 代码实现</h1>
+            <div class="content">
+                <div class="problem-desc">
+                    <strong>题目:</strong> 给定带权树,求最大独立集的权值和
+                    <br><strong>输入:</strong> 第一行n,第二行n个权值,接下来n-1行为边
+                    <br><strong>输出:</strong> 最大独立集权值和
+                </div>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <div class="code-block" style="display: none;"><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+using namespace std;
+
+const int MAXN = 10005;
+vector&lt;int&gt; tree[MAXN];
+int value[MAXN];   // 节点权值
+int dp[MAXN][2];   // dp[u][0/1] = 不选/选u的最大权值和
+
+void dfs(int u, int parent) {
+    // 初始化
+    dp[u][0] = 0;          // 不选u
+    dp[u][1] = value[u];   // 选u
+
+    // 遍历所有子节点
+    for (int v : tree[u]) {
+        if (v == parent) continue;
+        dfs(v, u);
+
+        // 不选u,子节点可选可不选
+        dp[u][0] += max(dp[v][0], dp[v][1]);
+
+        // 选u,子节点都不能选
+        dp[u][1] += dp[v][0];
+    }
+}
+
+int main() {
+    int n;
+    cin >> n;
+
+    for (int i = 1; i <= n; i++) {
+        cin >> value[i];
+    }
+
+    for (int i = 0; i < n - 1; i++) {
+        int u, v;
+        cin >> u >> v;
+        tree[u].push_back(v);
+        tree[v].push_back(u);
+    }
+
+    dfs(1, -1);
+    int ans = max(dp[1][0], dp[1][1]);
+    cout << "最大独立集权值和: " << ans << endl;
+    return 0;
+}</code></div>
+            </div>
+        </div>
+
+        <!-- Slide 12: 问题三 - 打家劫舍III -->
+        <div class="slide">
+            <h1>问题三: 打家劫舍III</h1>
+            <div class="content">
+                <div class="problem-desc">
+                    <h3>LeetCode 337</h3>
+                    <p>小偷在二叉树形的街区偷窃,<strong>不能同时偷相邻的房子</strong>(即父子节点不能同时偷),求最大金额。</p>
+                    <br>
+                    <strong>示例:</strong>
+                    <pre>     3
+    / \
+   2   3
+    \   \
+     3   1
+
+不能偷的组合: (根3,左2), (根3,右3), (左2,右3)
+最大金额: 3 + 3 + 1 = 7 (偷根节点3和两个叶子)</pre>
+                </div>
+
+                <div class="important">
+                    <strong>关键发现:</strong> 这就是<span class="highlight">最大独立集问题的二叉树版本</span>!
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 13: 打家劫舍III - 代码实现 -->
+        <div class="slide">
+            <h1>打家劫舍III - 代码实现</h1>
+            <div class="content">
+                <div class="problem-desc">
+                    <strong>题目:</strong> 二叉树上选择节点,父子节点不能同时选,求最大权值和
+                    <br><strong>返回:</strong> pair&lt;int, int&gt; {不偷当前节点的最大值, 偷当前节点的最大值}
+                </div>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <div class="code-block" style="display: none;"><code>struct TreeNode {
+    int val;
+    TreeNode* left;
+    TreeNode* right;
+    TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}
+};
+
+pair&lt;int, int&gt; dfs(TreeNode* root) {
+    if (!root) return {0, 0};
+
+    // 递归处理左右子树
+    auto [leftNo, leftYes] = dfs(root-&gt;left);
+    auto [rightNo, rightYes] = dfs(root-&gt;right);
+
+    // 不偷当前节点: 左右子节点可偷可不偷
+    int no = max(leftNo, leftYes) + max(rightNo, rightYes);
+
+    // 偷当前节点: 左右子节点都不能偷
+    int yes = root-&gt;val + leftNo + rightNo;
+
+    return {no, yes};
+}
+
+int rob(TreeNode* root) {
+    auto [no, yes] = dfs(root);
+    return max(no, yes);
+}
+
+// 时间复杂度: O(n) - 每个节点访问一次
+// 空间复杂度: O(h) - 递归栈深度,h为树的高度</code></div>
+            </div>
+        </div>
+
+        <!-- Slide 14: 问题四 - 二叉树最大路径和 -->
+        <div class="slide">
+            <h1>问题四: 二叉树最大路径和</h1>
+            <div class="content">
+                <div class="problem-desc">
+                    <h3>LeetCode 124</h3>
+                    <p>找到二叉树中任意节点间的最大路径和,<strong>路径可以不经过根节点</strong>。</p>
+                    <br>
+                    <strong>示例:</strong>
+                    <pre>示例1:      示例2:
+    1          -10
+   / \         / \
+  2   3       9  20
+                /  \
+               15   7
+
+最大路径和: 6      最大路径和: 42 (15→20→7)</pre>
+                </div>
+
+                <h3>关键点</h3>
+                <ul>
+                    <li>路径可以从任意节点开始和结束</li>
+                    <li>如果子树贡献为负,可以不选择该子树</li>
+                    <li>每个节点都可能是路径的"转折点"</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 15: 二叉树最大路径和 - 解法 -->
+        <div class="slide">
+            <h1>二叉树最大路径和 - 解法</h1>
+            <div class="content">
+                <h3>状态定义</h3>
+                <div class="formula">
+                    dfs(root) 返回: 从root出发向下的最大路径和(可以不选子树)<br>
+                    maxSum 全局变量: 记录经过任意节点的最大路径和
+                </div>
+
+                <h3>状态转移</h3>
+                <div class="example-box">
+                    <pre>left = max(0, dfs(root-&gt;left))    // 左子树贡献(可以不选)
+right = max(0, dfs(root-&gt;right))  // 右子树贡献(可以不选)
+
+// 经过root的最大路径和
+maxSum = max(maxSum, root-&gt;val + left + right)
+
+// 返回root向上的最大贡献(只能选一边)
+return root-&gt;val + max(left, right)</pre>
+                </div>
+
+                <div class="warning">
+                    <strong>注意:</strong> 向上返回时只能选择左右子树之一,但更新maxSum时可以同时使用两边
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 16: 二叉树最大路径和 - 代码 -->
+        <div class="slide">
+            <h1>二叉树最大路径和 - 代码</h1>
+            <div class="content">
+                <div class="problem-desc">
+                    <strong>题目:</strong> 求二叉树中最大路径和,路径可以不经过根节点
+                    <br><strong>返回:</strong> 最大路径和
+                </div>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <div class="code-block" style="display: none;"><code>class Solution {
+private:
+    int maxSum;
+
+    int dfs(TreeNode* root) {
+        if (!root) return 0;
+
+        // 递归计算左右子树的最大贡献
+        // 如果贡献为负,则不选择该子树
+        int left = max(0, dfs(root-&gt;left));
+        int right = max(0, dfs(root-&gt;right));
+
+        // 更新最大路径和(左 + 根 + 右)
+        maxSum = max(maxSum, root-&gt;val + left + right);
+
+        // 返回当前节点向上的最大贡献
+        return root-&gt;val + max(left, right);
+    }
+
+public:
+    int maxPathSum(TreeNode* root) {
+        maxSum = INT_MIN;
+        dfs(root);
+        return maxSum;
+    }
+};
+
+// 关键思想: 对每个节点,计算经过它的最大路径
+// 时间复杂度: O(n)
+// 空间复杂度: O(h)</code></div>
+            </div>
+        </div>
+
+        <!-- Slide 17: 问题五 - 树的重心 -->
+        <div class="slide">
+            <h1>问题五: 树的重心</h1>
+            <div class="content">
+                <div class="problem-desc">
+                    <h3>问题描述</h3>
+                    <p>找到树的重心 - <strong>删除某个节点后,剩余各连通块节点数的最大值最小的那个节点</strong>。</p>
+                    <br>
+                    <strong>示例:</strong>
+                    <pre>    1
+   /|\
+  2 3 4
+ /
+5
+
+删除节点1: 最大连通块大小 = 2 (节点2,5)
+删除节点2: 最大连通块大小 = 3 (节点1,3,4)
+
+树的重心是节点1</pre>
+                </div>
+
+                <h3>应用场景</h3>
+                <ul>
+                    <li><strong>树的分治:</strong> 从重心分割可以得到最平衡的子树</li>
+                    <li><strong>网络中心选址:</strong> 使最远距离最小化</li>
+                    <li><strong>树的平衡:</strong> 评估树的平衡程度</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 18: 树的重心 - 代码实现 -->
+        <div class="slide">
+            <h1>树的重心 - 代码实现</h1>
+            <div class="content">
+                <h3>状态定义</h3>
+                <div class="formula">
+                    size[u] = 以u为根的子树的节点数<br>
+                    balance[u] = 删除u后最大连通块的大小
+                </div>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <div class="code-block" style="display: none;"><code>const int MAXN = 10005;
+vector&lt;int&gt; tree[MAXN];
+int size[MAXN];      // size[u] = 以u为根的子树节点数
+int balance[MAXN];   // balance[u] = 删除u后最大连通块大小
+int n;
+
+void dfs(int u, int parent) {
+    size[u] = 1;
+    balance[u] = 0;
+
+    for (int v : tree[u]) {
+        if (v == parent) continue;
+        dfs(v, u);
+
+        size[u] += size[v];
+        balance[u] = max(balance[u], size[v]);  // 子树v是一个连通块
+    }
+
+    // 向上的部分也是一个连通块
+    balance[u] = max(balance[u], n - size[u]);
+}
+
+int findCenter() {
+    dfs(1, -1);
+    int center = 1, minBalance = balance[1];
+
+    for (int i = 2; i <= n; i++) {
+        if (balance[i] < minBalance) {
+            minBalance = balance[i];
+            center = i;
+        }
+    }
+    return center;
+}</code></div>
+            </div>
+        </div>
+
+        <!-- Slide 19: 换根DP入门 -->
+        <div class="slide">
+            <h1>换根DP入门</h1>
+            <div class="content">
+                <div class="problem-desc">
+                    <h3>LeetCode 834 - 树中距离之和</h3>
+                    <p>对于树中每个节点,计算它到其他所有节点的距离之和。</p>
+                    <br>
+                    <strong>示例:</strong>
+                    <pre>    0
+   /|\
+  1 2 3
+
+节点0: 1+1+1 = 3
+节点1: 1+2+2 = 5
+节点2: 1+2+2 = 5
+节点3: 1+2+2 = 5</pre>
+                </div>
+
+                <div class="important">
+                    <h3>换根DP思想</h3>
+                    <ol>
+                        <li><strong>第一次DFS:</strong> 计算以节点0为根时的答案</li>
+                        <li><strong>第二次DFS:</strong> 通过换根公式,O(1)计算其他节点的答案</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 20: 换根DP - 换根公式 -->
+        <div class="slide">
+            <h1>换根DP - 换根公式</h1>
+            <div class="content">
+                <h3>核心公式</h3>
+                <div class="example-box">
+                    <p><strong>当根从u换到u的子节点v时:</strong></p>
+                    <ul>
+                        <li>v子树内的 <strong>size[v]</strong> 个节点到v的距离都<span class="highlight">减1</span></li>
+                        <li>v子树外的 <strong>(n-size[v])</strong> 个节点到v的距离都<span class="highlight">加1</span></li>
+                    </ul>
+                    <br>
+                    <div class="formula">
+                        ans[v] = ans[u] - size[v] + (n - size[v])<br>
+                        = ans[u] + n - 2×size[v]
+                    </div>
+                </div>
+
+                <div class="warning">
+                    <strong>时间复杂度:</strong> O(n) - 两次DFS遍历<br>
+                    <strong>空间复杂度:</strong> O(n)
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 21: 树上背包问题 -->
+        <div class="slide">
+            <h1>树上背包问题</h1>
+            <div class="content">
+                <div class="problem-desc">
+                    <h3>洛谷 P2014 - 选课问题</h3>
+                    <p>课程之间有先修关系形成一棵树。学生最多选k门课,求最大学分。</p>
+                    <br>
+                    <strong>示例:</strong>
+                    <pre>课程依赖关系(课程0是虚拟根节点):
+    0
+   /|\
+  1 2 3
+ /|
+4 5
+
+每门课学分: [0, 2, 3, 1, 4, 3]
+最多选3门课
+
+最优方案: 选1, 4, 5  学分 = 2 + 4 + 3 = 9</pre>
+                </div>
+
+                <h3>状态定义</h3>
+                <div class="formula">
+                    dp[u][j] = 在以u为根的子树中选j门课的最大学分
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 22: 树上背包 - 状态转移 -->
+        <div class="slide">
+            <h1>树上背包 - 状态转移</h1>
+            <div class="content">
+                <h3>转移方程</h3>
+                <div class="example-box">
+                    <p>这是一个<strong>树上背包问题</strong>:</p>
+                    <div class="formula">
+                        枚举当前子树选j门课<br>
+                        枚举子树v选k门课<br>
+                        dp[u][j+k] = max(dp[u][j+k], dp[u][j] + dp[v][k])
+                    </div>
+                </div>
+
+                <div class="warning">
+                    <h3>注意事项</h3>
+                    <ul>
+                        <li><strong>倒序枚举j:</strong> 避免重复使用同一子树</li>
+                        <li><strong>范围限制:</strong> j+k ≤ m+1 (m是最多选课数)</li>
+                        <li><strong>时间复杂度:</strong> O(nm²) - n个节点,每个节点O(m²)转移</li>
+                    </ul>
+                </div>
+
+                <div class="important">
+                    <strong>本质:</strong> 类似分组背包,每个子树是一组,必须先选父节点才能选子节点
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 23: 课堂练习 -->
+        <div class="slide">
+            <h1>课堂练习</h1>
+            <div class="content">
+                <div class="example-box">
+                    <h3>练习1: 计算树的直径</h3>
+                    <p>给定一棵无向树,求树的直径。</p>
+                    <strong>提示:</strong> 使用树形DP,维护每个节点向下的最长和次长路径
+                </div>
+
+                <div class="example-box">
+                    <h3>练习2: 树的最大独立集</h3>
+                    <p>给定带权树,求最大独立集的权值和。</p>
+                    <strong>提示:</strong> 定义dp[u][0/1]表示不选/选u时的最大权值
+                </div>
+
+                <div class="example-box">
+                    <h3>练习3: 二叉树最大路径和</h3>
+                    <p>找出二叉树中最大的路径和(路径可以不经过根)。</p>
+                    <strong>提示:</strong> 对每个节点,计算经过它的最大路径和,更新全局最大值
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 24: 知识总结 -->
+        <div class="slide">
+            <h1>知识总结</h1>
+            <div class="content">
+                <h3>树形DP常见题型</h3>
+                <table>
+                    <tr>
+                        <th>题型</th>
+                        <th>状态定义</th>
+                        <th>典型例题</th>
+                    </tr>
+                    <tr>
+                        <td>树的直径</td>
+                        <td>dp[u] = 从u向下的最长路径</td>
+                        <td>P3629, 树的直径</td>
+                    </tr>
+                    <tr>
+                        <td>最大独立集</td>
+                        <td>dp[u][0/1] = 不选/选u的最优值</td>
+                        <td>P1352, LC337</td>
+                    </tr>
+                    <tr>
+                        <td>树的重心</td>
+                        <td>size[u], balance[u]</td>
+                        <td>P1364</td>
+                    </tr>
+                    <tr>
+                        <td>换根DP</td>
+                        <td>ans[u] = 以u为根的答案</td>
+                        <td>LC834</td>
+                    </tr>
+                    <tr>
+                        <td>树上背包</td>
+                        <td>dp[u][j] = 子树u选j个的最优值</td>
+                        <td>P2014</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- Slide 25: 课后作业 -->
+        <div class="slide">
+            <h1>课后作业</h1>
+            <div class="content">
+                <h3>必做题</h3>
+                <ul>
+                    <li><strong>P3629 [APIO2010] 巡逻</strong> - 树的直径 (普及+/提高)</li>
+                    <li><strong>LeetCode 124 二叉树中的最大路径和</strong> - 树形DP (困难)</li>
+                    <li><strong>LeetCode 337 打家劫舍III</strong> - 树上最大独立集 (中等)</li>
+                    <li><strong>P1364 医院设置</strong> - 树的重心、换根DP (普及-)</li>
+                </ul>
+
+                <h3>选做题</h3>
+                <ul>
+                    <li><strong>LeetCode 834 树中距离之和</strong> - 换根DP (困难)</li>
+                    <li><strong>P1352 没有上司的舞会</strong> - 树上最大独立集 (普及+/提高)</li>
+                    <li><strong>P2014 [CTSC1997] 选课</strong> - 树上背包 (普及+/提高)</li>
+                </ul>
+
+                <h3>挑战题</h3>
+                <ul>
+                    <li><strong>P2016 战略游戏</strong> - 树的最小支配集 (提高+/省选-)</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 26: Q&A -->
+        <div class="slide">
+            <h1>Q & A</h1>
+            <div class="content" style="text-align: center; padding: 80px 0;">
+                <h2 style="color: #667eea; font-size: 3em; border: none;">Questions?</h2>
+                <p style="font-size: 1.5em; color: #666; margin-top: 40px;">有任何问题欢迎提问</p>
+                <div style="margin-top: 60px;">
+                    <div class="important" style="display: inline-block; text-align: left;">
+                        <h3>课后思考题:</h3>
+                        <ul style="font-size: 1.1em;">
+                            <li>树形DP和普通DP的主要区别是什么?</li>
+                            <li>如何快速识别一道题是树形DP?</li>
+                            <li>换根DP为什么能优化时间复杂度?</li>
+                            <li>树上背包为什么要倒序枚举?</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 27: 结束页 -->
+        <div class="slide">
+            <div style="text-align: center; padding: 100px 0;">
+                <h1 style="font-size: 3em; color: #667eea;">谢谢观看!</h1>
+                <p style="font-size: 1.5em; color: #764ba2; margin-top: 40px;">第55课 树形DP基础</p>
+                <div style="margin-top: 80px; font-size: 1.2em; color: #666;">
+                    <p>下节课预告</p>
+                    <h3 style="color: #667eea; margin-top: 20px;">第56课: 状态压缩DP入门</h3>
+                    <p style="margin-top: 20px;">使用二进制状态表示来解决复杂的组合问题</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="navigation">
+            <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">上一页</button>
+            <span class="page-number">
+                <span id="currentSlide">1</span> / <span id="totalSlides">27</span>
+            </span>
+            <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">下一页</button>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+
+        document.getElementById('totalSlides').textContent = totalSlides;
+
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + totalSlides) % totalSlides;
+            slides[currentSlide].classList.add('active');
+
+            document.getElementById('currentSlide').textContent = currentSlide + 1;
+            document.getElementById('prevBtn').disabled = currentSlide === 0;
+            document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+        }
+
+        function changeSlide(direction) {
+            showSlide(currentSlide + direction);
+        }
+
+        function toggleCode(button) {
+            const codeBlock = button.nextElementSibling;
+            if (codeBlock.style.display === 'none') {
+                codeBlock.style.display = 'block';
+                button.textContent = '隐藏代码 ▲';
+            } else {
+                codeBlock.style.display = 'none';
+                button.textContent = '显示代码 ▼';
+            }
+        }
+
+        // 键盘控制
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'ArrowLeft') {
+                if (currentSlide > 0) changeSlide(-1);
+            } else if (event.key === 'ArrowRight') {
+                if (currentSlide < totalSlides - 1) changeSlide(1);
+            }
+        });
+
+        // 初始化
+        showSlide(0);
+    </script>
+</body>
+</html>

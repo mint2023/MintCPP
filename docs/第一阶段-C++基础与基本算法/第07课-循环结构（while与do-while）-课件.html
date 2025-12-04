@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第07课：循环结构（while与do-while）</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Microsoft YaHei', Arial, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); overflow: hidden; }
+        .slide-container { width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; }
+        .slide { display: none; background: white; width: 90%; max-width: 1200px; height: 90%; border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); padding: 60px 80px; overflow-y: auto; }
+        .slide.active { display: block; animation: slideIn 0.5s ease; }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        h1 { color: #667eea; font-size: 3em; margin-bottom: 30px; text-align: center; }
+        h2 { color: #764ba2; font-size: 2.2em; margin: 30px 0 20px 0; border-left: 5px solid #667eea; padding-left: 20px; }
+        h3 { color: #555; font-size: 1.6em; margin: 20px 0 15px 0; }
+        p, li { font-size: 1.3em; line-height: 1.8; color: #333; margin: 10px 0; }
+        ul { margin-left: 40px; }
+        code { background: #f4f4f4; padding: 2px 8px; border-radius: 4px; font-family: 'Consolas', monospace; color: #e83e8c; }
+        pre { background: #2d2d2d; color: #f8f8f2; padding: 20px; border-radius: 10px; overflow-x: auto; margin: 20px 0; font-size: 1.1em; }
+        pre code { background: none; color: inherit; padding: 0; }
+        .navigation { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); display: flex; gap: 20px; z-index: 1000; }
+        .nav-button { background: white; border: none; padding: 15px 30px; border-radius: 30px; font-size: 1.1em; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.2); transition: all 0.3s; color: #667eea; font-weight: bold; }
+        .nav-button:hover { transform: translateY(-3px); box-shadow: 0 6px 20px rgba(0,0,0,0.3); }
+        .nav-button:disabled { opacity: 0.5; cursor: not-allowed; }
+        .slide-number { position: fixed; top: 30px; right: 30px; background: rgba(255,255,255,0.9); padding: 10px 20px; border-radius: 20px; font-size: 1.1em; color: #667eea; font-weight: bold; }
+        .box { background: #f8f9fa; border-left: 4px solid #667eea; padding: 20px; margin: 20px 0; border-radius: 5px; }
+        .center { text-align: center; }
+        .goals { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin: 20px 0; }
+        .goal-item { background: #f0f4ff; padding: 15px; border-radius: 10px; border: 2px solid #667eea; }
+        .show-code-btn { background: #667eea; color: white; border: none; padding: 12px 25px; border-radius: 8px; cursor: pointer; font-size: 1.1em; margin: 15px 0; transition: all 0.3s; display: block; }
+        .show-code-btn:hover { background: #764ba2; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+        .problem-desc { background: #f0f4ff; padding: 20px; border-left: 5px solid #667eea; margin: 15px 0; border-radius: 5px; line-height: 1.8; }
+        .code-example { margin: 25px 0; }
+        /* 左侧导航栏样式 */
+        .side-nav { position: fixed; left: 0; top: 0; width: 280px; height: 100vh; background: rgba(255, 255, 255, 0.98); box-shadow: 2px 0 15px rgba(0, 0, 0, 0.1); z-index: 1001; transform: translateX(-280px); transition: transform 0.3s ease; display: flex; flex-direction: column; }
+        .side-nav:hover, .side-nav.expanded { transform: translateX(0); }
+        .side-nav-toggle { position: absolute; right: -32px; top: 50%; transform: translateY(-50%); width: 32px; height: 60px; background: rgba(102, 126, 234, 0.9); border: none; border-radius: 0 8px 8px 0; cursor: pointer; box-shadow: 2px 0 10px rgba(0, 0, 0, 0.15); display: flex; align-items: center; justify-content: center; font-size: 1em; color: white; }
+        .side-nav-toggle:hover { background: #764ba2; width: 36px; }
+        .side-nav-header { padding: 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; font-size: 1.1em; font-weight: bold; text-align: center; }
+        .side-nav-list { flex: 1; overflow-y: auto; padding: 10px 0; }
+        .side-nav-item { padding: 12px 20px; cursor: pointer; border-left: 4px solid transparent; transition: all 0.2s; font-size: 0.95em; color: #333; display: flex; align-items: center; gap: 10px; }
+        .side-nav-item:hover { background: #f0f4ff; border-left-color: #667eea; }
+        .side-nav-item.active { background: #e8eeff; border-left-color: #667eea; color: #667eea; font-weight: bold; }
+        .side-nav-item .page-num { background: #667eea; color: white; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.8em; flex-shrink: 0; }
+        .side-nav-item.active .page-num { background: #764ba2; }
+        .side-nav-item .page-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .slide-container { transition: margin-left 0.3s ease; }
+    </style>
+</head>
+<body>
+    <!-- 左侧导航栏 -->
+    <nav class="side-nav" id="sideNav">
+        <button class="side-nav-toggle" onclick="toggleNav()" title="展开/收起导航"><span id="navToggleIcon">☰</span></button>
+        <div class="side-nav-header">📑 页面导航</div>
+        <div class="side-nav-list" id="navList"></div>
+    </nav>
+    <div class="slide-number"><span id="currentSlide">1</span> / <span id="totalSlides">22</span></div>
+
+    <div class="slide-container">
+        <div class="slide active">
+            <div class="center" style="height: 100%; display: flex; flex-direction: column; justify-content: center;">
+                <h1 style="font-size: 4em; margin-bottom: 40px;">第07课</h1>
+                <h2 style="font-size: 3em; border: none; color: #667eea;">while与do-while</h2>
+                <p style="font-size: 1.5em; margin-top: 60px; color: #666;">掌握条件循环</p>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h1>课程目标</h1>
+            <div class="goals">
+                <div class="goal-item"><h3>while循环</h3><p>先判断后执行</p></div>
+                <div class="goal-item"><h3>do-while</h3><p>先执行后判断</p></div>
+                <div class="goal-item"><h3>break/continue</h3><p>循环控制语句</p></div>
+                <div class="goal-item"><h3>三种循环对比</h3><p>选择合适的循环</p></div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h1>while循环</h1>
+            <h2>基本语法</h2>
+            <pre><code>while (条件) {
+    循环体;
+}</code></pre>
+
+            <h2>执行流程</h2>
+            <div class="box">
+                <p>1. 判断条件</p>
+                <p>2. 如果真，执行循环体，回到步骤1</p>
+                <p>3. 如果假，跳出循环</p>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h1>while循环示例</h1>
+            <h2>输出1到10</h2>
+            <pre><code>int i = 1;
+while (i <= 10) {
+    cout << i << " ";
+    i++;  // 必须更新！
+}
+// 输出：1 2 3 4 5 6 7 8 9 10</code></pre>
+
+            <h2>注意</h2>
+            <div class="box">
+                <p>必须在循环体中更新变量，否则无限循环！</p>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h1>while循环的特点</h1>
+            <h2>先判断后执行</h2>
+            <pre><code>int i = 100;
+while (i <= 10) {
+    cout << i << endl;  // 一次都不执行
+}</code></pre>
+
+            <h2>适合</h2>
+            <div class="box">
+                <p>不确定循环次数的情况</p>
+                <p>根据输入数据动态决定循环</p>
+                <p>无限循环需要某个条件打破</p>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h1>do-while循环</h1>
+            <h2>基本语法</h2>
+            <pre><code>do {
+    循环体;
+} while (条件);</code></pre>
+
+            <h2>执行流程</h2>
+            <div class="box">
+                <p>1. 执行循环体</p>
+                <p>2. 判断条件</p>
+                <p>3. 如果真，回到步骤1</p>
+                <p>4. 如果假，跳出循环</p>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h1>do-while循环示例</h1>
+            <h2>至少执行一次</h2>
+            <pre><code>int i = 100;
+do {
+    cout << i << endl;  // 执行一次
+    i++;
+} while (i <= 10);</code></pre>
+
+            <h2>应用场景</h2>
+            <div class="box">
+                <p>菜单系统（至少显示一次菜单）</p>
+                <p>数据输入验证（至少输入一次）</p>
+                <p>游戏循环（至少进行一轮）</p>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h1>三种循环对比</h1>
+            <h2>for vs while vs do-while</h2>
+            <div class="box">
+                <p><strong>for：</strong> 循环次数已知，使用较多</p>
+                <p><strong>while：</strong> 循环次数未知，条件动态</p>
+                <p><strong>do-while：</strong> 至少执行一次，验证输入</p>
+            </div>
+
+            <h2>执行特点对比</h2>
+            <div class="box">
+                <p><strong>for/while：</strong> 先判断，可能不执行</p>
+                <p><strong>do-while：</strong> 先执行，至少一次</p>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h1>break语句</h1>
+            <h2>跳出循环</h2>
+            <pre><code>for (int i = 1; i <= 100; i++) {
+    if (i == 50) {
+        break;  // 直接跳出循环
+    }
+    cout << i << " ";
+}
+// 输出：1 2 ... 49</code></pre>
+
+            <h2>应用场景</h2>
+            <div class="box">
+                <p>找到目标数据，立即停止搜索</p>
+                <p>输入错误数据，跳出循环重新输入</p>
+                <p>满足某个条件，停止执行</p>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h1>continue语句</h1>
+            <h2>跳过当前迭代</h2>
+            <pre><code>for (int i = 1; i <= 10; i++) {
+    if (i % 2 == 0) {
+        continue;  // 跳过偶数
+    }
+    cout << i << " ";
+}
+// 输出：1 3 5 7 9</code></pre>
+
+            <h2>应用场景</h2>
+            <div class="box">
+                <p>跳过某些不符合条件的数据</p>
+                <p>只处理符合要求的元素</p>
+                <p>优化循环逻辑</p>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h1>break和continue的区别</h1>
+            <h2>break（跳出循环）</h2>
+            <pre><code>for (int i = 1; i <= 5; i++) {
+    if (i == 3) break;
+    cout << i << " ";  // 输出1 2
+}</code></pre>
+
+            <h2>continue（跳过本次）</h2>
+            <pre><code>for (int i = 1; i <= 5; i++) {
+    if (i == 3) continue;
+    cout << i << " ";  // 输出1 2 4 5
+}</code></pre>
+        </div>
+
+        <div class="slide">
+            <h1>无限循环</h1>
+            <h2>有意的无限循环</h2>
+            <pre><code>while (true) {
+    cout << "输入一个数（0退出）：";
+    int n;
+    cin >> n;
+    if (n == 0) {
+        break;  // 跳出循环
+    }
+    cout << "你输入的是：" << n << endl;
+}</code></pre>
+
+            <h2>用途</h2>
+            <div class="box">
+                <p>游戏主循环</p>
+                <p>菜单系统</p>
+                <p>交互式程序</p>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h1>课堂练习1：输入求和</h1>
+            <div class="box">
+                <h3>练习：动态求和</h3>
+                <p>用户输入数字，按0停止，计算所有输入数的和</p>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h1>课堂练习2：输入验证</h1>
+            <div class="box">
+                <h3>练习：使用do-while</h3>
+                <p>输入学号（1-50），如果不在范围内要求重新输入</p>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h1>课堂练习3：奇偶分离</h1>
+            <div class="box">
+                <h3>练习：使用continue</h3>
+                <p>输出1-100中的所有奇数</p>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h1>常见错误</h1>
+            <h2>错误1：while忘记更新变量</h2>
+            <pre><code>int i = 1;
+while (i <= 10) {
+    cout << i << endl;
+    // 没有i++，无限循环！
+}</code></pre>
+
+            <h2>错误2：do-while缺少分号</h2>
+            <pre><code>do {
+    cout << i << endl;
+} while (i < 10)  // ❌ 缺少分号!</code></pre>
+        </div>
+
+        <div class="slide">
+            <h1>课堂小结</h1>
+            <h2>今天学习了</h2>
+            <ul>
+                <li>while循环的用法和特点</li>
+                <li>do-while循环的用法和特点</li>
+                <li>三种循环的对比和选择</li>
+                <li>break和continue的使用</li>
+                <li>无限循环和交互式程序</li>
+            </ul>
+        </div>
+
+        <div class="slide">
+            <h1>课后作业</h1>
+            <div class="box">
+                <ul>
+                    <li>完成三个课堂练习</li>
+                    <li>设计一个简单的菜单系统</li>
+                    <li>练习break和continue的应用</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div class="center" style="height: 100%; display: flex; flex-direction: column; justify-content: center;">
+                <h1 style="font-size: 3em;">下节预告</h1>
+                <h2 style="font-size: 2em; border: none; margin-top: 40px;">第08课：数组基础</h2>
+                <p style="font-size: 1.5em; margin-top: 60px; color: #666;">学习批量数据存储</p>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div class="center" style="height: 100%; display: flex; flex-direction: column; justify-content: center;">
+                <h1 style="font-size: 4em;">Q&A</h1>
+                <p style="font-size: 2em; margin-top: 50px; color: #666;">有问题请举手！</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="navigation">
+        <button class="nav-button" id="prevBtn" onclick="changeSlide(-1)">上一页</button>
+        <button class="nav-button" id="nextBtn" onclick="changeSlide(1)">下一页</button>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        document.getElementById('totalSlides').textContent = totalSlides;
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + totalSlides) % totalSlides;
+            slides[currentSlide].classList.add('active');
+            document.getElementById('currentSlide').textContent = currentSlide + 1;
+            document.getElementById('prevBtn').disabled = currentSlide === 0;
+            document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+        }
+        function changeSlide(direction) { showSlide(currentSlide + direction); }
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'ArrowLeft') changeSlide(-1);
+            if (e.key === 'ArrowRight') changeSlide(1);
+        });
+        document.getElementById('prevBtn').disabled = true;
+        function toggleCode(btn) {
+            const codeBlock = btn.nextElementSibling;
+            if (codeBlock.style.display === 'none') {
+                codeBlock.style.display = 'block';
+                btn.textContent = '隐藏代码 ▲';
+                btn.style.background = '#764ba2';
+            } else {
+                codeBlock.style.display = 'none';
+                btn.textContent = '显示代码 ▼';
+                btn.style.background = '#667eea';
+            }
+        }
+        const slideTitles = ["首页", "课程目标", "while循环", "while循环示例", "while循环的特点", "do-while循环", "do-while循环示例", "三种循环对比", "break语句", "continue语句", "break和continue的区别", "无限循环", "课堂练习1：输入求和", "课堂练习2：输入验证", "课堂练习3：奇偶分离", "常见错误", "课堂小结", "课后作业", "下节预告", "尾页"];
+        function generateNavList() { const navList = document.getElementById('navList'); navList.innerHTML = ''; slideTitles.forEach((title, index) => { const item = document.createElement('div'); item.className = 'side-nav-item' + (index === currentSlide ? ' active' : ''); item.innerHTML = `<span class="page-num">${index + 1}</span><span class="page-title">${title}</span>`; item.onclick = () => goToSlide(index); navList.appendChild(item); }); }
+        function goToSlide(index) { showSlide(index); updateNavHighlight(); }
+        function updateNavHighlight() { const items = document.querySelectorAll('.side-nav-item'); items.forEach((item, index) => { if (index === currentSlide) { item.classList.add('active'); item.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } else { item.classList.remove('active'); } }); }
+        let navExpanded = false;
+        function toggleNav() { const nav = document.getElementById('sideNav'); const icon = document.getElementById('navToggleIcon'); navExpanded = !navExpanded; if (navExpanded) { nav.classList.add('expanded'); icon.textContent = '✕'; } else { nav.classList.remove('expanded'); icon.textContent = '☰'; } }
+        const originalShowSlide = showSlide;
+        showSlide = function(n) { slides[currentSlide].classList.remove('active'); currentSlide = (n + totalSlides) % totalSlides; if (n < 0) currentSlide = 0; if (n >= totalSlides) currentSlide = totalSlides - 1; slides[currentSlide].classList.add('active'); document.getElementById('currentSlide').textContent = currentSlide + 1; document.getElementById('prevBtn').disabled = currentSlide === 0; document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1; updateNavHighlight(); };
+        generateNavList();
+    </script>
+</body>
+</html>

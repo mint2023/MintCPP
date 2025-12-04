@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第64课 - 线段树基础</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .slide {
+            display: none;
+            padding: 60px;
+            min-height: 600px;
+            animation: fadeIn 0.5s;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-align: center;
+        }
+
+        h2 {
+            color: #764ba2;
+            margin: 30px 0 20px 0;
+            font-size: 2em;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        h3 {
+            color: #667eea;
+            margin: 25px 0 15px 0;
+            font-size: 1.5em;
+        }
+
+        .slide-number {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            color: #667eea;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+
+        ul, ol {
+            margin: 20px 0;
+            padding-left: 30px;
+        }
+
+        li {
+            margin: 15px 0;
+            line-height: 1.8;
+            font-size: 1.1em;
+        }
+
+        .code-example {
+            margin: 25px 0;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 5px solid #667eea;
+        }
+
+        .problem-desc {
+            background: #f0f4ff;
+            padding: 20px;
+            border-left: 4px solid #667eea;
+            margin: 15px 0;
+            border-radius: 5px;
+            line-height: 1.8;
+        }
+
+        .show-code-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            margin: 15px 0;
+            transition: background 0.3s;
+        }
+
+        .show-code-btn:hover {
+            background: #764ba2;
+        }
+
+        pre {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+            line-height: 1.6;
+        }
+
+        code {
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.95em;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            padding: 30px 60px;
+            background: #f8f9fa;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        button:hover:not(:disabled) {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .center {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-height: 500px;
+        }
+
+        .highlight {
+            background: #fff3cd;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: bold;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        tr:hover {
+            background: #f5f5f5;
+        }
+
+        .important-box {
+            background: #fff3cd;
+            border-left: 5px solid #ffc107;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .tree-diagram {
+            background: #f8f9fa;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            font-family: 'Consolas', monospace;
+            white-space: pre;
+            line-height: 1.6;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Slide 1: 封面 -->
+        <div class="slide active">
+            <div class="slide-number">1/24</div>
+            <div class="center">
+                <h1 style="font-size: 3.5em; margin-bottom: 30px;">第64课</h1>
+                <h2 style="font-size: 2.5em; border: none;">线段树基础</h2>
+                <p style="font-size: 1.3em; color: #666; margin-top: 30px;">Segment Tree</p>
+                <p style="font-size: 1.1em; color: #999; margin-top: 20px;">高效的区间操作数据结构</p>
+            </div>
+        </div>
+
+        <!-- Slide 2: 课程目标 -->
+        <div class="slide">
+            <div class="slide-number">2/24</div>
+            <h2>课程目标</h2>
+            <ul>
+                <li><strong>理解线段树的基本原理</strong>：分治思想的二叉树结构</li>
+                <li><strong>掌握线段树的建树操作</strong>：递归分治建立线段树</li>
+                <li><strong>学会单点修改和区间查询</strong>：O(log n)的高效操作</li>
+                <li><strong>掌握区间修改与懒标记</strong>：延迟更新技巧</li>
+                <li><strong>理解线段树与树状数组的区别</strong>：选择合适的数据结构</li>
+            </ul>
+        </div>
+
+        <!-- Slide 3: 问题引入 -->
+        <div class="slide">
+            <div class="slide-number">3/24</div>
+            <h2>问题引入</h2>
+            <div class="problem-desc">
+                <strong>问题：</strong>给定一个长度为n的数组a[]，需要支持两种操作：<br><br>
+                1. 单点修改：将a[i]的值修改为val<br>
+                2. 区间查询：查询区间[l, r]的最大值/最小值/和
+            </div>
+            <h3>朴素解法的问题</h3>
+            <ul>
+                <li>直接修改 + 遍历查询：修改O(1)，查询O(n)</li>
+                <li>前缀和数组：查询O(1)，但修改O(n)</li>
+                <li>两种操作无法同时高效</li>
+            </ul>
+            <div class="important-box">
+                <strong>线段树的优势：</strong>修改和查询都是O(log n)，支持任意可合并操作！
+            </div>
+        </div>
+
+        <!-- Slide 4: 线段树的结构 -->
+        <div class="slide">
+            <div class="slide-number">4/24</div>
+            <h2>线段树的结构</h2>
+            <h3>核心思想</h3>
+            <p style="font-size: 1.2em; margin: 20px 0;">将区间递归地分成两半，用二叉树存储。</p>
+            <h3>结构特点</h3>
+            <ul>
+                <li>每个节点代表一个区间</li>
+                <li>叶子节点代表单个元素</li>
+                <li>非叶子节点代表子节点区间的合并</li>
+            </ul>
+            <h3>示例：数组[2, 5, 1, 4, 9, 3]，维护区间和</h3>
+            <div class="tree-diagram">                   [0,5] sum=24
+                   /          \
+            [0,2] sum=8        [3,5] sum=16
+            /      \            /       \
+       [0,1]      [2]      [3,4]       [5]
+       sum=7     sum=1    sum=13      sum=3
+       /   \              /    \
+    [0]    [1]         [3]     [4]
+   val=2  val=5       val=4   val=9</div>
+        </div>
+
+        <!-- Slide 5: 数组存储与空间分析 -->
+        <div class="slide">
+            <div class="slide-number">5/24</div>
+            <h2>数组存储与空间分析</h2>
+            <h3>数组存储方式（类似堆）</h3>
+            <ul>
+                <li>节点i的左子节点：<span class="highlight">2*i + 1</span></li>
+                <li>节点i的右子节点：<span class="highlight">2*i + 2</span></li>
+                <li>节点i的父节点：<span class="highlight">(i - 1) / 2</span></li>
+            </ul>
+            <h3>空间大小分析</h3>
+            <div class="important-box">
+                <strong>为什么需要4n的空间？</strong><br><br>
+                • 满二叉树高度 h = ⌈log₂n⌉<br>
+                • 节点总数 ≈ 2^(h+1) - 1<br>
+                • 最坏情况下约为 4n
+            </div>
+        </div>
+
+        <!-- Slide 6: 时间复杂度分析 -->
+        <div class="slide">
+            <div class="slide-number">6/24</div>
+            <h2>时间复杂度分析</h2>
+            <table>
+                <tr>
+                    <th>操作</th>
+                    <th>时间复杂度</th>
+                    <th>说明</th>
+                </tr>
+                <tr>
+                    <td>建树</td>
+                    <td>O(n)</td>
+                    <td>遍历所有节点一次</td>
+                </tr>
+                <tr>
+                    <td>单点修改</td>
+                    <td>O(log n)</td>
+                    <td>树的高度</td>
+                </tr>
+                <tr>
+                    <td>区间查询</td>
+                    <td>O(log n)</td>
+                    <td>最多访问4倍高度的节点</td>
+                </tr>
+                <tr>
+                    <td>区间修改</td>
+                    <td>O(log n)</td>
+                    <td>使用懒标记</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Slide 7: 建树操作原理 -->
+        <div class="slide">
+            <div class="slide-number">7/24</div>
+            <h2>建树操作原理</h2>
+            <h3>递归思想（分治）</h3>
+            <ol>
+                <li>如果区间只有一个元素（start == end），直接存储</li>
+                <li>否则，将区间分成两半（mid = (start + end) / 2）</li>
+                <li>递归建立左右子树</li>
+                <li>合并子节点信息到父节点</li>
+            </ol>
+            <div class="important-box">
+                <strong>核心：</strong>通过merge函数合并左右子节点的信息<br><br>
+                • 区间和：merge(left, right) = left + right<br>
+                • 区间最大值：merge(left, right) = max(left, right)<br>
+                • 区间最小值：merge(left, right) = min(left, right)
+            </div>
+        </div>
+
+        <!-- Slide 8: 建树代码示例 -->
+        <div class="slide">
+            <div class="slide-number">8/24</div>
+            <h2>建树代码示例</h2>
+            <div class="code-example">
+                <h3>示例1：建立区间和线段树</h3>
+                <div class="problem-desc">
+                    给定一个长度为n的数组a[]，建立一棵维护区间和的线段树。例如数组[2, 5, 1, 4]，建树后每个节点存储对应区间的元素和。
+                </div>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>void build(vector&lt;int&gt;& arr, int node, int start, int end) {
+    if (start == end) {
+        // 叶子节点，直接存储原数组值
+        tree[node] = arr[start];
+    } else {
+        // 非叶子节点，递归建立左右子树
+        int mid = start + (end - start) / 2;
+        int leftChild = 2 * node + 1;
+        int rightChild = 2 * node + 2;
+
+        build(arr, leftChild, start, mid);
+        build(arr, rightChild, mid + 1, end);
+
+        // 合并子节点信息
+        tree[node] = tree[leftChild] + tree[rightChild];
+    }
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 9: 区间查询原理 -->
+        <div class="slide">
+            <div class="slide-number">9/24</div>
+            <h2>区间查询原理</h2>
+            <h3>分治策略（三种情况）</h3>
+            <p>查询区间[l, r]时，对于当前节点[start, end]：</p>
+            <ol>
+                <li><strong>完全不相交</strong>：[start, end]与[l, r]无交集
+                    <br>→ 返回0（区间和）或INT_MIN（最大值）或INT_MAX（最小值）</li>
+                <li><strong>完全包含</strong>：[start, end]完全在[l, r]内
+                    <br>→ 直接返回tree[node]</li>
+                <li><strong>部分重叠</strong>：有交集但不完全包含
+                    <br>→ 递归查询左右子树，合并结果</li>
+            </ol>
+            <div class="important-box">
+                <strong>关键：</strong>只访问必要的节点，避免遍历整棵树，时间复杂度O(log n)
+            </div>
+        </div>
+
+        <!-- Slide 10: 区间查询代码示例 -->
+        <div class="slide">
+            <div class="slide-number">10/24</div>
+            <h2>区间查询代码示例</h2>
+            <div class="code-example">
+                <h3>示例2：区间和查询</h3>
+                <div class="problem-desc">
+                    查询数组区间[l, r]的元素和。例如数组[2, 5, 1, 4]，查询[1, 3]返回5+1+4=10。通过分治策略，只访问必要的节点，避免遍历所有元素。
+                </div>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>int query(int node, int start, int end, int l, int r) {
+    // 情况1：完全不相交
+    if (r &lt; start || end &lt; l) {
+        return 0;  // 对于求和，返回0
+    }
+
+    // 情况2：完全包含
+    if (l &lt;= start && end &lt;= r) {
+        return tree[node];
+    }
+
+    // 情况3：部分重叠，递归查询
+    int mid = start + (end - start) / 2;
+    int leftChild = 2 * node + 1;
+    int rightChild = 2 * node + 2;
+
+    int leftSum = query(leftChild, start, mid, l, r);
+    int rightSum = query(rightChild, mid + 1, end, l, r);
+
+    return leftSum + rightSum;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 11: 单点修改原理 -->
+        <div class="slide">
+            <div class="slide-number">11/24</div>
+            <h2>单点修改原理</h2>
+            <h3>自底向上更新</h3>
+            <ol>
+                <li>找到对应的叶子节点（start == end）</li>
+                <li>更新叶子节点的值</li>
+                <li>回溯时更新所有祖先节点</li>
+            </ol>
+            <h3>执行过程示例</h3>
+            <p>数组：[2, 5, 1, 4]，修改a[2] = 6</p>
+            <div class="tree-diagram">update(0, 0, 3, 2, 6)  → idx=2在右半区间
+  update(2, 2, 3, 2, 6)  → idx=2在左半区间
+    update(5, 2, 2, 2, 6)  → 叶子节点，tree[5] = 6
+    回溯：tree[2] = tree[5] + tree[6] = 6 + 4 = 10
+  回溯：tree[0] = tree[1] + tree[2] = 7 + 10 = 17</div>
+        </div>
+
+        <!-- Slide 12: 单点修改代码示例 -->
+        <div class="slide">
+            <div class="slide-number">12/24</div>
+            <h2>单点修改代码示例</h2>
+            <div class="code-example">
+                <h3>示例3：单点修改</h3>
+                <div class="problem-desc">
+                    将数组位置idx的值修改为val。例如将a[2]修改为6，需要更新所有包含位置2的节点。通过递归找到叶子节点，然后回溯更新所有祖先节点。
+                </div>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>void update(int node, int start, int end, int idx, int val) {
+    if (start == end) {
+        // 找到叶子节点，更新值
+        tree[node] = val;
+    } else {
+        int mid = start + (end - start) / 2;
+        int leftChild = 2 * node + 1;
+        int rightChild = 2 * node + 2;
+
+        // 根据idx位置，递归更新左子树或右子树
+        if (idx &lt;= mid) {
+            update(leftChild, start, mid, idx, val);
+        } else {
+            update(rightChild, mid + 1, end, idx, val);
+        }
+
+        // 回溯时更新当前节点
+        tree[node] = tree[leftChild] + tree[rightChild];
+    }
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 13: 区间最值查询 -->
+        <div class="slide">
+            <div class="slide-number">13/24</div>
+            <h2>区间最值查询（RMQ问题）</h2>
+            <h3>线段树的通用性</h3>
+            <p style="font-size: 1.1em; margin: 20px 0;">
+                线段树不仅能维护区间和，还能维护任意<span class="highlight">可合并的信息</span>！
+            </p>
+            <table>
+                <tr>
+                    <th>应用</th>
+                    <th>merge函数</th>
+                    <th>不相交返回值</th>
+                </tr>
+                <tr>
+                    <td>区间和</td>
+                    <td>left + right</td>
+                    <td>0</td>
+                </tr>
+                <tr>
+                    <td>区间最大值</td>
+                    <td>max(left, right)</td>
+                    <td>INT_MIN</td>
+                </tr>
+                <tr>
+                    <td>区间最小值</td>
+                    <td>min(left, right)</td>
+                    <td>INT_MAX</td>
+                </tr>
+                <tr>
+                    <td>区间GCD</td>
+                    <td>__gcd(left, right)</td>
+                    <td>0</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Slide 14: 区间最大值代码 -->
+        <div class="slide">
+            <div class="slide-number">14/24</div>
+            <h2>区间最大值代码</h2>
+            <div class="code-example">
+                <h3>示例4：区间最大值线段树</h3>
+                <div class="problem-desc">
+                    维护区间最大值，支持单点修改和区间查询最大值。例如数组[3, 1, 5, 2, 4]，查询[1, 3]返回max(1, 5, 2) = 5。只需修改merge函数和不相交时的返回值。
+                </div>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>class SegmentTreeMax {
+private:
+    vector&lt;int&gt; tree;
+    int n;
+
+    int merge(int left, int right) {
+        return max(left, right);  // 改为max
+    }
+
+    int query(int node, int start, int end, int l, int r) {
+        if (r &lt; start || end &lt; l) {
+            return INT_MIN;  // 对于最大值，返回最小值
+        }
+
+        if (l &lt;= start && end &lt;= r) {
+            return tree[node];
+        }
+
+        int mid = start + (end - start) / 2;
+        int leftMax = query(2*node+1, start, mid, l, r);
+        int rightMax = query(2*node+2, mid+1, end, l, r);
+
+        return merge(leftMax, rightMax);
+    }
+};</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 15: 懒标记原理 -->
+        <div class="slide">
+            <div class="slide-number">15/24</div>
+            <h2>懒标记（Lazy Propagation）</h2>
+            <h3>问题引入</h3>
+            <div class="problem-desc">
+                如何高效地支持区间修改？例如：将区间[l, r]的所有元素加上val。
+            </div>
+            <h3>朴素方法的问题</h3>
+            <p>逐个修改每个元素，时间复杂度O(n log n)，太慢！</p>
+            <h3>懒标记思想</h3>
+            <ul>
+                <li><strong>延迟更新</strong>：只在必要时下传标记</li>
+                <li><strong>打标记</strong>：对于完全包含的区间，只打标记，不更新子节点</li>
+                <li><strong>pushDown</strong>：查询或进一步修改时，才下传标记</li>
+            </ul>
+            <div class="important-box">
+                <strong>优势：</strong>区间修改的时间复杂度降为O(log n)！
+            </div>
+        </div>
+
+        <!-- Slide 16: pushDown操作 -->
+        <div class="slide">
+            <div class="slide-number">16/24</div>
+            <h2>pushDown操作详解</h2>
+            <div class="code-example">
+                <h3>示例5：懒标记下传</h3>
+                <div class="problem-desc">
+                    pushDown函数负责将懒标记从父节点传递给子节点。当访问一个节点时，如果该节点有懒标记，需要：1) 更新当前节点的值；2) 如果不是叶子节点，将标记传给子节点；3) 清除当前节点的标记。
+                </div>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>void pushDown(int node, int start, int end) {
+    if (lazy[node] != 0) {
+        // 更新当前节点（区间长度 × 增量）
+        tree[node] += (end - start + 1) * lazy[node];
+
+        // 如果不是叶子节点，传递标记给子节点
+        if (start != end) {
+            int leftChild = 2 * node + 1;
+            int rightChild = 2 * node + 2;
+            lazy[leftChild] += lazy[node];
+            lazy[rightChild] += lazy[node];
+        }
+
+        // 清除当前节点的标记
+        lazy[node] = 0;
+    }
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 17: 区间修改代码 -->
+        <div class="slide">
+            <div class="slide-number">17/24</div>
+            <h2>区间修改代码</h2>
+            <div class="code-example">
+                <h3>示例6：区间加法修改</h3>
+                <div class="problem-desc">
+                    将区间[l, r]的所有元素加上val。例如数组[1, 2, 3, 4, 5]，将[1, 3]加2后变为[1, 4, 5, 6, 5]。使用懒标记避免更新每个元素，对完全包含的区间直接打标记即可。
+                </div>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>void rangeUpdate(int node, int start, int end, int l, int r, int val) {
+    pushDown(node, start, end);  // 先下传之前的标记
+
+    // 完全不相交
+    if (r &lt; start || end &lt; l) {
+        return;
+    }
+
+    // 完全包含
+    if (l &lt;= start && end &lt;= r) {
+        lazy[node] += val;  // 打标记
+        pushDown(node, start, end);  // 立即应用
+        return;
+    }
+
+    // 部分重叠，递归更新子节点
+    int mid = start + (end - start) / 2;
+    rangeUpdate(2*node+1, start, mid, l, r, val);
+    rangeUpdate(2*node+2, mid+1, end, l, r, val);
+
+    // 更新当前节点
+    pushDown(2*node+1, start, mid);
+    pushDown(2*node+2, mid+1, end);
+    tree[node] = tree[2*node+1] + tree[2*node+2];
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 18: 线段树与树状数组对比 -->
+        <div class="slide">
+            <div class="slide-number">18/24</div>
+            <h2>线段树 vs 树状数组</h2>
+            <table>
+                <tr>
+                    <th>特性</th>
+                    <th>线段树</th>
+                    <th>树状数组</th>
+                </tr>
+                <tr>
+                    <td>单点修改</td>
+                    <td>O(log n)</td>
+                    <td>O(log n)</td>
+                </tr>
+                <tr>
+                    <td>区间查询</td>
+                    <td>O(log n)</td>
+                    <td>O(log n)</td>
+                </tr>
+                <tr>
+                    <td>区间修改</td>
+                    <td>O(log n)（懒标记）</td>
+                    <td>O(log n)（差分）</td>
+                </tr>
+                <tr>
+                    <td>支持操作</td>
+                    <td>任意可合并操作</td>
+                    <td>加法、异或等可逆运算</td>
+                </tr>
+                <tr>
+                    <td>空间复杂度</td>
+                    <td>O(4n)</td>
+                    <td>O(n)</td>
+                </tr>
+                <tr>
+                    <td>代码复杂度</td>
+                    <td>中等（50-100行）</td>
+                    <td>简单（10-20行）</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Slide 19: 选择建议 -->
+        <div class="slide">
+            <div class="slide-number">19/24</div>
+            <h2>如何选择数据结构？</h2>
+            <h3>优先考虑树状数组（如果适用）</h3>
+            <ul>
+                <li>问题只涉及区间和或异或</li>
+                <li>代码量有限制</li>
+                <li>追求极致性能</li>
+            </ul>
+            <h3>必须使用线段树</h3>
+            <ul>
+                <li>需要维护区间最值、GCD等</li>
+                <li>需要同时进行区间修改和区间查询</li>
+                <li>需要支持复杂的合并操作</li>
+            </ul>
+            <div class="important-box">
+                <strong>记住：</strong>树状数组更简洁高效，但线段树功能更强大！
+            </div>
+        </div>
+
+        <!-- Slide 20: 课堂练习 -->
+        <div class="slide">
+            <div class="slide-number">20/24</div>
+            <h2>课堂练习</h2>
+            <h3>练习1：实现区间和线段树</h3>
+            <div class="problem-desc">
+                实现一个支持单点修改和区间和查询的线段树。要求实现build、update、query三个核心函数，并测试多组数据。
+            </div>
+            <h3>练习2：区间最大值</h3>
+            <div class="problem-desc">
+                实现一个支持单点修改和区间最大值查询的线段树。提示：修改merge函数为max，注意不相交时的返回值。
+            </div>
+            <h3>练习3：懒标记练习</h3>
+            <div class="problem-desc">
+                实现带懒标记的线段树，支持区间加法和区间求和。要求实现pushDown函数，正确处理懒标记的传递。
+            </div>
+        </div>
+
+        <!-- Slide 21: 课堂小结 -->
+        <div class="slide">
+            <div class="slide-number">21/24</div>
+            <h2>课堂小结</h2>
+            <h3>核心概念</h3>
+            <ul>
+                <li><strong>线段树本质</strong>：基于分治思想的二叉树，维护区间信息</li>
+                <li><strong>三个核心操作</strong>：建树O(n)、单点修改O(log n)、区间查询O(log n)</li>
+                <li><strong>懒标记技巧</strong>：延迟更新，提高区间修改效率</li>
+                <li><strong>空间大小</strong>：需要4n的空间存储完全二叉树</li>
+            </ul>
+            <h3>常见应用</h3>
+            <ul>
+                <li>区间和问题、RMQ问题（区间最值）</li>
+                <li>区间修改、动态DP优化</li>
+            </ul>
+        </div>
+
+        <!-- Slide 22: 课后作业 -->
+        <div class="slide">
+            <div class="slide-number">22/24</div>
+            <h2>课后作业</h2>
+            <h3>必做题</h3>
+            <ol>
+                <li><strong>P3372：【模板】线段树 1</strong>
+                    <br>难度：普及+/提高 | 知识点：区间修改、区间查询、懒标记</li>
+                <li><strong>P3373：【模板】线段树 2</strong>
+                    <br>难度：提高+/省选- | 知识点：区间乘法、区间加法、懒标记</li>
+                <li><strong>P1886：滑动窗口</strong>
+                    <br>难度：普及+/提高 | 知识点：区间最值、线段树或单调队列</li>
+            </ol>
+            <h3>选做题</h3>
+            <ol>
+                <li><strong>P2572：[SCOI2010] 序列操作</strong> - 区间翻转</li>
+                <li><strong>P2574：XOR的艺术</strong> - 异或操作</li>
+            </ol>
+        </div>
+
+        <!-- Slide 23: 下节预告 -->
+        <div class="slide">
+            <div class="slide-number">23/24</div>
+            <h2>下节预告</h2>
+            <div class="center">
+                <h3 style="font-size: 2em; color: #667eea; margin-bottom: 30px;">第65课：字典树（Trie）</h3>
+                <p style="font-size: 1.3em; line-height: 2;">
+                    下节课我们将学习<span class="highlight">字典树（Trie）</span>，<br>
+                    这是处理字符串集合的高效数据结构，<br>
+                    在字符串匹配、前缀查询等问题中有广泛应用。
+                </p>
+                <div style="margin-top: 50px; padding: 30px; background: #f0f4ff; border-radius: 10px;">
+                    <p style="font-size: 1.2em; color: #666;">
+                        预习提示：回顾树的遍历、字符串操作
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 24: 结束页 -->
+        <div class="slide">
+            <div class="slide-number">24/24</div>
+            <div class="center">
+                <h1 style="font-size: 3em; color: #667eea; margin-bottom: 30px;">感谢学习！</h1>
+                <p style="font-size: 1.5em; color: #666; margin-bottom: 50px;">线段树基础</p>
+                <div style="background: #f0f4ff; padding: 40px; border-radius: 15px; margin-top: 30px;">
+                    <p style="font-size: 1.3em; line-height: 2; color: #333;">
+                        "掌握线段树，解锁高效区间操作的强大能力！"<br><br>
+                        <span style="color: #667eea; font-weight: bold;">坚持练习，必有收获！</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="navigation">
+            <button id="prevBtn" onclick="changeSlide(-1)">上一页</button>
+            <button id="nextBtn" onclick="changeSlide(1)">下一页</button>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + totalSlides) % totalSlides;
+            slides[currentSlide].classList.add('active');
+
+            // Update button states
+            document.getElementById('prevBtn').disabled = currentSlide === 0;
+            document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+        }
+
+        function changeSlide(direction) {
+            showSlide(currentSlide + direction);
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'ArrowLeft') {
+                changeSlide(-1);
+            } else if (event.key === 'ArrowRight') {
+                changeSlide(1);
+            }
+        });
+
+        // Toggle code visibility
+        function toggleCode(btn) {
+            const codeBlock = btn.nextElementSibling;
+            if (codeBlock.style.display === 'none') {
+                codeBlock.style.display = 'block';
+                btn.textContent = '隐藏代码 ▲';
+            } else {
+                codeBlock.style.display = 'none';
+                btn.textContent = '显示代码 ▼';
+            }
+        }
+
+        // Initialize
+        showSlide(0);
+    </script>
+</body>
+</html>

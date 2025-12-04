@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第34课 - 综合练习（搜索与贪心）</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .slide {
+            display: none;
+            padding: 60px;
+            min-height: 600px;
+            animation: fadeIn 0.5s;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        h2 {
+            color: #764ba2;
+            font-size: 2em;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        h3 {
+            color: #667eea;
+            font-size: 1.5em;
+            margin: 25px 0 15px 0;
+        }
+
+        .objectives {
+            background: #f0f4ff;
+            padding: 25px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .objectives ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .objectives li {
+            padding: 10px 0;
+            padding-left: 30px;
+            position: relative;
+            font-size: 1.1em;
+            line-height: 1.6;
+        }
+
+        .objectives li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #667eea;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .code-example {
+            margin: 20px 0;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 5px solid #667eea;
+        }
+
+        .problem-desc {
+            background: #f0f4ff;
+            padding: 15px;
+            border-left: 4px solid #667eea;
+            margin: 10px 0;
+            line-height: 1.6;
+        }
+
+        .show-code-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            margin: 10px 0;
+            transition: background 0.3s;
+        }
+
+        .show-code-btn:hover {
+            background: #764ba2;
+        }
+
+        pre {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            line-height: 1.5;
+            margin: 10px 0;
+        }
+
+        code {
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.95em;
+        }
+
+        .content-box {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border-left: 5px solid #764ba2;
+        }
+
+        .highlight {
+            background: #fff3cd;
+            padding: 15px;
+            border-left: 4px solid #ffc107;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+            font-weight: bold;
+        }
+
+        tr:hover {
+            background: #f5f5f5;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 60px;
+            background: #f8f9fa;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .nav-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background 0.3s;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            background: #764ba2;
+        }
+
+        .nav-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .page-number {
+            color: #667eea;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .practice-box {
+            background: #e8f5e9;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border-left: 5px solid #4caf50;
+        }
+
+        .practice-box h3 {
+            color: #2e7d32;
+        }
+
+        ul {
+            margin-left: 20px;
+            line-height: 1.8;
+        }
+
+        .tip-box {
+            background: #e3f2fd;
+            padding: 15px;
+            border-left: 4px solid #2196f3;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Slide 1: 封面 -->
+        <div class="slide active">
+            <h1 style="margin-top: 100px; font-size: 3em;">第34课</h1>
+            <h1 style="font-size: 2.5em; margin-top: 20px;">综合练习</h1>
+            <h1 style="font-size: 2em; margin-top: 20px; color: #764ba2;">搜索与贪心</h1>
+            <p style="text-align: center; font-size: 1.3em; color: #666; margin-top: 50px;">
+                Comprehensive Practice
+            </p>
+            <p style="text-align: center; font-size: 1.1em; color: #999; margin-top: 30px;">
+                CSP-J 第二阶段 - 进阶算法与STL
+            </p>
+        </div>
+
+        <!-- Slide 2: 课程目标 -->
+        <div class="slide">
+            <h2>课程目标</h2>
+            <div class="objectives">
+                <ul>
+                    <li>综合运用DFS和BFS解决实际问题</li>
+                    <li>掌握搜索与贪心的结合</li>
+                    <li>提高算法选择能力</li>
+                    <li>培养代码实现能力</li>
+                    <li>掌握调试技巧</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 3: 知识点回顾 -->
+        <div class="slide">
+            <h2>知识点回顾</h2>
+            <table>
+                <tr>
+                    <th>算法</th>
+                    <th>核心思想</th>
+                    <th>适用场景</th>
+                </tr>
+                <tr>
+                    <td><strong>DFS</strong></td>
+                    <td>深度优先，递归回溯</td>
+                    <td>排列组合、路径搜索</td>
+                </tr>
+                <tr>
+                    <td><strong>BFS</strong></td>
+                    <td>广度优先，逐层扩展</td>
+                    <td>最短路径、层序遍历</td>
+                </tr>
+                <tr>
+                    <td><strong>贪心</strong></td>
+                    <td>局部最优，不回溯</td>
+                    <td>区间问题、排序问题</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Slide 4: DFS练习1 - 电话号码的字母组合 -->
+        <div class="slide">
+            <h2>DFS综合练习</h2>
+            <div class="code-example">
+                <h3>练习1：电话号码的字母组合</h3>
+                <p class="problem-desc">
+                    <strong>题目：</strong>给定数字字符串，返回所有可能的字母组合。数字到字母的映射与九宫格手机按键相同。<br>
+                    <strong>输入：</strong>digits = "23"<br>
+                    <strong>输出：</strong>["ad","ae","af","bd","be","bf","cd","ce","cf"]<br>
+                    <strong>思路：</strong>使用DFS回溯，每次选择一个字母，递归处理下一个数字。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>// LeetCode 17
+vector&lt;string&gt; letterCombinations(string digits) {
+    if (digits.empty()) return {};
+
+    vector&lt;string&gt; result;
+    string path;
+    vector&lt;string&gt; mapping = {"", "", "abc", "def", "ghi",
+                              "jkl", "mno", "pqrs", "tuv", "wxyz"};
+
+    function&lt;void(int)&gt; backtrack = [&](int index) {
+        if (index == digits.length()) {
+            result.push_back(path);
+            return;
+        }
+
+        string letters = mapping[digits[index] - '0'];
+        for (char c : letters) {
+            path.push_back(c);
+            backtrack(index + 1);
+            path.pop_back();
+        }
+    };
+
+    backtrack(0);
+    return result;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 5: DFS练习2 - 括号生成 -->
+        <div class="slide">
+            <h2>DFS练习 - 剪枝优化</h2>
+            <div class="code-example">
+                <h3>练习2：括号生成</h3>
+                <p class="problem-desc">
+                    <strong>题目：</strong>数字n代表生成括号的对数，生成所有合法的括号组合。<br>
+                    <strong>输入：</strong>n = 3<br>
+                    <strong>输出：</strong>["((()))","(()())","(())()","()(())","()()()"]<br>
+                    <strong>思路：</strong>DFS + 剪枝。左括号数量不超过n，右括号数量不超过左括号数量。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>// LeetCode 22
+vector&lt;string&gt; generateParenthesis(int n) {
+    vector&lt;string&gt; result;
+    string path;
+
+    function&lt;void(int, int)&gt; backtrack = [&](int left, int right) {
+        if (path.length() == 2 * n) {
+            result.push_back(path);
+            return;
+        }
+
+        // 左括号数量未达到n，可以添加左括号
+        if (left &lt; n) {
+            path.push_back('(');
+            backtrack(left + 1, right);
+            path.pop_back();
+        }
+
+        // 右括号数量少于左括号，可以添加右括号
+        if (right &lt; left) {
+            path.push_back(')');
+            backtrack(left, right + 1);
+            path.pop_back();
+        }
+    };
+
+    backtrack(0, 0);
+    return result;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 6: BFS练习1 - 完全平方数 -->
+        <div class="slide">
+            <h2>BFS综合练习</h2>
+            <div class="code-example">
+                <h3>练习1：完全平方数</h3>
+                <p class="problem-desc">
+                    <strong>题目：</strong>给定正整数n，找到若干个完全平方数使得它们的和等于n，返回最少的完全平方数数量。<br>
+                    <strong>输入：</strong>n = 12<br>
+                    <strong>输出：</strong>3（12 = 4 + 4 + 4）<br>
+                    <strong>思路：</strong>BFS找最短路径。从0开始，每次可以加上一个完全平方数。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>// LeetCode 279
+int numSquares(int n) {
+    queue&lt;pair&lt;int, int&gt;&gt; q;  // {当前和, 步数}
+    vector&lt;bool&gt; visited(n + 1, false);
+
+    q.push({0, 0});
+    visited[0] = true;
+
+    while (!q.empty()) {
+        auto [sum, step] = q.front();
+        q.pop();
+
+        for (int i = 1; i * i &lt;= n; i++) {
+            int next = sum + i * i;
+
+            if (next == n) return step + 1;
+
+            if (next &lt; n && !visited[next]) {
+                visited[next] = true;
+                q.push({next, step + 1});
+            }
+        }
+    }
+
+    return 0;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 7: BFS练习2 - 最小基因变化 -->
+        <div class="slide">
+            <h2>BFS练习 - 状态转换</h2>
+            <div class="code-example">
+                <h3>练习2：最小基因变化</h3>
+                <p class="problem-desc">
+                    <strong>题目：</strong>基因序列由8个字符组成（A/C/G/T）。每次可以改变一个字符，求从start变到end的最少变化次数。<br>
+                    <strong>输入：</strong>start = "AACCGGTT", end = "AACCGGTA", bank = ["AACCGGTA"]<br>
+                    <strong>输出：</strong>1<br>
+                    <strong>思路：</strong>BFS搜索，每次变化一个字符，且结果必须在bank中。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>// LeetCode 433
+int minMutation(string start, string end, vector&lt;string&gt;& bank) {
+    unordered_set&lt;string&gt; bankSet(bank.begin(), bank.end());
+    if (!bankSet.count(end)) return -1;
+
+    queue&lt;pair&lt;string, int&gt;&gt; q;
+    unordered_set&lt;string&gt; visited;
+
+    q.push({start, 0});
+    visited.insert(start);
+
+    char genes[] = {'A', 'C', 'G', 'T'};
+
+    while (!q.empty()) {
+        auto [cur, step] = q.front();
+        q.pop();
+
+        if (cur == end) return step;
+
+        for (int i = 0; i &lt; 8; i++) {
+            for (char g : genes) {
+                if (cur[i] == g) continue;
+
+                string next = cur;
+                next[i] = g;
+
+                if (bankSet.count(next) && !visited.count(next)) {
+                    visited.insert(next);
+                    q.push({next, step + 1});
+                }
+            }
+        }
+    }
+
+    return -1;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 8: 贪心练习1 - 划分字母区间 -->
+        <div class="slide">
+            <h2>贪心综合练习</h2>
+            <div class="code-example">
+                <h3>练习1：划分字母区间</h3>
+                <p class="problem-desc">
+                    <strong>题目：</strong>将字符串划分为尽可能多的片段，同一字母最多出现在一个片段中。返回每个片段的长度。<br>
+                    <strong>输入：</strong>s = "ababcbacadefegdehijhklij"<br>
+                    <strong>输出：</strong>[9,7,8]（"ababcbaca", "defegde", "hijhklij"）<br>
+                    <strong>贪心策略：</strong>记录每个字符最后出现的位置，扩展区间直到包含所有字符的最后位置。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>// LeetCode 763
+vector&lt;int&gt; partitionLabels(string s) {
+    // 记录每个字符最后出现的位置
+    int last[26];
+    for (int i = 0; i &lt; s.length(); i++) {
+        last[s[i] - 'a'] = i;
+    }
+
+    vector&lt;int&gt; result;
+    int start = 0, end = 0;
+
+    for (int i = 0; i &lt; s.length(); i++) {
+        end = max(end, last[s[i] - 'a']);
+
+        if (i == end) {
+            result.push_back(end - start + 1);
+            start = end + 1;
+        }
+    }
+
+    return result;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 9: 贪心练习2 - 摆动序列 -->
+        <div class="slide">
+            <h2>贪心练习 - 动态贪心</h2>
+            <div class="code-example">
+                <h3>练习2：摆动序列</h3>
+                <p class="problem-desc">
+                    <strong>题目：</strong>摆动序列是指相邻元素之间的差在正负之间交替。返回最长摆动子序列的长度。<br>
+                    <strong>输入：</strong>nums = [1,7,4,9,2,5]<br>
+                    <strong>输出：</strong>6（整个序列都是摆动序列）<br>
+                    <strong>贪心策略：</strong>维护上升和下降状态，动态更新最长长度。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>// LeetCode 376
+int wiggleMaxLength(vector&lt;int&gt;& nums) {
+    if (nums.size() &lt; 2) return nums.size();
+
+    int up = 1, down = 1;
+
+    for (int i = 1; i &lt; nums.size(); i++) {
+        if (nums[i] &gt; nums[i - 1]) {
+            up = down + 1;
+        } else if (nums[i] &lt; nums[i - 1]) {
+            down = up + 1;
+        }
+    }
+
+    return max(up, down);
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 10: 搜索与贪心结合 - 单词拆分 -->
+        <div class="slide">
+            <h2>搜索与贪心结合</h2>
+            <div class="code-example">
+                <h3>练习：单词拆分（DFS + 记忆化）</h3>
+                <p class="problem-desc">
+                    <strong>题目：</strong>给定字符串s和单词字典wordDict，判断s是否可以拆分为字典中的单词。<br>
+                    <strong>输入：</strong>s = "leetcode", wordDict = ["leet","code"]<br>
+                    <strong>输出：</strong>true（可以拆分为"leet code"）<br>
+                    <strong>思路：</strong>DFS搜索所有拆分方式，使用记忆化避免重复计算。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>// LeetCode 139 - DFS + 记忆化
+bool wordBreak(string s, vector&lt;string&gt;& wordDict) {
+    unordered_set&lt;string&gt; wordSet(wordDict.begin(), wordDict.end());
+    vector&lt;int&gt; memo(s.length(), -1);
+
+    function&lt;bool(int)&gt; dfs = [&](int start) -&gt; bool {
+        if (start == s.length()) return true;
+
+        if (memo[start] != -1) return memo[start];
+
+        for (int end = start + 1; end &lt;= s.length(); end++) {
+            if (wordSet.count(s.substr(start, end - start))) {
+                if (dfs(end)) {
+                    memo[start] = 1;
+                    return true;
+                }
+            }
+        }
+
+        memo[start] = 0;
+        return false;
+    };
+
+    return dfs(0);
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 11: 实战模拟1 - 机器人的运动范围 -->
+        <div class="slide">
+            <h2>实战模拟</h2>
+            <div class="code-example">
+                <h3>问题1：机器人的运动范围</h3>
+                <p class="problem-desc">
+                    <strong>题目：</strong>机器人从(0,0)开始，可以向上下左右移动，但不能进入行列坐标数位之和大于k的格子。求能到达多少格子。<br>
+                    <strong>输入：</strong>m = 2, n = 3, k = 1<br>
+                    <strong>输出：</strong>3（(0,0), (0,1), (1,0)）<br>
+                    <strong>思路：</strong>DFS搜索所有可达格子，剪枝掉数位和大于k的格子。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>// 剑指Offer 13
+int movingCount(int m, int n, int k) {
+    vector&lt;vector&lt;bool&gt;&gt; visited(m, vector&lt;bool&gt;(n, false));
+
+    function&lt;int(int, int, int)&gt; digitSum = [](int x, int y, int k) {
+        int sum = 0;
+        while (x) { sum += x % 10; x /= 10; }
+        while (y) { sum += y % 10; y /= 10; }
+        return sum;
+    };
+
+    function&lt;int(int, int)&gt; dfs = [&](int x, int y) -&gt; int {
+        if (x &lt; 0 || x &gt;= m || y &lt; 0 || y &gt;= n ||
+            visited[x][y] || digitSum(x, y, k) &gt; k) {
+            return 0;
+        }
+
+        visited[x][y] = true;
+        return 1 + dfs(x + 1, y) + dfs(x, y + 1);
+    };
+
+    return dfs(0, 0);
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 12: 实战模拟2 - N皇后 -->
+        <div class="slide">
+            <h2>综合大题</h2>
+            <div class="code-example">
+                <h3>问题2：N皇后所有解</h3>
+                <p class="problem-desc">
+                    <strong>题目：</strong>在n×n的棋盘上放置n个皇后，使得它们不能相互攻击（同行、同列、同对角线）。返回所有解。<br>
+                    <strong>输入：</strong>n = 4<br>
+                    <strong>输出：</strong>2个解<br>
+                    <strong>思路：</strong>DFS + 回溯 + 剪枝。使用数组记录列和对角线占用情况。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>vector&lt;vector&lt;string&gt;&gt; solveNQueens(int n) {
+    vector&lt;vector&lt;string&gt;&gt; result;
+    vector&lt;string&gt; board(n, string(n, '.'));
+    bool cols[20] = {false};
+    bool diag1[40] = {false};
+    bool diag2[40] = {false};
+
+    function&lt;void(int)&gt; backtrack = [&](int row) {
+        if (row == n) {
+            result.push_back(board);
+            return;
+        }
+
+        for (int col = 0; col &lt; n; col++) {
+            int d1 = row + col;
+            int d2 = row - col + n;
+
+            if (cols[col] || diag1[d1] || diag2[d2]) continue;
+
+            board[row][col] = 'Q';
+            cols[col] = diag1[d1] = diag2[d2] = true;
+
+            backtrack(row + 1);
+
+            board[row][col] = '.';
+            cols[col] = diag1[d1] = diag2[d2] = false;
+        }
+    };
+
+    backtrack(0);
+    return result;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 13: 调试技巧 -->
+        <div class="slide">
+            <h2>调试技巧</h2>
+            <div class="content-box">
+                <h3>1. 输出调试</h3>
+                <pre style="background: white; color: #333;"><code>void printPath(vector&lt;int&gt;& path) {
+    cout &lt;&lt; "当前路径: ";
+    for (int x : path) cout &lt;&lt; x &lt;&lt; " ";
+    cout &lt;&lt; endl;
+}</code></pre>
+            </div>
+            <div class="content-box">
+                <h3>2. 断言检查</h3>
+                <pre style="background: white; color: #333;"><code>assert(条件);  // 条件为false时终止程序</code></pre>
+            </div>
+            <div class="content-box">
+                <h3>3. 边界测试</h3>
+                <ul>
+                    <li>空数组/空字符串</li>
+                    <li>单元素情况</li>
+                    <li>所有元素相同</li>
+                    <li>最大/最小值边界</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 14: 学习建议 -->
+        <div class="slide">
+            <h2>学习建议</h2>
+            <div class="tip-box">
+                <h3>1. 先理解再实现</h3>
+                <p>理解算法思想后再编码，不要急于动手</p>
+            </div>
+            <div class="tip-box">
+                <h3>2. 多画图</h3>
+                <p>复杂问题用图辅助理解，特别是搜索树和状态转换</p>
+            </div>
+            <div class="tip-box">
+                <h3>3. 小步测试</h3>
+                <p>每完成一部分就测试，及时发现问题</p>
+            </div>
+            <div class="tip-box">
+                <h3>4. 总结模板</h3>
+                <p>归纳常见模式，形成自己的代码模板</p>
+            </div>
+            <div class="tip-box">
+                <h3>5. 刷题巩固</h3>
+                <p>LeetCode分类练习，由易到难逐步提高</p>
+            </div>
+        </div>
+
+        <!-- Slide 15: 课后作业 -->
+        <div class="slide">
+            <h2>课后作业</h2>
+            <div class="content-box">
+                <h3>必做题（基础）</h3>
+                <ul>
+                    <li>电话号码的字母组合（LeetCode 17）</li>
+                    <li>括号生成（LeetCode 22）</li>
+                    <li>完全平方数（LeetCode 279）</li>
+                    <li>划分字母区间（LeetCode 763）</li>
+                </ul>
+            </div>
+            <div class="content-box">
+                <h3>选做题（进阶）</h3>
+                <ul>
+                    <li>单词搜索（LeetCode 79）</li>
+                    <li>N皇后（LeetCode 51）</li>
+                    <li>单词拆分（LeetCode 139）</li>
+                    <li>跳跃游戏II（LeetCode 45）</li>
+                </ul>
+            </div>
+            <div class="content-box">
+                <h3>挑战题</h3>
+                <ul>
+                    <li>解数独（LeetCode 37）</li>
+                    <li>正则表达式匹配（LeetCode 10）</li>
+                    <li>通配符匹配（LeetCode 44）</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 16: 阶段总结 -->
+        <div class="slide">
+            <h2>阶段总结</h2>
+            <div class="content-box">
+                <h3>已掌握技能</h3>
+                <ul>
+                    <li>快速排序与归并排序</li>
+                    <li>二分查找及其变体</li>
+                    <li>前缀和与差分</li>
+                    <li>双指针技巧</li>
+                    <li>DFS与BFS</li>
+                    <li>剪枝优化</li>
+                    <li>贪心算法</li>
+                </ul>
+            </div>
+            <div class="highlight" style="margin-top: 20px;">
+                <strong>恭喜！</strong>已完成第二阶段核心算法的学习，下一阶段将学习强大的STL标准模板库！
+            </div>
+        </div>
+
+        <!-- Slide 17: 下节预告 -->
+        <div class="slide">
+            <h2>下阶段预告</h2>
+            <div class="content-box" style="padding: 40px; text-align: center;">
+                <h3 style="color: #667eea; font-size: 2em; margin-bottom: 30px;">第35课</h3>
+                <h3 style="font-size: 1.8em; margin-bottom: 20px;">STL简介与vector</h3>
+                <p style="font-size: 1.2em; color: #666; line-height: 1.8;">
+                    接下来将学习STL标准模板库，<br>
+                    掌握C++强大的容器和算法工具。
+                </p>
+            </div>
+        </div>
+
+        <!-- Slide 18: 结束页 -->
+        <div class="slide">
+            <h1 style="margin-top: 150px; text-align: center; color: #667eea;">谢谢大家！</h1>
+            <p style="text-align: center; font-size: 1.5em; color: #764ba2; margin-top: 50px;">
+                勤加练习，融会贯通
+            </p>
+            <p style="text-align: center; font-size: 1.2em; color: #999; margin-top: 30px;">
+                Questions?
+            </p>
+        </div>
+
+        <!-- Navigation -->
+        <div class="navigation">
+            <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">上一页</button>
+            <span class="page-number"><span id="currentSlide">1</span> / <span id="totalSlides">18</span></span>
+            <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">下一页</button>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 1;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+
+        document.getElementById('totalSlides').textContent = totalSlides;
+
+        function showSlide(n) {
+            slides.forEach(slide => slide.classList.remove('active'));
+            slides[n - 1].classList.add('active');
+
+            document.getElementById('currentSlide').textContent = n;
+            document.getElementById('prevBtn').disabled = (n === 1);
+            document.getElementById('nextBtn').disabled = (n === totalSlides);
+        }
+
+        function changeSlide(direction) {
+            currentSlide += direction;
+            if (currentSlide < 1) currentSlide = 1;
+            if (currentSlide > totalSlides) currentSlide = totalSlides;
+            showSlide(currentSlide);
+        }
+
+        // 键盘事件
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'ArrowLeft') {
+                changeSlide(-1);
+            } else if (event.key === 'ArrowRight') {
+                changeSlide(1);
+            }
+        });
+
+        // 代码显示/隐藏
+        function toggleCode(btn) {
+            const codeBlock = btn.nextElementSibling;
+            if (codeBlock.style.display === 'none') {
+                codeBlock.style.display = 'block';
+                btn.textContent = '隐藏代码 ▲';
+            } else {
+                codeBlock.style.display = 'none';
+                btn.textContent = '显示代码 ▼';
+            }
+        }
+
+        // 初始化
+        showSlide(1);
+    </script>
+</body>
+</html>

@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第66课-二叉搜索树进阶-课件</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .slide {
+            display: none;
+            padding: 60px;
+            min-height: 600px;
+            animation: fadeIn 0.5s;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        h2 {
+            color: #764ba2;
+            font-size: 2em;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        h3 {
+            color: #667eea;
+            font-size: 1.5em;
+            margin: 20px 0 15px 0;
+        }
+
+        p, li {
+            font-size: 1.1em;
+            line-height: 1.8;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        ul, ol {
+            margin-left: 30px;
+            margin-bottom: 20px;
+        }
+
+        .code-example {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 5px solid #667eea;
+        }
+
+        .problem-desc {
+            background: #f0f4ff;
+            padding: 15px;
+            border-left: 4px solid #667eea;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+
+        .show-code-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            margin: 10px 0;
+            transition: background 0.3s;
+        }
+
+        .show-code-btn:hover {
+            background: #764ba2;
+        }
+
+        pre {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-size: 0.95em;
+            line-height: 1.5;
+        }
+
+        code {
+            font-family: 'Consolas', 'Monaco', monospace;
+        }
+
+        .code-block {
+            display: none;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+            font-weight: bold;
+        }
+
+        tr:hover {
+            background: #f5f5f5;
+        }
+
+        .highlight {
+            background: #fff3cd;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-weight: bold;
+            color: #856404;
+        }
+
+        .important {
+            background: #f8d7da;
+            padding: 15px;
+            border-left: 4px solid #dc3545;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .tip {
+            background: #d1ecf1;
+            padding: 15px;
+            border-left: 4px solid #17a2b8;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 60px;
+            background: #f8f9fa;
+            border-top: 2px solid #667eea;
+        }
+
+        .nav-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .nav-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .page-indicator {
+            position: absolute;
+            top: 20px;
+            right: 60px;
+            background: #667eea;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+        }
+
+        .center-content {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 500px;
+        }
+
+        .ascii-art {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Consolas', monospace;
+            margin: 20px 0;
+            white-space: pre;
+            overflow-x: auto;
+        }
+
+        .checklist {
+            background: #e7f3ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .checklist-item {
+            padding: 10px 0;
+            border-bottom: 1px solid #ccc;
+        }
+
+        .checklist-item:last-child {
+            border-bottom: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="page-indicator">
+            <span id="current-page">1</span> / <span id="total-pages">24</span>
+        </div>
+
+        <!-- Slide 1: 封面 -->
+        <div class="slide active">
+            <div class="center-content">
+                <h1>第66课</h1>
+                <h1>二叉搜索树进阶</h1>
+                <p style="font-size: 1.3em; color: #666; margin-top: 30px;">Advanced Binary Search Tree</p>
+                <p style="font-size: 1.1em; color: #999; margin-top: 20px;">CSP-J 第三阶段 - 数据结构</p>
+            </div>
+        </div>
+
+        <!-- Slide 2: 课程目标 -->
+        <div class="slide">
+            <h2>课程目标</h2>
+            <div style="margin-top: 40px;">
+                <h3>知识目标</h3>
+                <ul>
+                    <li>深入理解BST的性质和操作</li>
+                    <li>理解BST退化问题及其影响</li>
+                    <li>了解平衡树的基本概念（AVL树、红黑树、Treap）</li>
+                    <li>掌握BST的高级应用（第K大、前驱后继、区间查询）</li>
+                    <li>理解C++ STL中set/map的底层实现</li>
+                </ul>
+                <h3 style="margin-top: 30px;">能力目标</h3>
+                <ul>
+                    <li>能够实现BST的插入、删除、查找操作</li>
+                    <li>能够解决BST的验证问题</li>
+                    <li>能够使用STL set/map解决实际问题</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 3: BST基础回顾 -->
+        <div class="slide">
+            <h2>一、BST基础回顾</h2>
+            <h3>1. BST的定义</h3>
+            <p><strong>二叉搜索树（Binary Search Tree）</strong>满足以下性质：</p>
+            <ul>
+                <li>左子树的所有节点值 &lt; 根节点值</li>
+                <li>右子树的所有节点值 &gt; 根节点值</li>
+                <li>左右子树也都是BST</li>
+            </ul>
+            <div class="ascii-art">        5
+       / \
+      3   7
+     / \ / \
+    2  4 6  8</div>
+            <div class="tip">
+                <strong>重要性质：</strong>BST的中序遍历结果是有序的！
+            </div>
+        </div>
+
+        <!-- Slide 4: BST的查找 -->
+        <div class="slide">
+            <h2>二、BST的基本操作</h2>
+            <div class="code-example">
+                <h3>示例1：BST的查找</h3>
+                <p class="problem-desc">
+                    在二叉搜索树中查找目标值。如果找到目标值，返回该节点；否则返回nullptr。
+                    利用BST的性质，如果目标值小于当前节点，搜索左子树；如果大于当前节点，搜索右子树。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block"><code>// LeetCode 700：二叉搜索树中的搜索
+TreeNode* searchBST(TreeNode* root, int val) {
+    // 空树或找到目标
+    if (!root || root->val == val) {
+        return root;
+    }
+
+    // 目标值小于当前节点，搜索左子树
+    if (val < root->val) {
+        return searchBST(root->left, val);
+    }
+
+    // 目标值大于当前节点，搜索右子树
+    return searchBST(root->right, val);
+}
+
+// 迭代版本
+TreeNode* searchBST(TreeNode* root, int val) {
+    while (root && root->val != val) {
+        root = (val < root->val) ? root->left : root->right;
+    }
+    return root;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 5: BST的插入 -->
+        <div class="slide">
+            <h2>BST的插入操作</h2>
+            <div class="code-example">
+                <h3>示例2：BST的插入</h3>
+                <p class="problem-desc">
+                    在二叉搜索树中插入新节点。如果树中已存在相同值的节点，则不插入。
+                    插入时保持BST的性质：小于当前节点插入左子树，大于当前节点插入右子树。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block"><code>// LeetCode 701：二叉搜索树中的插入操作
+TreeNode* insertIntoBST(TreeNode* root, int val) {
+    // 找到空位置，创建新节点
+    if (!root) {
+        return new TreeNode(val);
+    }
+
+    // 小于当前节点，插入左子树
+    if (val < root->val) {
+        root->left = insertIntoBST(root->left, val);
+    }
+    // 大于当前节点，插入右子树
+    else if (val > root->val) {
+        root->right = insertIntoBST(root->right, val);
+    }
+
+    return root;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 6: BST的删除 -->
+        <div class="slide">
+            <h2>BST的删除操作</h2>
+            <div class="important">
+                <strong>删除操作的三种情况：</strong>
+                <ol>
+                    <li><strong>叶子节点：</strong>直接删除</li>
+                    <li><strong>只有一个子节点：</strong>用子节点替换当前节点</li>
+                    <li><strong>有两个子节点：</strong>用右子树的最小节点（或左子树的最大节点）替换当前节点</li>
+                </ol>
+            </div>
+            <div class="code-example">
+                <h3>示例3：BST的删除</h3>
+                <p class="problem-desc">
+                    删除二叉搜索树中的指定节点，删除后仍需保持BST的性质。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block"><code>// LeetCode 450：删除二叉搜索树中的节点
+TreeNode* deleteNode(TreeNode* root, int key) {
+    if (!root) return nullptr;
+
+    if (key < root->val) {
+        root->left = deleteNode(root->left, key);
+    } else if (key > root->val) {
+        root->right = deleteNode(root->right, key);
+    } else {
+        // 情况1：叶子节点或只有右子树
+        if (!root->left) {
+            TreeNode* right = root->right;
+            delete root;
+            return right;
+        }
+        // 情况2：只有左子树
+        if (!root->right) {
+            TreeNode* left = root->left;
+            delete root;
+            return left;
+        }
+        // 情况3：有两个子节点
+        TreeNode* minNode = root->right;
+        while (minNode->left) minNode = minNode->left;
+        root->val = minNode->val;
+        root->right = deleteNode(root->right, minNode->val);
+    }
+    return root;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 7: BST的退化问题 -->
+        <div class="slide">
+            <h2>三、BST的退化问题</h2>
+            <h3>退化为链表</h3>
+            <p>当插入的数据是有序的，BST会退化为链表：</p>
+            <div class="ascii-art">插入序列：1, 2, 3, 4, 5
+
+      1
+       \
+        2
+         \
+          3
+           \
+            4
+             \
+              5</div>
+            <div class="important">
+                <strong>性能影响：</strong>
+                <ul>
+                    <li>查找、插入、删除的时间复杂度从O(log n)退化到O(n)</li>
+                    <li>树的高度从log n增长到n</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 8: 平衡树的引入 -->
+        <div class="slide">
+            <h2>平衡树的引入</h2>
+            <h3>什么是平衡树？</h3>
+            <p><strong>平衡树（Balanced Tree）：</strong>通过特定的平衡策略，保证树的高度始终为O(log n)。</p>
+            <h3 style="margin-top: 30px;">常见的平衡树</h3>
+            <table>
+                <tr>
+                    <th>平衡树类型</th>
+                    <th>特点</th>
+                    <th>应用场景</th>
+                </tr>
+                <tr>
+                    <td>AVL树</td>
+                    <td>严格平衡，左右子树高度差≤1</td>
+                    <td>查询密集的场景</td>
+                </tr>
+                <tr>
+                    <td>红黑树</td>
+                    <td>弱平衡，红黑节点着色</td>
+                    <td>C++ STL（set/map）</td>
+                </tr>
+                <tr>
+                    <td>Treap</td>
+                    <td>树堆，BST+堆</td>
+                    <td>随机化算法</td>
+                </tr>
+                <tr>
+                    <td>B树/B+树</td>
+                    <td>多路平衡树</td>
+                    <td>数据库索引</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Slide 9: AVL树简介 -->
+        <div class="slide">
+            <h2>四、AVL树简介</h2>
+            <h3>AVL树的性质</h3>
+            <ul>
+                <li>任何节点的左右子树高度差不超过1</li>
+                <li>通过旋转操作维护平衡</li>
+            </ul>
+            <h3 style="margin-top: 30px;">四种旋转操作</h3>
+            <table>
+                <tr>
+                    <th>旋转类型</th>
+                    <th>失衡情况</th>
+                    <th>操作</th>
+                </tr>
+                <tr>
+                    <td>LL旋转（右旋）</td>
+                    <td>左子树的左子树过高</td>
+                    <td>对根节点右旋</td>
+                </tr>
+                <tr>
+                    <td>RR旋转（左旋）</td>
+                    <td>右子树的右子树过高</td>
+                    <td>对根节点左旋</td>
+                </tr>
+                <tr>
+                    <td>LR旋转</td>
+                    <td>左子树的右子树过高</td>
+                    <td>先左旋后右旋</td>
+                </tr>
+                <tr>
+                    <td>RL旋转</td>
+                    <td>右子树的左子树过高</td>
+                    <td>先右旋后左旋</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Slide 10: 红黑树简介 -->
+        <div class="slide">
+            <h2>红黑树简介</h2>
+            <h3>红黑树的性质</h3>
+            <ul>
+                <li>每个节点是红色或黑色</li>
+                <li>根节点是黑色</li>
+                <li>叶子节点（NIL）是黑色</li>
+                <li>红色节点的子节点必须是黑色</li>
+                <li>从根到叶子的所有路径，包含相同数量的黑色节点</li>
+            </ul>
+            <div class="tip">
+                <strong>重要特性：</strong>
+                <ul>
+                    <li>最长路径不超过最短路径的2倍</li>
+                    <li>插入、删除、查找的时间复杂度为O(log n)</li>
+                    <li>C++ STL的set、map底层使用红黑树</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 11: 验证BST -->
+        <div class="slide">
+            <h2>五、BST的高级应用</h2>
+            <div class="code-example">
+                <h3>示例4：验证二叉搜索树</h3>
+                <p class="problem-desc">
+                    判断一棵二叉树是否是有效的二叉搜索树。注意：左子树的所有节点都要小于根节点，
+                    右子树的所有节点都要大于根节点，而不仅仅是直接子节点。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block"><code>// LeetCode 98：验证二叉搜索树（范围约束法）
+bool isValidBST(TreeNode* root, long long minVal, long long maxVal) {
+    if (!root) return true;
+
+    // 当前节点的值必须在(minVal, maxVal)范围内
+    if (root->val <= minVal || root->val >= maxVal) {
+        return false;
+    }
+
+    // 左子树：所有值 < root->val
+    // 右子树：所有值 > root->val
+    return isValidBST(root->left, minVal, root->val) &&
+           isValidBST(root->right, root->val, maxVal);
+}
+
+bool isValidBST(TreeNode* root) {
+    return isValidBST(root, LLONG_MIN, LLONG_MAX);
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 12: 第K小元素 -->
+        <div class="slide">
+            <h2>第K小的元素</h2>
+            <div class="code-example">
+                <h3>示例5：二叉搜索树中第K小的元素</h3>
+                <p class="problem-desc">
+                    给定一棵BST和整数k，找出BST中第k小的元素（从1开始计数）。
+                    利用BST的中序遍历结果是升序的特性，遍历到第k个元素即可。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block"><code>// LeetCode 230：二叉搜索树中第K小的元素
+int kthSmallest(TreeNode* root, int k) {
+    int count = 0;
+    int result = 0;
+
+    function&lt;void(TreeNode*)&gt; inorder = [&](TreeNode* node) {
+        if (!node || count >= k) return;
+
+        // 遍历左子树
+        inorder(node->left);
+
+        // 访问当前节点
+        count++;
+        if (count == k) {
+            result = node->val;
+            return;
+        }
+
+        // 遍历右子树
+        inorder(node->right);
+    };
+
+    inorder(root);
+    return result;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 13: 前驱和后继 -->
+        <div class="slide">
+            <h2>BST的前驱和后继</h2>
+            <div class="tip">
+                <p><strong>前驱（Predecessor）：</strong>小于当前节点的最大值</p>
+                <p><strong>后继（Successor）：</strong>大于当前节点的最小值</p>
+            </div>
+            <div class="code-example">
+                <h3>示例6：查找前驱</h3>
+                <p class="problem-desc">
+                    在BST中查找指定值的前驱节点。如果值小于当前节点，向左子树查找；
+                    如果值大于当前节点，当前节点可能是前驱，继续向右子树查找更大的前驱。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block"><code>// 查找前驱
+TreeNode* predecessor(TreeNode* root, int val) {
+    TreeNode* pred = nullptr;
+    TreeNode* curr = root;
+
+    while (curr) {
+        if (curr->val < val) {
+            pred = curr;  // 可能是前驱
+            curr = curr->right;  // 继续向右找更大的
+        } else {
+            curr = curr->left;  // 继续向左找
+        }
+    }
+
+    return pred;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 14: 有序数组转BST -->
+        <div class="slide">
+            <h2>将有序数组转换为BST</h2>
+            <div class="code-example">
+                <h3>示例7：有序数组转换为平衡BST</h3>
+                <p class="problem-desc">
+                    给定一个升序数组，将其转换为高度平衡的二叉搜索树。
+                    选择数组中间元素作为根，递归构建左右子树，可保证树是平衡的。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block"><code>// LeetCode 108：将有序数组转换为二叉搜索树
+TreeNode* sortedArrayToBST(vector&lt;int&gt;& nums, int left, int right) {
+    if (left > right) return nullptr;
+
+    // 选择中间元素作为根
+    int mid = left + (right - left) / 2;
+
+    TreeNode* root = new TreeNode(nums[mid]);
+    root->left = sortedArrayToBST(nums, left, mid - 1);
+    root->right = sortedArrayToBST(nums, mid + 1, right);
+
+    return root;
+}
+
+TreeNode* sortedArrayToBST(vector&lt;int&gt;& nums) {
+    return sortedArrayToBST(nums, 0, nums.size() - 1);
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 15: BST转累加树 -->
+        <div class="slide">
+            <h2>BST转换为累加树</h2>
+            <div class="code-example">
+                <h3>示例8：BST转换为累加树</h3>
+                <p class="problem-desc">
+                    将BST转换为累加树，使每个节点的值等于原树中大于或等于该节点值的所有节点值之和。
+                    使用反向中序遍历（右-根-左），从大到小累加节点值。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block"><code>// LeetCode 538：把二叉搜索树转换为累加树
+class Solution {
+private:
+    int sum = 0;
+
+public:
+    TreeNode* convertBST(TreeNode* root) {
+        if (!root) return nullptr;
+
+        // 反向中序遍历：右-根-左
+        convertBST(root->right);
+
+        sum += root->val;
+        root->val = sum;
+
+        convertBST(root->left);
+
+        return root;
+    }
+};</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 16: C++ STL中的BST -->
+        <div class="slide">
+            <h2>六、C++ STL中的BST应用</h2>
+            <h3>set和map的底层实现</h3>
+            <div class="tip">
+                <p><strong>重要知识：</strong></p>
+                <ul>
+                    <li>set、map、multiset、multimap底层都使用<strong>红黑树</strong></li>
+                    <li>保证了O(log n)的插入、删除、查找时间复杂度</li>
+                    <li>元素自动按key排序</li>
+                </ul>
+            </div>
+            <table style="margin-top: 30px;">
+                <tr>
+                    <th>容器</th>
+                    <th>特点</th>
+                </tr>
+                <tr>
+                    <td>set</td>
+                    <td>存储唯一元素，自动排序</td>
+                </tr>
+                <tr>
+                    <td>multiset</td>
+                    <td>允许重复元素，自动排序</td>
+                </tr>
+                <tr>
+                    <td>map</td>
+                    <td>键值对，键唯一，按键排序</td>
+                </tr>
+                <tr>
+                    <td>multimap</td>
+                    <td>键值对，键可重复，按键排序</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Slide 17: set的基本用法 -->
+        <div class="slide">
+            <h2>set的基本用法</h2>
+            <div class="code-example">
+                <h3>示例9：set基本操作</h3>
+                <p class="problem-desc">
+                    演示set的插入、查找、删除、遍历等基本操作。set会自动对元素排序并去重。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block"><code>#include &lt;set&gt;
+#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    set&lt;int&gt; s;
+
+    // 插入元素
+    s.insert(5);
+    s.insert(2);
+    s.insert(8);
+    s.insert(1);
+
+    // 自动排序，遍历输出：1 2 5 8
+    for (int x : s) {
+        cout &lt;&lt; x &lt;&lt; " ";
+    }
+    cout &lt;&lt; endl;
+
+    // 查找元素
+    if (s.find(5) != s.end()) {
+        cout &lt;&lt; "找到5" &lt;&lt; endl;
+    }
+
+    // 删除元素
+    s.erase(2);
+
+    // 元素个数
+    cout &lt;&lt; "size: " &lt;&lt; s.size() &lt;&lt; endl;
+
+    return 0;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 18: set的高级操作 -->
+        <div class="slide">
+            <h2>set的高级操作</h2>
+            <div class="important">
+                <p><strong>lower_bound(x)：</strong>返回第一个 &gt;= x 的迭代器</p>
+                <p><strong>upper_bound(x)：</strong>返回第一个 &gt; x 的迭代器</p>
+            </div>
+            <div class="code-example">
+                <h3>示例10：lower_bound和upper_bound</h3>
+                <p class="problem-desc">
+                    使用lower_bound和upper_bound进行二分查找，可以快速找到指定范围内的元素。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block"><code>set&lt;int&gt; s = {1, 3, 5, 7, 9};
+
+// lower_bound(x)：返回第一个 >= x 的迭代器
+auto it1 = s.lower_bound(5);  // 指向5
+auto it2 = s.lower_bound(6);  // 指向7
+
+// upper_bound(x)：返回第一个 > x 的迭代器
+auto it3 = s.upper_bound(5);  // 指向7
+auto it4 = s.upper_bound(4);  // 指向5
+
+// 应用：查找区间
+// 查找[3, 7]范围内的元素
+auto left = s.lower_bound(3);   // 指向3
+auto right = s.upper_bound(7);  // 指向9
+
+for (auto it = left; it != right; ++it) {
+    cout &lt;&lt; *it &lt;&lt; " ";  // 输出：3 5 7
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 19: 综合应用 -->
+        <div class="slide">
+            <h2>七、综合应用</h2>
+            <div class="code-example">
+                <h3>示例11：恢复二叉搜索树</h3>
+                <p class="problem-desc">
+                    BST中有两个节点被错误交换了，在不改变结构的情况下恢复这棵树。
+                    通过中序遍历找到两个逆序的位置，然后交换它们的值。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block"><code>// LeetCode 99：恢复二叉搜索树
+class Solution {
+private:
+    TreeNode* first = nullptr;
+    TreeNode* second = nullptr;
+    TreeNode* prev = nullptr;
+
+public:
+    void recoverTree(TreeNode* root) {
+        inorder(root);
+        if (first && second) {
+            swap(first->val, second->val);
+        }
+    }
+
+    void inorder(TreeNode* node) {
+        if (!node) return;
+        inorder(node->left);
+
+        // 检查是否逆序
+        if (prev && node->val < prev->val) {
+            if (!first) first = prev;
+            second = node;
+        }
+        prev = node;
+
+        inorder(node->right);
+    }
+};</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 20: 课堂练习 -->
+        <div class="slide">
+            <h2>八、课堂练习</h2>
+            <div class="checklist">
+                <div class="checklist-item">
+                    <h3>练习1：实现BST的基本操作</h3>
+                    <p>实现一个BST类，支持插入、删除、查找、遍历操作。</p>
+                </div>
+                <div class="checklist-item">
+                    <h3>练习2：验证BST</h3>
+                    <p>给定一棵二叉树，判断是否为有效的BST。</p>
+                </div>
+                <div class="checklist-item">
+                    <h3>练习3：第K小元素</h3>
+                    <p>在BST中找出第K小的元素。</p>
+                </div>
+                <div class="checklist-item">
+                    <h3>练习4：使用set解决问题</h3>
+                    <p>给定一个数组，使用set找出数组中第K大的元素。</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 21: 课堂小结 -->
+        <div class="slide">
+            <h2>九、课堂小结</h2>
+            <table>
+                <tr>
+                    <th>知识点</th>
+                    <th>要点</th>
+                </tr>
+                <tr>
+                    <td>BST基本操作</td>
+                    <td>插入、删除（三种情况）、查找</td>
+                </tr>
+                <tr>
+                    <td>BST退化</td>
+                    <td>有序插入导致退化为链表，O(n)</td>
+                </tr>
+                <tr>
+                    <td>平衡树</td>
+                    <td>AVL树、红黑树、Treap保持O(log n)</td>
+                </tr>
+                <tr>
+                    <td>BST应用</td>
+                    <td>验证、第K小、前驱后继、转换</td>
+                </tr>
+                <tr>
+                    <td>STL实现</td>
+                    <td>set/map底层是红黑树</td>
+                </tr>
+            </table>
+            <div class="tip" style="margin-top: 30px;">
+                <strong>重点记忆：</strong>
+                <ul>
+                    <li>BST的中序遍历是有序的</li>
+                    <li>验证BST要用范围约束法</li>
+                    <li>lower_bound和upper_bound用于二分查找</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 22: 课后作业 -->
+        <div class="slide">
+            <h2>十、课后作业</h2>
+            <h3>必做题</h3>
+            <ul>
+                <li>LeetCode 700：二叉搜索树中的搜索（简单）</li>
+                <li>LeetCode 701：二叉搜索树中的插入操作（中等）</li>
+                <li>LeetCode 98：验证二叉搜索树（中等）</li>
+                <li>LeetCode 230：二叉搜索树中第K小的元素（中等）</li>
+            </ul>
+            <h3 style="margin-top: 30px;">进阶题</h3>
+            <ul>
+                <li>LeetCode 450：删除二叉搜索树中的节点（中等）</li>
+                <li>LeetCode 108：将有序数组转换为二叉搜索树（简单）</li>
+                <li>LeetCode 235：二叉搜索树的最近公共祖先（简单）</li>
+                <li>LeetCode 538：把二叉搜索树转换为累加树（中等）</li>
+            </ul>
+        </div>
+
+        <!-- Slide 23: 下节预告 -->
+        <div class="slide">
+            <h2>下节预告</h2>
+            <div class="center-content">
+                <h1 style="color: #667eea; margin-bottom: 30px;">第67课</h1>
+                <h2 style="border: none; color: #764ba2;">数据结构综合练习</h2>
+                <p style="font-size: 1.2em; color: #666; margin-top: 30px;">
+                    下节课我们将综合运用树、图、堆等数据结构
+                </p>
+                <p style="font-size: 1.2em; color: #666;">
+                    解决复杂的实际问题
+                </p>
+            </div>
+        </div>
+
+        <!-- Slide 24: Q&A -->
+        <div class="slide">
+            <div class="center-content">
+                <h1 style="font-size: 3em; color: #667eea;">Q & A</h1>
+                <p style="font-size: 1.5em; color: #666; margin-top: 40px;">有什么问题吗？</p>
+                <p style="font-size: 1.2em; color: #999; margin-top: 60px;">
+                    感谢聆听！继续努力！
+                </p>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="navigation">
+            <button class="nav-btn" id="prev-btn" onclick="changeSlide(-1)">← 上一页</button>
+            <button class="nav-btn" id="next-btn" onclick="changeSlide(1)">下一页 →</button>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+
+        document.getElementById('total-pages').textContent = totalSlides;
+
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + totalSlides) % totalSlides;
+            slides[currentSlide].classList.add('active');
+
+            document.getElementById('current-page').textContent = currentSlide + 1;
+
+            // Update button states
+            document.getElementById('prev-btn').disabled = currentSlide === 0;
+            document.getElementById('next-btn').disabled = currentSlide === totalSlides - 1;
+        }
+
+        function changeSlide(direction) {
+            showSlide(currentSlide + direction);
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'ArrowLeft') changeSlide(-1);
+            if (e.key === 'ArrowRight') changeSlide(1);
+        });
+
+        // Toggle code visibility
+        function toggleCode(btn) {
+            const codeBlock = btn.nextElementSibling;
+            if (codeBlock.style.display === 'none' || codeBlock.style.display === '') {
+                codeBlock.style.display = 'block';
+                btn.textContent = '隐藏代码 ▲';
+            } else {
+                codeBlock.style.display = 'none';
+                btn.textContent = '显示代码 ▼';
+            }
+        }
+
+        // Initialize
+        showSlide(0);
+    </script>
+</body>
+</html>

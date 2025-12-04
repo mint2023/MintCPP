@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第37课：stack、queue与priority_queue</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .slide {
+            background: white;
+            border-radius: 20px;
+            padding: 60px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            min-height: 600px;
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 3em;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        h2 {
+            color: #764ba2;
+            font-size: 2em;
+            margin: 30px 0 20px 0;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        h3 {
+            color: #667eea;
+            font-size: 1.5em;
+            margin: 25px 0 15px 0;
+        }
+
+        .cover {
+            text-align: center;
+            padding: 100px 0;
+        }
+
+        .cover h1 {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+
+        .cover p {
+            font-size: 1.5em;
+            color: #666;
+        }
+
+        ul, ol {
+            margin: 20px 0;
+            padding-left: 40px;
+        }
+
+        li {
+            margin: 15px 0;
+            font-size: 1.2em;
+            line-height: 1.8;
+        }
+
+        .code-example {
+            margin: 20px 0;
+        }
+
+        .problem-desc {
+            background: #f0f4ff;
+            padding: 15px;
+            border-left: 4px solid #667eea;
+            margin: 10px 0;
+            line-height: 1.6;
+        }
+
+        .show-code-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            margin: 10px 0;
+            transition: background 0.3s;
+        }
+
+        .show-code-btn:hover {
+            background: #764ba2;
+        }
+
+        pre {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 10px;
+            overflow-x: auto;
+            margin: 15px 0;
+            line-height: 1.6;
+            font-size: 0.9em;
+        }
+
+        code {
+            font-family: 'Consolas', 'Monaco', monospace;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .nav-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .nav-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .page-number {
+            color: #667eea;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+
+        .note {
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+        .ascii-art {
+            font-family: 'Courier New', monospace;
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            text-align: center;
+            font-size: 1.1em;
+        }
+
+        p {
+            line-height: 1.8;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Slide 1: 封面 -->
+        <div class="slide active">
+            <div class="cover">
+                <h1>第37课</h1>
+                <h1>stack、queue与priority_queue</h1>
+                <p>掌握C++容器适配器的使用</p>
+            </div>
+        </div>
+
+        <!-- Slide 2: 课程目标 -->
+        <div class="slide">
+            <h1>课程目标</h1>
+            <ul>
+                <li>理解栈的LIFO特性</li>
+                <li>掌握stack的基本操作</li>
+                <li>理解队列的FIFO特性</li>
+                <li>掌握queue的基本操作</li>
+                <li>理解优先队列（堆）的特性</li>
+                <li>掌握priority_queue的使用</li>
+            </ul>
+        </div>
+
+        <!-- Slide 3: 什么是栈 -->
+        <div class="slide">
+            <h1>什么是栈（Stack）</h1>
+            <h2>后进先出（LIFO - Last In First Out）</h2>
+            <div class="ascii-art">
+栈顶 →  | 5 |<br>
+        | 3 |<br>
+        | 1 |<br>
+栈底    +---+
+            </div>
+            <ul>
+                <li>只能在一端（栈顶）进行操作</li>
+                <li><strong>push</strong>：入栈</li>
+                <li><strong>pop</strong>：出栈</li>
+                <li><strong>top</strong>：查看栈顶元素</li>
+            </ul>
+        </div>
+
+        <!-- Slide 4: stack基本操作 -->
+        <div class="slide">
+            <h1>stack基本操作</h1>
+            <pre><code>#include &lt;stack&gt;
+using namespace std;
+
+stack&lt;int&gt; st;
+
+// 入栈
+st.push(1);
+st.push(3);
+st.push(5);
+
+// 查看栈顶
+cout &lt;&lt; st.top() &lt;&lt; endl;  // 5
+
+// 出栈
+st.pop();  // 删除栈顶元素（5）
+
+// 大小
+cout &lt;&lt; st.size() &lt;&lt; endl;  // 2
+
+// 判空
+if (!st.empty()) {
+    cout &lt;&lt; "栈非空" &lt;&lt; endl;
+}
+
+// 遍历栈（需要清空）
+while (!st.empty()) {
+    cout &lt;&lt; st.top() &lt;&lt; " ";
+    st.pop();
+}</code></pre>
+        </div>
+
+        <!-- Slide 5: 代码示例1 - 括号匹配 -->
+        <div class="slide">
+            <h1>代码示例</h1>
+            <div class="code-example">
+                <h3>示例1：有效的括号</h3>
+                <p class="problem-desc">
+                    <strong>题目描述：</strong>给定一个只包括'(',')','{','}','[',']'的字符串，判断字符串是否有效。有效字符串需满足：左括号必须用相同类型的右括号闭合，左括号必须以正确的顺序闭合。<br>
+                    <strong>示例：</strong>输入"()"返回true，输入"([)]"返回false<br>
+                    <strong>思路：</strong>使用栈，遇到左括号入栈，遇到右括号匹配栈顶
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>// LeetCode 20
+bool isValid(string s) {
+    stack&lt;char&gt; st;
+
+    for (char c : s) {
+        if (c == '(' || c == '[' || c == '{') {
+            st.push(c);
+        } else {
+            if (st.empty()) return false;
+
+            char top = st.top();
+            if ((c == ')' && top == '(') ||
+                (c == ']' && top == '[') ||
+                (c == '}' && top == '{')) {
+                st.pop();
+            } else {
+                return false;
+            }
+        }
+    }
+
+    return st.empty();
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 6: 什么是队列 -->
+        <div class="slide">
+            <h1>什么是队列（Queue）</h1>
+            <h2>先进先出（FIFO - First In First Out）</h2>
+            <div class="ascii-art">
+队首 ← | 1 | 3 | 5 | ← 队尾
+            </div>
+            <ul>
+                <li>队尾入队，队首出队</li>
+                <li><strong>push</strong>：入队（队尾）</li>
+                <li><strong>pop</strong>：出队（队首）</li>
+                <li><strong>front</strong>：查看队首元素</li>
+                <li><strong>back</strong>：查看队尾元素</li>
+            </ul>
+        </div>
+
+        <!-- Slide 7: queue基本操作 -->
+        <div class="slide">
+            <h1>queue基本操作</h1>
+            <pre><code>#include &lt;queue&gt;
+using namespace std;
+
+queue&lt;int&gt; q;
+
+// 入队
+q.push(1);
+q.push(3);
+q.push(5);
+
+// 查看队首
+cout &lt;&lt; q.front() &lt;&lt; endl;  // 1
+
+// 查看队尾
+cout &lt;&lt; q.back() &lt;&lt; endl;   // 5
+
+// 出队
+q.pop();  // 删除队首元素（1）
+
+// 大小
+cout &lt;&lt; q.size() &lt;&lt; endl;
+
+// 判空
+if (!q.empty()) {
+    cout &lt;&lt; "队列非空" &lt;&lt; endl;
+}
+
+// 遍历队列
+while (!q.empty()) {
+    cout &lt;&lt; q.front() &lt;&lt; " ";
+    q.pop();
+}</code></pre>
+        </div>
+
+        <!-- Slide 8: 代码示例2 - 约瑟夫环 -->
+        <div class="slide">
+            <h1>代码示例</h1>
+            <div class="code-example">
+                <h3>示例2：约瑟夫环问题</h3>
+                <p class="problem-desc">
+                    <strong>题目描述：</strong>n个人围成一圈，从第1个人开始报数，每数到第m个人就出列，求最后剩下的人的编号。<br>
+                    <strong>示例：</strong>7个人围成圈，数到3出列，输出淘汰顺序和最后剩下的人<br>
+                    <strong>思路：</strong>使用队列模拟，前m-1个人重新入队，第m个人出队
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>#include &lt;queue&gt;
+#include &lt;iostream&gt;
+using namespace std;
+
+int josephus(int n, int m) {
+    queue&lt;int&gt; q;
+
+    // 初始化队列，编号从1到n
+    for (int i = 1; i &lt;= n; i++) {
+        q.push(i);
+    }
+
+    while (q.size() &gt; 1) {
+        // 前m-1个人重新入队
+        for (int i = 1; i &lt; m; i++) {
+            q.push(q.front());
+            q.pop();
+        }
+
+        // 第m个人出队（淘汰）
+        cout &lt;&lt; "淘汰: " &lt;&lt; q.front() &lt;&lt; endl;
+        q.pop();
+    }
+
+    return q.front();  // 最后剩下的人
+}
+
+int main() {
+    int n = 7, m = 3;
+    int winner = josephus(n, m);
+    cout &lt;&lt; "最后剩下: " &lt;&lt; winner &lt;&lt; endl;
+    return 0;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 9: deque双端队列 -->
+        <div class="slide">
+            <h1>deque双端队列</h1>
+            <h2>Double-Ended Queue</h2>
+            <p>可以在两端进行插入和删除，支持随机访问</p>
+            <pre><code>#include &lt;deque&gt;
+using namespace std;
+
+deque&lt;int&gt; dq;
+
+// 尾部操作
+dq.push_back(3);
+dq.pop_back();
+
+// 头部操作
+dq.push_front(1);
+dq.pop_front();
+
+// 随机访问
+dq[0] = 10;
+
+// 插入和删除
+dq.insert(dq.begin() + 1, 5);
+dq.erase(dq.begin() + 1);
+
+// 遍历
+for (int x : dq) {
+    cout &lt;&lt; x &lt;&lt; " ";
+}</code></pre>
+        </div>
+
+        <!-- Slide 10: 什么是优先队列 -->
+        <div class="slide">
+            <h1>什么是优先队列（Priority Queue）</h1>
+            <h2>基于堆实现的自动排序队列</h2>
+            <ul>
+                <li><strong>自动排序</strong>：元素自动维护顺序</li>
+                <li><strong>队首最大</strong>：默认大根堆，top()返回最大元素</li>
+                <li><strong>基于堆实现</strong>：完全二叉树</li>
+                <li><strong>高效操作</strong>：插入和删除O(log n)</li>
+            </ul>
+            <div class="note">
+                <strong>应用场景：</strong>找第K大元素、任务调度、合并K个有序链表、中位数维护等
+            </div>
+        </div>
+
+        <!-- Slide 11: priority_queue基本操作 -->
+        <div class="slide">
+            <h1>priority_queue基本操作</h1>
+            <pre><code>#include &lt;queue&gt;
+using namespace std;
+
+// 大根堆（默认）
+priority_queue&lt;int&gt; pq;
+
+// 插入元素
+pq.push(3);
+pq.push(1);
+pq.push(5);
+pq.push(2);
+
+// 查看堆顶（最大元素）
+cout &lt;&lt; pq.top() &lt;&lt; endl;  // 5
+
+// 删除堆顶
+pq.pop();  // 删除5
+
+// 大小
+cout &lt;&lt; pq.size() &lt;&lt; endl;
+
+// 判空
+if (!pq.empty()) {
+    cout &lt;&lt; "优先队列非空" &lt;&lt; endl;
+}
+
+// 遍历（会清空）
+while (!pq.empty()) {
+    cout &lt;&lt; pq.top() &lt;&lt; " ";
+    pq.pop();
+}
+// 输出: 3 2 1</code></pre>
+        </div>
+
+        <!-- Slide 12: 小根堆 -->
+        <div class="slide">
+            <h1>小根堆</h1>
+            <h3>方法1：使用greater</h3>
+            <pre><code>priority_queue&lt;int, vector&lt;int&gt;, greater&lt;int&gt;&gt; minHeap;
+
+minHeap.push(3);
+minHeap.push(1);
+minHeap.push(5);
+
+cout &lt;&lt; minHeap.top() &lt;&lt; endl;  // 1（最小元素）</code></pre>
+
+            <h3>方法2：取负数</h3>
+            <pre><code>priority_queue&lt;int&gt; maxHeap;
+maxHeap.push(-3);
+maxHeap.push(-1);
+maxHeap.push(-5);
+
+cout &lt;&lt; -maxHeap.top() &lt;&lt; endl;  // 1</code></pre>
+        </div>
+
+        <!-- Slide 13: 自定义比较 -->
+        <div class="slide">
+            <h1>自定义比较</h1>
+            <pre><code>struct Point {
+    int x, y;
+    bool operator&lt;(const Point& other) const {
+        return x + y &lt; other.x + other.y;  // 按坐标和排序
+    }
+};
+
+priority_queue&lt;Point&gt; pq;
+pq.push({1, 2});
+pq.push({3, 4});
+pq.push({0, 1});
+
+// 也可以使用lambda
+auto cmp = [](Point a, Point b) {
+    return a.x + a.y &lt; b.x + b.y;
+};
+priority_queue&lt;Point, vector&lt;Point&gt;, decltype(cmp)&gt; pq2(cmp);</code></pre>
+        </div>
+
+        <!-- Slide 14: 代码示例3 - 最小的K个数 -->
+        <div class="slide">
+            <h1>代码示例</h1>
+            <div class="code-example">
+                <h3>示例3：最小的K个数</h3>
+                <p class="problem-desc">
+                    <strong>题目描述：</strong>输入整数数组arr，找出其中最小的k个数。<br>
+                    <strong>示例：</strong>输入arr = [3,2,1], k = 2，输出[1,2]<br>
+                    <strong>思路：</strong>使用大根堆维护最小的k个数，堆中保持k个元素，每次pop掉最大的
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>// 剑指Offer 40
+vector&lt;int&gt; getLeastNumbers(vector&lt;int&gt;& arr, int k) {
+    priority_queue&lt;int&gt; maxHeap;  // 大根堆
+
+    for (int num : arr) {
+        maxHeap.push(num);
+        if (maxHeap.size() &gt; k) {
+            maxHeap.pop();  // 删除最大值
+        }
+    }
+
+    vector&lt;int&gt; result;
+    while (!maxHeap.empty()) {
+        result.push_back(maxHeap.top());
+        maxHeap.pop();
+    }
+
+    return result;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 15: 代码示例4 - 数据流中位数 -->
+        <div class="slide">
+            <h1>代码示例</h1>
+            <div class="code-example">
+                <h3>示例4：数据流的中位数</h3>
+                <p class="problem-desc">
+                    <strong>题目描述：</strong>设计一个支持动态添加数字并获取当前所有元素中位数的数据结构。<br>
+                    <strong>思路：</strong>使用两个堆，大根堆存较小的一半，小根堆存较大的一半，保持两个堆平衡
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>// LeetCode 295
+class MedianFinder {
+private:
+    priority_queue&lt;int&gt; maxHeap;  // 存储较小的一半
+    priority_queue&lt;int, vector&lt;int&gt;, greater&lt;int&gt;&gt; minHeap;  // 较大的一半
+
+public:
+    void addNum(int num) {
+        if (maxHeap.empty() || num &lt;= maxHeap.top()) {
+            maxHeap.push(num);
+        } else {
+            minHeap.push(num);
+        }
+
+        // 平衡两个堆的大小
+        if (maxHeap.size() &gt; minHeap.size() + 1) {
+            minHeap.push(maxHeap.top());
+            maxHeap.pop();
+        } else if (minHeap.size() &gt; maxHeap.size()) {
+            maxHeap.push(minHeap.top());
+            minHeap.pop();
+        }
+    }
+
+    double findMedian() {
+        if (maxHeap.size() == minHeap.size()) {
+            return (maxHeap.top() + minHeap.top()) / 2.0;
+        } else {
+            return maxHeap.top();
+        }
+    }
+};</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 16: 代码示例5 - 前K个高频元素 -->
+        <div class="slide">
+            <h1>代码示例</h1>
+            <div class="code-example">
+                <h3>示例5：前K个高频元素</h3>
+                <p class="problem-desc">
+                    <strong>题目描述：</strong>给定一个整数数组nums和整数k，返回出现频率前k高的元素。<br>
+                    <strong>示例：</strong>输入nums = [1,1,1,2,2,3], k = 2，输出[1,2]<br>
+                    <strong>思路：</strong>先统计频率，再用小根堆维护前k个高频元素
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>// LeetCode 347
+vector&lt;int&gt; topKFrequent(vector&lt;int&gt;& nums, int k) {
+    unordered_map&lt;int, int&gt; count;
+    for (int num : nums) {
+        count[num]++;
+    }
+
+    auto cmp = [](pair&lt;int,int&gt; a, pair&lt;int,int&gt; b) {
+        return a.second &gt; b.second;  // 小根堆（按频率）
+    };
+
+    priority_queue&lt;pair&lt;int,int&gt;, vector&lt;pair&lt;int,int&gt;&gt;, decltype(cmp)&gt; pq(cmp);
+
+    for (auto& p : count) {
+        pq.push(p);
+        if (pq.size() &gt; k) {
+            pq.pop();
+        }
+    }
+
+    vector&lt;int&gt; result;
+    while (!pq.empty()) {
+        result.push_back(pq.top().first);
+        pq.pop();
+    }
+
+    return result;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 17: 容器对比 -->
+        <div class="slide">
+            <h1>容器对比</h1>
+            <table>
+                <tr>
+                    <th>容器</th>
+                    <th>特点</th>
+                    <th>操作</th>
+                    <th>时间复杂度</th>
+                </tr>
+                <tr>
+                    <td>stack</td>
+                    <td>LIFO（后进先出）</td>
+                    <td>push/pop/top</td>
+                    <td>O(1)</td>
+                </tr>
+                <tr>
+                    <td>queue</td>
+                    <td>FIFO（先进先出）</td>
+                    <td>push/pop/front</td>
+                    <td>O(1)</td>
+                </tr>
+                <tr>
+                    <td>deque</td>
+                    <td>双端队列</td>
+                    <td>push/pop两端</td>
+                    <td>O(1)</td>
+                </tr>
+                <tr>
+                    <td>priority_queue</td>
+                    <td>自动排序（堆）</td>
+                    <td>push/pop/top</td>
+                    <td>O(log n)</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Slide 18: 课堂练习 -->
+        <div class="slide">
+            <h1>课堂练习</h1>
+            <h3>练习1：用栈实现队列</h3>
+            <p>使用两个栈实现队列的功能（push、pop、peek、empty）。</p>
+
+            <h3>练习2：用队列实现栈</h3>
+            <p>使用两个队列实现栈的功能（push、pop、top、empty）。</p>
+
+            <h3>练习3：滑动窗口最大值</h3>
+            <p>使用deque解决滑动窗口问题，找出每个窗口的最大值。</p>
+        </div>
+
+        <!-- Slide 19: 课后作业 -->
+        <div class="slide">
+            <h1>课后作业</h1>
+            <h2>必做题</h2>
+            <ol>
+                <li>有效的括号（LeetCode 20）</li>
+                <li>用栈实现队列（LeetCode 232）</li>
+                <li>用队列实现栈（LeetCode 225）</li>
+            </ol>
+
+            <h2>选做题</h2>
+            <ol>
+                <li>最小栈（LeetCode 155）</li>
+                <li>滑动窗口最大值（LeetCode 239）</li>
+                <li>前K个高频元素（LeetCode 347）</li>
+            </ol>
+
+            <h2>挑战题</h2>
+            <ol>
+                <li>数据流的中位数（LeetCode 295）</li>
+                <li>接雨水（LeetCode 42）</li>
+                <li>柱状图中最大的矩形（LeetCode 84）</li>
+            </ol>
+        </div>
+
+        <!-- Slide 20: 课堂小结 -->
+        <div class="slide">
+            <h1>课堂小结</h1>
+            <h2>今天我们学习了：</h2>
+            <ul>
+                <li><strong>stack</strong>：后进先出，用于括号匹配、表达式求值</li>
+                <li><strong>queue</strong>：先进先出，用于BFS、约瑟夫环</li>
+                <li><strong>deque</strong>：双端队列，用于滑动窗口</li>
+                <li><strong>priority_queue</strong>：优先队列（堆），用于TopK问题</li>
+                <li><strong>容器适配器</strong>：基于其他容器实现的特殊容器</li>
+            </ul>
+            <div class="note">
+                <strong>重点记忆：</strong>stack和queue是O(1)操作，priority_queue是O(log n)操作。选择合适的容器可以大大简化代码。
+            </div>
+        </div>
+
+        <!-- Slide 21: 下节预告 -->
+        <div class="slide">
+            <h1>下节预告</h1>
+            <div class="cover">
+                <h2>第38课：STL算法函数</h2>
+                <p style="margin-top: 50px; font-size: 1.3em; line-height: 2;">
+                    下节课我们将学习：<br>
+                    • sort、stable_sort排序算法<br>
+                    • find、binary_search查找算法<br>
+                    • reverse、rotate变换算法<br>
+                    • accumulate、count数值算法
+                </p>
+            </div>
+        </div>
+
+        <!-- Slide 22: Q&A -->
+        <div class="slide">
+            <h1>Q&A 答疑环节</h1>
+            <div class="cover">
+                <h2>常见问题</h2>
+                <div style="text-align: left; margin-top: 50px; font-size: 1.2em; line-height: 2;">
+                    <p><strong>Q1：什么时候用stack，什么时候用queue？</strong></p>
+                    <p>A：需要后进先出用stack，需要先进先出用queue。</p>
+
+                    <p><strong>Q2：如何实现最小堆？</strong></p>
+                    <p>A：使用priority_queue&lt;int, vector&lt;int&gt;, greater&lt;int&gt;&gt;或者存负数。</p>
+
+                    <p><strong>Q3：deque和vector有什么区别？</strong></p>
+                    <p>A：deque支持两端O(1)插入删除，vector只支持尾部。</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 23: 结束页 -->
+        <div class="slide">
+            <div class="cover">
+                <h1>感谢学习！</h1>
+                <p style="margin-top: 50px; font-size: 1.5em;">
+                    栈、队列、优先队列是非常实用的容器<br>
+                    多练习相关算法题<br>
+                    我们下节课再见！
+                </p>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="navigation">
+            <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">上一页</button>
+            <span class="page-number">
+                <span id="currentSlide">1</span> / <span id="totalSlides">23</span>
+            </span>
+            <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">下一页</button>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+
+        document.getElementById('totalSlides').textContent = totalSlides;
+
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + totalSlides) % totalSlides;
+            slides[currentSlide].classList.add('active');
+
+            document.getElementById('currentSlide').textContent = currentSlide + 1;
+
+            document.getElementById('prevBtn').disabled = currentSlide === 0;
+            document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+        }
+
+        function changeSlide(direction) {
+            showSlide(currentSlide + direction);
+        }
+
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'ArrowLeft') {
+                if (currentSlide > 0) changeSlide(-1);
+            } else if (event.key === 'ArrowRight') {
+                if (currentSlide < totalSlides - 1) changeSlide(1);
+            }
+        });
+
+        function toggleCode(btn) {
+            const codeBlock = btn.nextElementSibling;
+            if (codeBlock.style.display === 'none') {
+                codeBlock.style.display = 'block';
+                btn.textContent = '隐藏代码 ▲';
+            } else {
+                codeBlock.style.display = 'none';
+                btn.textContent = '显示代码 ▼';
+            }
+        }
+
+        showSlide(0);
+    </script>
+</body>
+</html>

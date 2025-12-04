@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第60课：并查集 - Union-Find数据结构与应用</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1000px;
+        }
+
+        .slide {
+            background: white;
+            border-radius: 20px;
+            padding: 60px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            min-height: 600px;
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        h2 {
+            color: #764ba2;
+            font-size: 2em;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        h3 {
+            color: #667eea;
+            font-size: 1.5em;
+            margin: 25px 0 15px 0;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            font-size: 1.2em;
+            margin-top: -20px;
+            margin-bottom: 40px;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        li {
+            padding: 15px;
+            margin: 10px 0;
+            background: #f8f9ff;
+            border-left: 4px solid #667eea;
+            border-radius: 5px;
+            font-size: 1.1em;
+            line-height: 1.6;
+        }
+
+        .code-example {
+            margin: 20px 0;
+        }
+
+        .problem-desc {
+            background: #f0f4ff;
+            padding: 15px;
+            border-left: 4px solid #667eea;
+            margin: 10px 0;
+            border-radius: 5px;
+            line-height: 1.6;
+        }
+
+        .show-code-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            margin: 10px 0;
+            transition: background 0.3s;
+        }
+
+        .show-code-btn:hover {
+            background: #764ba2;
+        }
+
+        pre {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 10px;
+            overflow-x: auto;
+            margin: 15px 0;
+            line-height: 1.5;
+        }
+
+        code {
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.95em;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            gap: 20px;
+        }
+
+        .nav-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s;
+            flex: 1;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .nav-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .page-number {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            color: white;
+            font-size: 1em;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 15px;
+            border-radius: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border: 1px solid #ddd;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f8f9ff;
+        }
+
+        .highlight {
+            background: #fff3cd;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+
+        .key-point {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+
+        .warning {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+
+        .center-image {
+            text-align: center;
+            margin: 20px 0;
+            font-family: monospace;
+            background: #f8f9ff;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .complexity {
+            display: inline-block;
+            background: #e7f3ff;
+            color: #0066cc;
+            padding: 5px 12px;
+            border-radius: 5px;
+            font-weight: bold;
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="page-number" id="pageNumber">1 / 23</div>
+
+    <div class="container">
+        <!-- Slide 1: 封面 -->
+        <div class="slide active">
+            <h1>第60课：并查集</h1>
+            <div class="subtitle">Union-Find / Disjoint Set Union</div>
+            <div style="text-align: center; margin-top: 60px;">
+                <div style="font-size: 1.3em; color: #666; line-height: 2;">
+                    <p>高级数据结构</p>
+                    <p>课时：2课时（90分钟）</p>
+                    <p>难度：★★★★☆</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 2: 课程目标 -->
+        <div class="slide">
+            <h2>课程目标</h2>
+            <h3>知识目标</h3>
+            <ul>
+                <li>理解并查集的基本概念和应用场景</li>
+                <li>掌握并查集的两种基本操作：Find和Union</li>
+                <li>理解并掌握路径压缩优化技术</li>
+                <li>理解并掌握按秩合并优化技术</li>
+            </ul>
+            <h3>能力目标</h3>
+            <ul>
+                <li>能够独立实现并查集的基本操作</li>
+                <li>能够应用并查集解决连通性问题</li>
+                <li>能够识别适合使用并查集的问题场景</li>
+            </ul>
+        </div>
+
+        <!-- Slide 3: 什么是并查集 -->
+        <div class="slide">
+            <h2>什么是并查集？</h2>
+            <div class="key-point">
+                <strong>并查集（Union-Find）</strong>：一种树形数据结构，用于处理不相交集合的合并和查询问题。
+            </div>
+            <h3>两种基本操作</h3>
+            <ul>
+                <li><strong>Find(x)</strong>：查找元素x所属的集合（返回集合的代表元素）</li>
+                <li><strong>Union(x, y)</strong>：合并元素x和y所在的两个集合</li>
+            </ul>
+            <h3>核心特点</h3>
+            <ul>
+                <li>快速查询：判断两个元素是否属于同一集合</li>
+                <li>快速合并：将两个集合合并为一个集合</li>
+                <li>高效实现：优化后的时间复杂度接近常数 O(α(n))</li>
+            </ul>
+        </div>
+
+        <!-- Slide 4: 应用场景 -->
+        <div class="slide">
+            <h2>并查集的应用场景</h2>
+            <h3>1. 连通性问题</h3>
+            <ul>
+                <li>判断图中两个节点是否连通</li>
+                <li>统计图的连通分量个数</li>
+                <li>网络连通性判断</li>
+            </ul>
+            <h3>2. 等价关系问题</h3>
+            <ul>
+                <li>朋友圈问题（传递性关系）</li>
+                <li>账户合并问题</li>
+                <li>等式方程的可满足性</li>
+            </ul>
+            <h3>3. 最小生成树</h3>
+            <ul>
+                <li>Kruskal算法的核心数据结构</li>
+            </ul>
+        </div>
+
+        <!-- Slide 5: 数据结构设计 -->
+        <div class="slide">
+            <h2>并查集的数据结构设计</h2>
+            <h3>核心思想</h3>
+            <ul>
+                <li>每个集合用一棵<span class="highlight">树</span>表示</li>
+                <li>树的<span class="highlight">根节点</span>作为集合的代表元素</li>
+                <li>用数组 parent[i] 存储元素 i 的父节点</li>
+                <li>如果 parent[i] == i，说明 i 是根节点</li>
+            </ul>
+            <div class="center-image">
+                <pre>
+初始状态：每个元素是独立的集合
+0    1    2    3    4
+↑    ↑    ↑    ↑    ↑
+0    1    2    3    4
+
+parent[0]=0, parent[1]=1, parent[2]=2, ...
+                </pre>
+            </div>
+        </div>
+
+        <!-- Slide 6: 基础实现 - 数据结构 -->
+        <div class="slide">
+            <h2>基础实现：数据结构</h2>
+            <div class="code-example">
+                <h3>并查集类的定义</h3>
+                <p class="problem-desc">
+                    使用vector存储父节点关系和连通分量个数。初始化时，每个元素的父节点是自己，表示每个元素独立成一个集合。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>class UnionFind {
+private:
+    vector&lt;int&gt; parent;  // parent[i]表示元素i的父节点
+    int count;           // 连通分量个数
+
+public:
+    // 构造函数：初始化n个独立的集合
+    UnionFind(int n) {
+        parent.resize(n);
+        count = n;
+
+        // 初始化：每个元素的父节点是自己
+        for (int i = 0; i &lt; n; i++) {
+            parent[i] = i;
+        }
+    }
+};</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 7: Find操作 -->
+        <div class="slide">
+            <h2>Find操作：查找根节点</h2>
+            <div class="code-example">
+                <h3>基础版本的Find操作</h3>
+                <p class="problem-desc">
+                    目标：找到元素x所在集合的代表元素（根节点）。
+                    方法：不断向上找父节点，直到找到根节点（parent[x] == x）。
+                    时间复杂度：O(树的高度)，最坏情况O(n)。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>// 查找根节点（基础版本）
+int find(int x) {
+    // 不断向上找父节点，直到找到根节点
+    while (x != parent[x]) {
+        x = parent[x];
+    }
+    return x;
+}</code></pre>
+            </div>
+            <div class="warning" style="margin-top: 20px;">
+                <strong>问题</strong>：树可能退化成链状结构，导致Find操作效率降低！
+            </div>
+        </div>
+
+        <!-- Slide 8: Union操作 -->
+        <div class="slide">
+            <h2>Union操作：合并集合</h2>
+            <div class="code-example">
+                <h3>基础版本的Union操作</h3>
+                <p class="problem-desc">
+                    目标：合并元素x和y所在的两个集合。
+                    方法：先找到x和y的根节点，如果不在同一集合，将x的根指向y的根。
+                    时间复杂度：O(Find的时间复杂度)。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>// 合并两个集合（基础版本）
+void unionSet(int x, int y) {
+    int rootX = find(x);
+    int rootY = find(y);
+
+    // 如果已经在同一集合，不需要合并
+    if (rootX == rootY) return;
+
+    // 将x的根节点指向y的根节点
+    parent[rootX] = rootY;
+    count--;  // 集合数量减1
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 9: 辅助操作 -->
+        <div class="slide">
+            <h2>辅助操作</h2>
+            <div class="code-example">
+                <h3>判断连通性和获取集合数量</h3>
+                <p class="problem-desc">
+                    提供两个便捷的辅助函数：connected判断两个元素是否在同一集合，getCount获取当前集合总数。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>// 判断两个元素是否在同一集合
+bool connected(int x, int y) {
+    return find(x) == find(y);
+}
+
+// 获取集合数量
+int getCount() {
+    return count;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 10: 路径压缩优化 -->
+        <div class="slide">
+            <h2>优化1：路径压缩</h2>
+            <h3>为什么需要路径压缩？</h3>
+            <div class="warning">
+                基础实现中，树可能退化成链状结构，导致Find操作O(n)。<br>
+                例如：1→2→3→4→5，查找5需要遍历整条链。
+            </div>
+            <h3>解决方案</h3>
+            <div class="key-point">
+                在Find操作时，将路径上的所有节点<strong>直接连接到根节点</strong>，降低树的高度。
+            </div>
+            <div class="center-image">
+                <pre>
+原始：  1 ← 2 ← 3 ← 4 ← 5
+
+find(5)后：
+        1
+      ↗ ↑ ↖ ↑ ↖
+    2   3   4   5
+
+所有节点直接指向根节点1
+                </pre>
+            </div>
+        </div>
+
+        <!-- Slide 11: 路径压缩实现 -->
+        <div class="slide">
+            <h2>路径压缩的实现</h2>
+            <div class="code-example">
+                <h3>递归实现（最常用）</h3>
+                <p class="problem-desc">
+                    递归查找根节点的同时，将路径上的每个节点直接指向根节点。代码简洁优雅，是最常用的实现方式。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>int find(int x) {
+    if (x != parent[x]) {
+        parent[x] = find(parent[x]);  // 路径压缩
+    }
+    return parent[x];
+}</code></pre>
+            </div>
+            <div class="code-example">
+                <h3>迭代实现（两次遍历）</h3>
+                <p class="problem-desc">
+                    先找到根节点，再回溯将路径上的所有节点指向根。完全压缩，但需要两次遍历。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>int find(int x) {
+    int root = x;
+    // 第一次遍历：找到根节点
+    while (root != parent[root]) {
+        root = parent[root];
+    }
+    // 第二次遍历：路径压缩
+    while (x != root) {
+        int next = parent[x];
+        parent[x] = root;
+        x = next;
+    }
+    return root;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 12: 按秩合并优化 -->
+        <div class="slide">
+            <h2>优化2：按秩合并</h2>
+            <h3>什么是按秩合并？</h3>
+            <ul>
+                <li><strong>秩（Rank）</strong>：可以理解为树的"大小"或"高度"的度量</li>
+                <li><strong>按秩合并</strong>：将秩小的树合并到秩大的树下</li>
+            </ul>
+            <h3>核心思想</h3>
+            <div class="key-point">
+                保持树的平衡，控制树的高度，提高Find操作效率。
+            </div>
+            <h3>合并策略</h3>
+            <ul>
+                <li>如果 rank[x] < rank[y]，将x的根指向y的根</li>
+                <li>如果 rank[x] > rank[y]，将y的根指向x的根</li>
+                <li>如果 rank[x] == rank[y]，任选一个，并增加其秩</li>
+            </ul>
+        </div>
+
+        <!-- Slide 13: 按秩合并实现 -->
+        <div class="slide">
+            <h2>按秩合并的实现</h2>
+            <div class="code-example">
+                <h3>完整的优化版并查集</h3>
+                <p class="problem-desc">
+                    结合路径压缩和按秩合并两种优化技术，使并查集的时间复杂度达到O(α(n))，几乎是常数时间。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>class UnionFind {
+private:
+    vector&lt;int&gt; parent;
+    vector&lt;int&gt; rank;  // rank[i]表示以i为根的树的秩
+    int count;
+
+public:
+    UnionFind(int n) {
+        parent.resize(n);
+        rank.resize(n, 0);  // 初始秩都为0
+        count = n;
+        for (int i = 0; i &lt; n; i++) {
+            parent[i] = i;
+        }
+    }
+
+    int find(int x) {
+        if (x != parent[x]) {
+            parent[x] = find(parent[x]);  // 路径压缩
+        }
+        return parent[x];
+    }
+
+    void unionSet(int x, int y) {
+        int rootX = find(x);
+        int rootY = find(y);
+        if (rootX == rootY) return;
+
+        // 按秩合并
+        if (rank[rootX] &lt; rank[rootY]) {
+            parent[rootX] = rootY;
+        } else if (rank[rootX] &gt; rank[rootY]) {
+            parent[rootY] = rootX;
+        } else {
+            parent[rootY] = rootX;
+            rank[rootX]++;
+        }
+        count--;
+    }
+};</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 14: 时间复杂度分析 -->
+        <div class="slide">
+            <h2>时间复杂度分析</h2>
+            <table>
+                <tr>
+                    <th>实现方式</th>
+                    <th>Find时间复杂度</th>
+                    <th>Union时间复杂度</th>
+                </tr>
+                <tr>
+                    <td>基础实现</td>
+                    <td>O(n)</td>
+                    <td>O(n)</td>
+                </tr>
+                <tr>
+                    <td>仅路径压缩</td>
+                    <td>O(log n) 均摊</td>
+                    <td>O(log n) 均摊</td>
+                </tr>
+                <tr>
+                    <td>仅按秩合并</td>
+                    <td>O(log n)</td>
+                    <td>O(log n)</td>
+                </tr>
+                <tr style="background: #d4edda;">
+                    <td><strong>路径压缩+按秩合并</strong></td>
+                    <td><strong>O(α(n))</strong></td>
+                    <td><strong>O(α(n))</strong></td>
+                </tr>
+            </table>
+            <div class="key-point" style="margin-top: 20px;">
+                <strong>α(n)</strong> 是反阿克曼函数，增长极其缓慢：<br>
+                • α(10^80) ≈ 4（宇宙中的原子数量级）<br>
+                • 在实际应用中可以认为是<strong>常数</strong>
+            </div>
+        </div>
+
+        <!-- Slide 15: 例题1 - 朋友圈 -->
+        <div class="slide">
+            <h2>例题1：朋友圈数量</h2>
+            <div class="code-example">
+                <h3>问题描述</h3>
+                <p class="problem-desc">
+                    班上有 n 个学生。其中有些人是朋友，有些人不是。他们的友谊具有传递性。如果已知 A 是 B 的朋友，B 是 C 的朋友，那么我们可以认为 A 也是 C 的朋友。<br><br>
+                    给定一个 n × n 的矩阵 isConnected，其中 isConnected[i][j] = 1 表示第 i 个学生和第 j 个学生互为朋友，否则为 0。请你统计有多少个朋友圈。<br><br>
+                    <strong>输入示例</strong>：<br>
+                    3<br>
+                    1 1 0<br>
+                    1 1 0<br>
+                    0 0 1<br><br>
+                    <strong>输出</strong>：2（学生0和1是一个朋友圈，学生2独立一个朋友圈）
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>int main() {
+    int n;
+    cin &gt;&gt; n;
+
+    vector&lt;vector&lt;int&gt;&gt; isConnected(n, vector&lt;int&gt;(n));
+    for (int i = 0; i &lt; n; i++) {
+        for (int j = 0; j &lt; n; j++) {
+            cin &gt;&gt; isConnected[i][j];
+        }
+    }
+
+    UnionFind uf(n);
+
+    // 遍历矩阵，合并朋友关系
+    for (int i = 0; i &lt; n; i++) {
+        for (int j = i + 1; j &lt; n; j++) {
+            if (isConnected[i][j] == 1) {
+                uf.unionSet(i, j);
+            }
+        }
+    }
+
+    cout &lt;&lt; uf.getCount() &lt;&lt; endl;
+    return 0;
+}</code></pre>
+            </div>
+            <div style="margin-top: 15px;">
+                <span class="complexity">时间复杂度：O(n² × α(n))</span>
+                <span class="complexity">空间复杂度：O(n)</span>
+            </div>
+        </div>
+
+        <!-- Slide 16: 例题2 - 岛屿数量 -->
+        <div class="slide">
+            <h2>例题2：岛屿数量</h2>
+            <div class="code-example">
+                <h3>问题描述</h3>
+                <p class="problem-desc">
+                    给你一个由 '1'（陆地）和 '0'（水）组成的二维网格，请你计算网格中岛屿的数量。<br>
+                    岛屿总是被水包围，并且每座岛屿只能由水平方向和/或竖直方向上相邻的陆地连接形成。<br><br>
+                    <strong>输入示例</strong>：<br>
+                    4 5<br>
+                    1 1 1 1 0<br>
+                    1 1 0 1 0<br>
+                    1 1 0 0 0<br>
+                    0 0 0 0 0<br><br>
+                    <strong>输出</strong>：1
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>int main() {
+    int n, m;
+    cin &gt;&gt; n &gt;&gt; m;
+
+    vector&lt;vector&lt;char&gt;&gt; grid(n, vector&lt;char&gt;(m));
+    int landCount = 0;
+
+    for (int i = 0; i &lt; n; i++) {
+        for (int j = 0; j &lt; m; j++) {
+            cin &gt;&gt; grid[i][j];
+            if (grid[i][j] == '1') landCount++;
+        }
+    }
+
+    UnionFind uf(n * m);
+    uf.setCount(landCount);
+
+    for (int i = 0; i &lt; n; i++) {
+        for (int j = 0; j &lt; m; j++) {
+            if (grid[i][j] == '1') {
+                // 向右和向下连接（避免重复）
+                if (i + 1 &lt; n && grid[i+1][j] == '1')
+                    uf.unionSet(i * m + j, (i+1) * m + j);
+                if (j + 1 &lt; m && grid[i][j+1] == '1')
+                    uf.unionSet(i * m + j, i * m + j + 1);
+            }
+        }
+    }
+
+    cout &lt;&lt; uf.getCount() &lt;&lt; endl;
+    return 0;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 17: 例题3 - 冗余连接 -->
+        <div class="slide">
+            <h2>例题3：冗余连接（检测环）</h2>
+            <div class="code-example">
+                <h3>问题描述</h3>
+                <p class="problem-desc">
+                    给定往一棵 n 个节点（节点值 1~n）的树中添加一条边后的图。添加的边的两个顶点包含在 1 到 n 中间。<br>
+                    请找出一条可以删去的边，删除后可使得剩余部分是一个有着 n 个节点的树。如果有多个答案，则返回最后出现的边。<br><br>
+                    <strong>输入示例</strong>：<br>
+                    3<br>
+                    1 2<br>
+                    1 3<br>
+                    2 3<br><br>
+                    <strong>输出</strong>：2 3（这条边导致成环）
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>bool unionSet(int x, int y) {
+    int rootX = find(x);
+    int rootY = find(y);
+
+    if (rootX == rootY) {
+        return false;  // 已在同一集合，这条边是冗余的
+    }
+
+    parent[rootY] = rootX;
+    return true;
+}
+
+int main() {
+    int n;
+    cin &gt;&gt; n;
+    UnionFind uf(n + 1);
+
+    int u, v;
+    for (int i = 0; i &lt; n; i++) {
+        cin &gt;&gt; u &gt;&gt; v;
+        if (!uf.unionSet(u, v)) {
+            cout &lt;&lt; u &lt;&lt; " " &lt;&lt; v &lt;&lt; endl;
+            return 0;
+        }
+    }
+    return 0;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 18: 例题4 - 等式方程 -->
+        <div class="slide">
+            <h2>例题4：等式方程的可满足性</h2>
+            <div class="code-example">
+                <h3>问题描述</h3>
+                <p class="problem-desc">
+                    给定一个由表示变量之间关系的字符串方程组成的数组，每个方程的形式为 "a==b" 或 "a!=b"，其中 a 和 b 是小写字母。<br>
+                    只有当可以将整数分配给变量名，以便满足所有方程时返回 true，否则返回 false。<br><br>
+                    <strong>输入示例</strong>：<br>
+                    4<br>
+                    a==b<br>
+                    b!=a<br>
+                    c==a<br>
+                    d!=c<br><br>
+                    <strong>输出</strong>：false（a==b 和 b!=a 矛盾）
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>int main() {
+    int n;
+    cin &gt;&gt; n;
+    vector&lt;string&gt; equations(n);
+    for (int i = 0; i &lt; n; i++) {
+        cin &gt;&gt; equations[i];
+    }
+
+    UnionFind uf(26);  // 26个字母
+
+    // 第一步：处理所有相等关系
+    for (const string& eq : equations) {
+        if (eq[1] == '=') {
+            int x = eq[0] - 'a';
+            int y = eq[3] - 'a';
+            uf.unionSet(x, y);
+        }
+    }
+
+    // 第二步：检查所有不等关系
+    for (const string& eq : equations) {
+        if (eq[1] == '!') {
+            int x = eq[0] - 'a';
+            int y = eq[3] - 'a';
+            if (uf.connected(x, y)) {
+                cout &lt;&lt; "false" &lt;&lt; endl;
+                return 0;
+            }
+        }
+    }
+
+    cout &lt;&lt; "true" &lt;&lt; endl;
+    return 0;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 19: 课堂练习 -->
+        <div class="slide">
+            <h2>课堂练习</h2>
+            <h3>练习1：基本并查集实现</h3>
+            <div class="problem-desc">
+                实现一个简单的并查集，支持初始化、合并、查询连通性和获取集合数量。<br>
+                输入：5 4<br>
+                1 2<br>
+                3 4<br>
+                2 3<br>
+                1 4<br>
+                输出：判断1和4是否连通（true）
+            </div>
+            <h3>练习2：连通分量计数</h3>
+            <div class="problem-desc">
+                给定一个无向图的边列表，统计连通分量的个数。
+            </div>
+            <h3>练习3：判断图是否成环</h3>
+            <div class="problem-desc">
+                给定一个无向图的边列表，判断图中是否存在环。<br>
+                提示：如果添加一条边时，两个端点已经在同一集合中，说明存在环。
+            </div>
+        </div>
+
+        <!-- Slide 20: 课堂小结 -->
+        <div class="slide">
+            <h2>课堂小结</h2>
+            <h3>核心要点</h3>
+            <ul>
+                <li><strong>并查集的本质</strong>：维护不相交集合的树形数据结构</li>
+                <li><strong>两种基本操作</strong>：Find（查找根）和 Union（合并集合）</li>
+                <li><strong>两种优化技术</strong>：路径压缩 + 按秩合并</li>
+                <li><strong>时间复杂度</strong>：优化后为 O(α(n))，几乎是常数</li>
+            </ul>
+            <h3>实现要点</h3>
+            <ul>
+                <li>用数组 parent[i] 存储父节点关系</li>
+                <li>parent[i] == i 表示 i 是根节点</li>
+                <li>路径压缩：递归实现最简洁</li>
+                <li>按秩合并：将小树合并到大树</li>
+            </ul>
+        </div>
+
+        <!-- Slide 21: 适用场景 -->
+        <div class="slide">
+            <h2>并查集的适用场景</h2>
+            <h3>问题特征识别</h3>
+            <div class="key-point">
+                <strong>适合使用并查集的问题特征：</strong><br>
+                1. 需要维护多个不相交的集合<br>
+                2. 需要频繁合并集合<br>
+                3. 需要快速判断两个元素是否在同一集合<br>
+                4. 集合关系具有传递性
+            </div>
+            <h3>典型问题类型</h3>
+            <ul>
+                <li>连通性问题：图的连通分量、网络连通</li>
+                <li>等价关系问题：朋友圈、账户合并</li>
+                <li>最小生成树：Kruskal算法</li>
+                <li>动态连通性：在线处理边的添加</li>
+            </ul>
+        </div>
+
+        <!-- Slide 22: 课后作业 -->
+        <div class="slide">
+            <h2>课后作业</h2>
+            <h3>必做题</h3>
+            <ul>
+                <li><strong>P1551：亲戚</strong> - 难度：普及-<br>
+                    https://www.luogu.com.cn/problem/P1551</li>
+                <li><strong>P3367：【模板】并查集</strong> - 难度：普及-<br>
+                    https://www.luogu.com.cn/problem/P3367</li>
+                <li><strong>P1525：关押罪犯</strong> - 难度：普及/提高-<br>
+                    https://www.luogu.com.cn/problem/P1525</li>
+            </ul>
+            <h3>选做题</h3>
+            <ul>
+                <li><strong>P1196：银河英雄传说</strong> - 难度：提高+（带权并查集）</li>
+                <li><strong>P2024：食物链</strong> - 难度：提高+（种类并查集）</li>
+            </ul>
+        </div>
+
+        <!-- Slide 23: 结束页 -->
+        <div class="slide">
+            <h1>感谢学习！</h1>
+            <div style="text-align: center; margin-top: 80px;">
+                <h2 style="color: #667eea;">并查集</h2>
+                <p style="font-size: 1.3em; color: #666; margin-top: 30px; line-height: 2;">
+                    路径压缩 + 按秩合并<br>
+                    时间复杂度接近常数<br>
+                    连通性问题的利器
+                </p>
+                <div style="margin-top: 60px; font-size: 1.2em; color: #764ba2;">
+                    <strong>下节预告</strong>：第61课 - 堆与优先队列
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="navigation">
+            <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">上一页</button>
+            <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">下一页</button>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const pageNumber = document.getElementById('pageNumber');
+
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + totalSlides) % totalSlides;
+            slides[currentSlide].classList.add('active');
+
+            // Update navigation buttons
+            prevBtn.disabled = currentSlide === 0;
+            nextBtn.disabled = currentSlide === totalSlides - 1;
+
+            // Update page number
+            pageNumber.textContent = `${currentSlide + 1} / ${totalSlides}`;
+        }
+
+        function changeSlide(direction) {
+            showSlide(currentSlide + direction);
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') changeSlide(-1);
+            if (e.key === 'ArrowRight') changeSlide(1);
+        });
+
+        // Code toggle function
+        function toggleCode(btn) {
+            const codeBlock = btn.nextElementSibling;
+            if (codeBlock.style.display === 'none') {
+                codeBlock.style.display = 'block';
+                btn.textContent = '隐藏代码 ▲';
+            } else {
+                codeBlock.style.display = 'none';
+                btn.textContent = '显示代码 ▼';
+            }
+        }
+
+        // Initialize
+        showSlide(0);
+    </script>
+</body>
+</html>

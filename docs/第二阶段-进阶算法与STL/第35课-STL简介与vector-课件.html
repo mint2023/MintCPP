@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第35课：STL简介与vector</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .slide {
+            background: white;
+            border-radius: 20px;
+            padding: 60px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            min-height: 600px;
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 3em;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        h2 {
+            color: #764ba2;
+            font-size: 2em;
+            margin: 30px 0 20px 0;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        h3 {
+            color: #667eea;
+            font-size: 1.5em;
+            margin: 25px 0 15px 0;
+        }
+
+        .cover {
+            text-align: center;
+            padding: 100px 0;
+        }
+
+        .cover h1 {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+
+        .cover p {
+            font-size: 1.5em;
+            color: #666;
+        }
+
+        ul, ol {
+            margin: 20px 0;
+            padding-left: 40px;
+        }
+
+        li {
+            margin: 15px 0;
+            font-size: 1.2em;
+            line-height: 1.8;
+        }
+
+        .code-example {
+            margin: 20px 0;
+        }
+
+        .problem-desc {
+            background: #f0f4ff;
+            padding: 15px;
+            border-left: 4px solid #667eea;
+            margin: 10px 0;
+            line-height: 1.6;
+        }
+
+        .show-code-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            margin: 10px 0;
+            transition: background 0.3s;
+        }
+
+        .show-code-btn:hover {
+            background: #764ba2;
+        }
+
+        pre {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 10px;
+            overflow-x: auto;
+            margin: 15px 0;
+            line-height: 1.6;
+        }
+
+        code {
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.95em;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .nav-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .nav-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .page-number {
+            color: #667eea;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+
+        .highlight {
+            background: #fff3cd;
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+
+        .important {
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        .note {
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Slide 1: 封面 -->
+        <div class="slide active">
+            <div class="cover">
+                <h1>第35课</h1>
+                <h1>STL简介与vector</h1>
+                <p>掌握C++标准模板库与动态数组</p>
+            </div>
+        </div>
+
+        <!-- Slide 2: 课程目标 -->
+        <div class="slide">
+            <h1>课程目标</h1>
+            <ul>
+                <li>理解STL的概念和作用</li>
+                <li>掌握vector的基本操作</li>
+                <li>理解动态数组的原理</li>
+                <li>掌握vector的常用方法</li>
+                <li>了解vector的时间复杂度</li>
+                <li>能够灵活使用vector解决问题</li>
+            </ul>
+        </div>
+
+        <!-- Slide 3: 什么是STL -->
+        <div class="slide">
+            <h1>什么是STL</h1>
+            <h2>STL（Standard Template Library）标准模板库</h2>
+            <ul>
+                <li>C++标准库的核心部分</li>
+                <li>提供常用数据结构和算法</li>
+                <li>基于模板实现，类型安全</li>
+                <li>高效、可靠、易用</li>
+            </ul>
+            <div class="note">
+                <strong>为什么学习STL？</strong><br>
+                STL提供了经过优化和测试的数据结构，可以大大提高开发效率，避免重复造轮子。
+            </div>
+        </div>
+
+        <!-- Slide 4: STL组成部分 -->
+        <div class="slide">
+            <h1>STL的组成部分</h1>
+            <h3>1. 容器（Containers）：存储数据的数据结构</h3>
+            <ul>
+                <li><strong>序列容器</strong>：vector, deque, list</li>
+                <li><strong>关联容器</strong>：set, map, multiset, multimap</li>
+                <li><strong>容器适配器</strong>：stack, queue, priority_queue</li>
+            </ul>
+            <h3>2. 迭代器（Iterators）</h3>
+            <p>访问容器元素的接口</p>
+            <h3>3. 算法（Algorithms）</h3>
+            <p>处理数据的函数（排序、查找等）</p>
+            <h3>4. 函数对象（Functors）</h3>
+            <p>重载了()运算符的类</p>
+        </div>
+
+        <!-- Slide 5: 为什么使用STL -->
+        <div class="slide">
+            <h1>为什么使用STL？</h1>
+            <div class="code-example">
+                <h3>不使用STL：手动管理数组</h3>
+                <pre><code>int arr[1000];
+int size = 0;
+
+void addElement(int x) {
+    if (size < 1000) {
+        arr[size++] = x;
+    }
+}</code></pre>
+                <h3>使用STL：简单、安全、自动扩容</h3>
+                <pre><code>vector&lt;int&gt; vec;
+vec.push_back(x);  // 简单、安全、自动扩容</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 6: vector基础 - 声明 -->
+        <div class="slide">
+            <h1>vector声明与初始化</h1>
+            <pre><code>#include &lt;vector&gt;
+using namespace std;
+
+// 声明空vector
+vector&lt;int&gt; v1;
+
+// 声明指定大小的vector
+vector&lt;int&gt; v2(10);  // 10个元素，默认值0
+
+// 声明指定大小和初值的vector
+vector&lt;int&gt; v3(10, 5);  // 10个元素，每个值为5
+
+// 使用初始化列表
+vector&lt;int&gt; v4 = {1, 2, 3, 4, 5};
+vector&lt;int&gt; v5{1, 2, 3, 4, 5};
+
+// 从数组初始化
+int arr[] = {1, 2, 3, 4, 5};
+vector&lt;int&gt; v6(arr, arr + 5);
+
+// 复制构造
+vector&lt;int&gt; v7(v4);</code></pre>
+        </div>
+
+        <!-- Slide 7: vector基本操作 -->
+        <div class="slide">
+            <h1>vector基本操作</h1>
+            <pre><code>vector&lt;int&gt; vec;
+
+// 添加元素
+vec.push_back(10);  // 尾部添加
+
+// 访问元素
+cout &lt;&lt; vec[0] &lt;&lt; endl;      // 下标访问（不检查边界）
+cout &lt;&lt; vec.at(0) &lt;&lt; endl;   // at访问（检查边界）
+cout &lt;&lt; vec.front() &lt;&lt; endl; // 第一个元素
+cout &lt;&lt; vec.back() &lt;&lt; endl;  // 最后一个元素
+
+// 大小
+cout &lt;&lt; vec.size() &lt;&lt; endl;      // 元素个数
+cout &lt;&lt; vec.capacity() &lt;&lt; endl;  // 容量
+cout &lt;&lt; vec.empty() &lt;&lt; endl;     // 是否为空
+
+// 删除元素
+vec.pop_back();  // 删除最后一个元素
+vec.clear();     // 清空所有元素</code></pre>
+        </div>
+
+        <!-- Slide 8: vector修改操作 -->
+        <div class="slide">
+            <h1>vector修改操作</h1>
+            <pre><code>vector&lt;int&gt; vec = {1, 2, 3, 4, 5};
+
+// 在指定位置插入
+vec.insert(vec.begin() + 2, 10);
+// 结果: {1, 2, 10, 3, 4, 5}
+
+// 在指定位置删除
+vec.erase(vec.begin() + 2);
+// 结果: {1, 2, 3, 4, 5}
+
+// 删除区间 [1, 3)
+vec.erase(vec.begin() + 1, vec.begin() + 3);
+// 结果: {1, 4, 5}
+
+// 修改大小
+vec.resize(10);      // 调整为10个元素
+vec.resize(10, 5);   // 调整为10个元素，新元素值为5
+
+// 交换
+vector&lt;int&gt; v2 = {10, 20, 30};
+vec.swap(v2);  // 交换vec和v2的内容</code></pre>
+        </div>
+
+        <!-- Slide 9: vector遍历方法 -->
+        <div class="slide">
+            <h1>vector遍历方法</h1>
+            <pre><code>vector&lt;int&gt; vec = {1, 2, 3, 4, 5};
+
+// 方法1：下标遍历
+for (int i = 0; i &lt; vec.size(); i++) {
+    cout &lt;&lt; vec[i] &lt;&lt; " ";
+}
+
+// 方法2：迭代器遍历
+for (vector&lt;int&gt;::iterator it = vec.begin(); it != vec.end(); it++) {
+    cout &lt;&lt; *it &lt;&lt; " ";
+}
+
+// 方法3：auto关键字
+for (auto it = vec.begin(); it != vec.end(); it++) {
+    cout &lt;&lt; *it &lt;&lt; " ";
+}
+
+// 方法4：范围for循环（推荐）
+for (int x : vec) {
+    cout &lt;&lt; x &lt;&lt; " ";
+}
+
+// 方法5：引用遍历（可修改元素）
+for (int& x : vec) {
+    x *= 2;  // 元素翻倍
+}</code></pre>
+        </div>
+
+        <!-- Slide 10: vector查找操作 -->
+        <div class="slide">
+            <h1>vector查找操作</h1>
+            <pre><code>#include &lt;algorithm&gt;
+
+vector&lt;int&gt; vec = {1, 3, 5, 7, 9};
+
+// find查找
+auto it = find(vec.begin(), vec.end(), 5);
+if (it != vec.end()) {
+    cout &lt;&lt; "找到了，位置: " &lt;&lt; it - vec.begin() &lt;&lt; endl;
+}
+
+// count统计
+int cnt = count(vec.begin(), vec.end(), 5);
+cout &lt;&lt; "5出现了" &lt;&lt; cnt &lt;&lt; "次" &lt;&lt; endl;
+
+// binary_search（需要有序）
+bool found = binary_search(vec.begin(), vec.end(), 5);</code></pre>
+        </div>
+
+        <!-- Slide 11: 代码示例1 - 查找所有位置 -->
+        <div class="slide">
+            <h1>代码示例</h1>
+            <div class="code-example">
+                <h3>示例1：查找所有位置</h3>
+                <p class="problem-desc">
+                    <strong>题目描述：</strong>给定一个整数数组和目标值，找出目标值在数组中出现的所有位置。使用vector返回所有匹配的索引。<br>
+                    <strong>输入：</strong>数组长度n，目标值target，n个整数<br>
+                    <strong>输出：</strong>目标值出现的次数和所有位置索引
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+using namespace std;
+
+// 查找目标值的所有位置
+vector&lt;int&gt; findAll(int arr[], int n, int target) {
+    vector&lt;int&gt; positions;  // 存储所有位置
+
+    for (int i = 0; i &lt; n; i++) {
+        if (arr[i] == target) {
+            positions.push_back(i);  // 记录位置
+        }
+    }
+
+    return positions;
+}
+
+int main() {
+    int n, target;
+    cin &gt;&gt; n &gt;&gt; target;
+
+    int arr[n];
+    for (int i = 0; i &lt; n; i++) {
+        cin &gt;&gt; arr[i];
+    }
+
+    vector&lt;int&gt; positions = findAll(arr, n, target);
+
+    if (positions.empty()) {
+        cout &lt;&lt; "没找到" &lt;&lt; endl;
+    } else {
+        cout &lt;&lt; "找到" &lt;&lt; positions.size() &lt;&lt; "个，位置：";
+        for (int pos : positions) {
+            cout &lt;&lt; pos &lt;&lt; " ";
+        }
+        cout &lt;&lt; endl;
+    }
+
+    return 0;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 12: vector排序 -->
+        <div class="slide">
+            <h1>vector排序</h1>
+            <pre><code>#include &lt;algorithm&gt;
+
+vector&lt;int&gt; vec = {3, 1, 4, 1, 5, 9, 2, 6};
+
+// 升序排序
+sort(vec.begin(), vec.end());
+
+// 降序排序
+sort(vec.begin(), vec.end(), greater&lt;int&gt;());
+
+// 自定义排序（lambda表达式）
+sort(vec.begin(), vec.end(), [](int a, int b) {
+    return a > b;  // 降序
+});
+
+// 部分排序
+sort(vec.begin(), vec.begin() + 3);  // 只排序前3个元素</code></pre>
+        </div>
+
+        <!-- Slide 13: vector反转和去重 -->
+        <div class="slide">
+            <h1>vector反转和去重</h1>
+            <h3>反转</h3>
+            <pre><code>vector&lt;int&gt; vec = {1, 2, 3, 4, 5};
+
+// 反转整个vector
+reverse(vec.begin(), vec.end());
+// 结果: {5, 4, 3, 2, 1}
+
+// 反转部分
+reverse(vec.begin(), vec.begin() + 3);
+// 结果: {3, 4, 5, 2, 1}</code></pre>
+
+            <h3>去重</h3>
+            <pre><code>vector&lt;int&gt; vec = {1, 2, 2, 3, 3, 3, 4, 5};
+
+// unique只能去除相邻重复元素，需要先排序
+sort(vec.begin(), vec.end());
+vec.erase(unique(vec.begin(), vec.end()), vec.end());</code></pre>
+        </div>
+
+        <!-- Slide 14: 二维vector -->
+        <div class="slide">
+            <h1>二维vector</h1>
+            <pre><code>// 声明二维vector
+vector&lt;vector&lt;int&gt;&gt; matrix;
+
+// 声明m行n列的二维vector
+int m = 3, n = 4;
+vector&lt;vector&lt;int&gt;&gt; matrix2(m, vector&lt;int&gt;(n));
+
+// 声明并初始化
+vector&lt;vector&lt;int&gt;&gt; matrix3(m, vector&lt;int&gt;(n, 0));
+
+// 使用初始化列表
+vector&lt;vector&lt;int&gt;&gt; matrix4 = {
+    {1, 2, 3},
+    {4, 5, 6},
+    {7, 8, 9}
+};
+
+// 访问元素
+cout &lt;&lt; matrix4[1][2] &lt;&lt; endl;  // 6
+
+// 修改元素
+matrix4[1][2] = 10;
+
+// 添加一行
+matrix4.push_back({10, 11, 12});</code></pre>
+        </div>
+
+        <!-- Slide 15: 二维vector遍历 -->
+        <div class="slide">
+            <h1>二维vector遍历</h1>
+            <pre><code>vector&lt;vector&lt;int&gt;&gt; matrix = {
+    {1, 2, 3},
+    {4, 5, 6},
+    {7, 8, 9}
+};
+
+// 方法1：下标遍历
+for (int i = 0; i &lt; matrix.size(); i++) {
+    for (int j = 0; j &lt; matrix[i].size(); j++) {
+        cout &lt;&lt; matrix[i][j] &lt;&lt; " ";
+    }
+    cout &lt;&lt; endl;
+}
+
+// 方法2：范围for遍历
+for (auto& row : matrix) {
+    for (int val : row) {
+        cout &lt;&lt; val &lt;&lt; " ";
+    }
+    cout &lt;&lt; endl;
+}
+
+// 获取行数和列数
+int rows = matrix.size();
+int cols = matrix[0].size();</code></pre>
+        </div>
+
+        <!-- Slide 16: vector性能分析 -->
+        <div class="slide">
+            <h1>vector性能分析</h1>
+            <h2>时间复杂度</h2>
+            <table>
+                <tr>
+                    <th>操作</th>
+                    <th>时间复杂度</th>
+                </tr>
+                <tr>
+                    <td>访问元素 vec[i]</td>
+                    <td>O(1)</td>
+                </tr>
+                <tr>
+                    <td>尾部添加 push_back</td>
+                    <td>O(1) 均摊</td>
+                </tr>
+                <tr>
+                    <td>尾部删除 pop_back</td>
+                    <td>O(1)</td>
+                </tr>
+                <tr>
+                    <td>插入 insert</td>
+                    <td>O(n)</td>
+                </tr>
+                <tr>
+                    <td>删除 erase</td>
+                    <td>O(n)</td>
+                </tr>
+                <tr>
+                    <td>查找 find</td>
+                    <td>O(n)</td>
+                </tr>
+                <tr>
+                    <td>排序 sort</td>
+                    <td>O(n log n)</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Slide 17: capacity vs size -->
+        <div class="slide">
+            <h1>capacity vs size</h1>
+            <div class="note">
+                <strong>size</strong>：当前元素个数<br>
+                <strong>capacity</strong>：当前分配的容量
+            </div>
+            <pre><code>vector&lt;int&gt; vec;
+cout &lt;&lt; "size: " &lt;&lt; vec.size() &lt;&lt; endl;          // 0
+cout &lt;&lt; "capacity: " &lt;&lt; vec.capacity() &lt;&lt; endl;  // 0
+
+vec.push_back(1);
+cout &lt;&lt; "size: " &lt;&lt; vec.size() &lt;&lt; endl;          // 1
+cout &lt;&lt; "capacity: " &lt;&lt; vec.capacity() &lt;&lt; endl;  // 1
+
+vec.push_back(2);
+cout &lt;&lt; "size: " &lt;&lt; vec.size() &lt;&lt; endl;          // 2
+cout &lt;&lt; "capacity: " &lt;&lt; vec.capacity() &lt;&lt; endl;  // 2
+
+vec.push_back(3);
+cout &lt;&lt; "size: " &lt;&lt; vec.size() &lt;&lt; endl;          // 3
+cout &lt;&lt; "capacity: " &lt;&lt; vec.capacity() &lt;&lt; endl;  // 4（扩容）</code></pre>
+        </div>
+
+        <!-- Slide 18: reserve预分配 -->
+        <div class="slide">
+            <h1>reserve预分配</h1>
+            <p>当我们知道需要存储大量元素时，可以使用reserve预分配空间，避免多次扩容。</p>
+            <pre><code>vector&lt;int&gt; vec;
+vec.reserve(1000);  // 预分配1000个元素的空间
+
+// 避免多次扩容，提高效率
+for (int i = 0; i &lt; 1000; i++) {
+    vec.push_back(i);
+}</code></pre>
+            <div class="note">
+                <strong>性能优化技巧：</strong>如果事先知道vector的大小，使用reserve可以避免多次内存重新分配，显著提升性能。
+            </div>
+        </div>
+
+        <!-- Slide 19: 代码示例2 - 移除元素 -->
+        <div class="slide">
+            <h1>代码示例</h1>
+            <div class="code-example">
+                <h3>示例2：移除元素</h3>
+                <p class="problem-desc">
+                    <strong>题目描述：</strong>给定一个数组和一个值val，原地移除所有数值等于val的元素，返回移除后数组的新长度。使用双指针算法，不需要额外空间。<br>
+                    <strong>示例：</strong>输入nums = [3,2,2,3], val = 3，输出2，数组变为[2,2]
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>// LeetCode 27
+int removeElement(vector&lt;int&gt;& nums, int val) {
+    int slow = 0;
+    for (int fast = 0; fast &lt; nums.size(); fast++) {
+        if (nums[fast] != val) {
+            nums[slow++] = nums[fast];
+        }
+    }
+    return slow;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 20: 代码示例3 - 合并有序数组 -->
+        <div class="slide">
+            <h1>代码示例</h1>
+            <div class="code-example">
+                <h3>示例3：合并两个有序数组</h3>
+                <p class="problem-desc">
+                    <strong>题目描述：</strong>给定两个有序整数数组nums1和nums2，将nums2合并到nums1中，使nums1成为一个有序数组。nums1有足够的空间容纳两个数组的元素。<br>
+                    <strong>要求：</strong>从后向前合并，避免元素覆盖
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>// LeetCode 88
+void merge(vector&lt;int&gt;& nums1, int m, vector&lt;int&gt;& nums2, int n) {
+    int i = m - 1, j = n - 1, k = m + n - 1;
+
+    while (i &gt;= 0 && j &gt;= 0) {
+        if (nums1[i] &gt; nums2[j]) {
+            nums1[k--] = nums1[i--];
+        } else {
+            nums1[k--] = nums2[j--];
+        }
+    }
+
+    while (j &gt;= 0) {
+        nums1[k--] = nums2[j--];
+    }
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 21: 代码示例4 - 旋转数组 -->
+        <div class="slide">
+            <h1>代码示例</h1>
+            <div class="code-example">
+                <h3>示例4：旋转数组</h3>
+                <p class="problem-desc">
+                    <strong>题目描述：</strong>给定一个数组，将数组中的元素向右旋转k个位置。使用三次反转法实现，空间复杂度O(1)。<br>
+                    <strong>示例：</strong>输入[1,2,3,4,5,6,7], k=3，输出[5,6,7,1,2,3,4]<br>
+                    <strong>思路：</strong>反转整个数组，再反转前k个，最后反转剩余部分
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>// LeetCode 189
+void rotate(vector&lt;int&gt;& nums, int k) {
+    k %= nums.size();
+    reverse(nums.begin(), nums.end());
+    reverse(nums.begin(), nums.begin() + k);
+    reverse(nums.begin() + k, nums.end());
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 22: 课堂练习 -->
+        <div class="slide">
+            <h1>课堂练习</h1>
+            <h3>练习1：实现动态数组</h3>
+            <p>不使用vector，实现基本的动态数组功能（push_back、pop_back、扩容）。</p>
+
+            <h3>练习2：vector排序</h3>
+            <p>对vector进行多种方式的排序（升序、降序、自定义排序）。</p>
+
+            <h3>练习3：二维数组操作</h3>
+            <p>创建一个m×n的矩阵，实现矩阵的输入、输出和转置。</p>
+        </div>
+
+        <!-- Slide 23: 课后作业 -->
+        <div class="slide">
+            <h1>课后作业</h1>
+            <h2>必做题</h2>
+            <ol>
+                <li>删除排序数组中的重复项（LeetCode 26）</li>
+                <li>移除元素（LeetCode 27）</li>
+                <li>合并两个有序数组（LeetCode 88）</li>
+            </ol>
+
+            <h2>选做题</h2>
+            <ol>
+                <li>旋转数组（LeetCode 189）</li>
+                <li>多数元素（LeetCode 169）</li>
+                <li>除自身以外数组的乘积（LeetCode 238）</li>
+            </ol>
+
+            <h2>挑战题</h2>
+            <ol>
+                <li>螺旋矩阵（LeetCode 54）</li>
+                <li>螺旋矩阵II（LeetCode 59）</li>
+                <li>杨辉三角（LeetCode 118）</li>
+            </ol>
+        </div>
+
+        <!-- Slide 24: 课堂小结 -->
+        <div class="slide">
+            <h1>课堂小结</h1>
+            <h2>今天我们学习了：</h2>
+            <ul>
+                <li><strong>STL概念</strong>：标准模板库的组成和作用</li>
+                <li><strong>vector基础</strong>：声明、初始化、基本操作</li>
+                <li><strong>vector进阶</strong>：遍历、查找、排序、去重</li>
+                <li><strong>二维vector</strong>：声明、访问、遍历</li>
+                <li><strong>性能分析</strong>：时间复杂度、capacity与size</li>
+                <li><strong>实战应用</strong>：移除元素、合并数组、旋转数组</li>
+            </ul>
+            <div class="note">
+                <strong>重点记忆：</strong>vector是动态数组，支持随机访问，尾部插入删除O(1)，中间插入删除O(n)。
+            </div>
+        </div>
+
+        <!-- Slide 25: 下节预告 -->
+        <div class="slide">
+            <h1>下节预告</h1>
+            <div class="cover">
+                <h2>第36课：set与map</h2>
+                <p style="margin-top: 50px; font-size: 1.3em; line-height: 2;">
+                    下节课我们将学习：<br>
+                    • set有序集合<br>
+                    • map键值对容器<br>
+                    • 关联容器的特点和应用<br>
+                    • 哈希表与红黑树的区别
+                </p>
+            </div>
+        </div>
+
+        <!-- Slide 26: Q&A -->
+        <div class="slide">
+            <h1>Q&A 答疑环节</h1>
+            <div class="cover">
+                <h2>常见问题</h2>
+                <div style="text-align: left; margin-top: 50px; font-size: 1.2em; line-height: 2;">
+                    <p><strong>Q1：vector和数组有什么区别？</strong></p>
+                    <p>A：vector可以动态扩容，数组大小固定。vector提供更多方法，使用更方便。</p>
+
+                    <p><strong>Q2：什么时候使用reserve？</strong></p>
+                    <p>A：当事先知道需要存储的元素数量时，使用reserve可以避免多次扩容。</p>
+
+                    <p><strong>Q3：vector的扩容机制是怎样的？</strong></p>
+                    <p>A：通常是当前容量的1.5倍或2倍，不同编译器实现可能不同。</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 27: 结束页 -->
+        <div class="slide">
+            <div class="cover">
+                <h1>感谢学习！</h1>
+                <p style="margin-top: 50px; font-size: 1.5em;">
+                    掌握vector是学习STL的第一步<br>
+                    多练习，多思考<br>
+                    我们下节课再见！
+                </p>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="navigation">
+            <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">上一页</button>
+            <span class="page-number">
+                <span id="currentSlide">1</span> / <span id="totalSlides">27</span>
+            </span>
+            <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">下一页</button>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+
+        document.getElementById('totalSlides').textContent = totalSlides;
+
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + totalSlides) % totalSlides;
+            slides[currentSlide].classList.add('active');
+
+            document.getElementById('currentSlide').textContent = currentSlide + 1;
+
+            // Update button states
+            document.getElementById('prevBtn').disabled = currentSlide === 0;
+            document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+        }
+
+        function changeSlide(direction) {
+            showSlide(currentSlide + direction);
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'ArrowLeft') {
+                if (currentSlide > 0) changeSlide(-1);
+            } else if (event.key === 'ArrowRight') {
+                if (currentSlide < totalSlides - 1) changeSlide(1);
+            }
+        });
+
+        // Toggle code visibility
+        function toggleCode(btn) {
+            const codeBlock = btn.nextElementSibling;
+            if (codeBlock.style.display === 'none') {
+                codeBlock.style.display = 'block';
+                btn.textContent = '隐藏代码 ▲';
+            } else {
+                codeBlock.style.display = 'none';
+                btn.textContent = '显示代码 ▼';
+            }
+        }
+
+        // Initialize
+        showSlide(0);
+    </script>
+</body>
+</html>

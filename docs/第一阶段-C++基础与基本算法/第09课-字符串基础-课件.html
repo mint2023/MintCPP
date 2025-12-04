@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第09课:字符串基础</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            overflow: hidden;
+        }
+
+        .slide-container {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .slide {
+            display: none;
+            background: white;
+            width: 90%;
+            max-width: 1200px;
+            height: 90%;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 60px 80px;
+            overflow-y: auto;
+        }
+
+        .slide.active {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 3em;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        h2 {
+            color: #764ba2;
+            font-size: 2.2em;
+            margin: 30px 0 20px 0;
+            border-left: 5px solid #667eea;
+            padding-left: 20px;
+        }
+
+        h3 {
+            color: #555;
+            font-size: 1.6em;
+            margin: 20px 0 15px 0;
+        }
+
+        p, li {
+            font-size: 1.3em;
+            line-height: 1.8;
+            color: #333;
+            margin: 10px 0;
+        }
+
+        ul, ol {
+            margin-left: 40px;
+        }
+
+        code {
+            background: #f4f4f4;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            color: #e83e8c;
+        }
+
+        pre {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 10px;
+            overflow-x: auto;
+            margin: 20px 0;
+            font-size: 1.1em;
+            line-height: 1.5;
+        }
+
+        .highlight {
+            background: #fff3cd;
+            padding: 15px;
+            border-left: 4px solid #ffc107;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .navigation {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: rgba(255,255,255,0.9);
+            padding: 15px 25px;
+            border-radius: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .nav-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin: 0 5px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+        }
+
+        .nav-btn:hover {
+            background: #764ba2;
+        }
+
+        .slide-number {
+            color: #666;
+            margin: 0 15px;
+            font-size: 1em;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th, td {
+            border: 2px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f2f2f2;
+        }
+
+        /* 左侧导航栏样式 */
+        .side-nav { position: fixed; left: 0; top: 0; width: 280px; height: 100vh; background: rgba(255, 255, 255, 0.98); box-shadow: 2px 0 15px rgba(0, 0, 0, 0.1); z-index: 1001; transform: translateX(-280px); transition: transform 0.3s ease; display: flex; flex-direction: column; }
+        .side-nav:hover, .side-nav.expanded { transform: translateX(0); }
+        .side-nav-toggle { position: absolute; right: -32px; top: 50%; transform: translateY(-50%); width: 32px; height: 60px; background: rgba(102, 126, 234, 0.9); border: none; border-radius: 0 8px 8px 0; cursor: pointer; box-shadow: 2px 0 10px rgba(0, 0, 0, 0.15); display: flex; align-items: center; justify-content: center; font-size: 1em; color: white; }
+        .side-nav-toggle:hover { background: #764ba2; width: 36px; }
+        .side-nav-header { padding: 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; font-size: 1.1em; font-weight: bold; text-align: center; }
+        .side-nav-list { flex: 1; overflow-y: auto; padding: 10px 0; }
+        .side-nav-item { padding: 12px 20px; cursor: pointer; border-left: 4px solid transparent; transition: all 0.2s; font-size: 0.95em; color: #333; display: flex; align-items: center; gap: 10px; }
+        .side-nav-item:hover { background: #f0f4ff; border-left-color: #667eea; }
+        .side-nav-item.active { background: #e8eeff; border-left-color: #667eea; color: #667eea; font-weight: bold; }
+        .side-nav-item .page-num { background: #667eea; color: white; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.8em; flex-shrink: 0; }
+        .side-nav-item.active .page-num { background: #764ba2; }
+        .side-nav-item .page-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .slide-container { transition: margin-left 0.3s ease; }
+    </style>
+</head>
+<body>
+    <!-- 左侧导航栏 -->
+    <nav class="side-nav" id="sideNav">
+        <button class="side-nav-toggle" onclick="toggleNav()" title="展开/收起导航"><span id="navToggleIcon">☰</span></button>
+        <div class="side-nav-header">📑 页面导航</div>
+        <div class="side-nav-list" id="navList"></div>
+    </nav>
+
+    <div class="slide-container">
+        <!-- Slide 1: 标题页 -->
+        <div class="slide active">
+            <h1>第09课：字符串基础</h1>
+            <div style="text-align: center; margin-top: 100px;">
+                <p style="font-size: 1.8em; color: #666;">CSP-J课程 - 第一阶段</p>
+                <p style="font-size: 1.4em; color: #999; margin-top: 30px;">模块三：数据结构基础</p>
+            </div>
+        </div>
+
+        <!-- Slide 2: 课程目标 -->
+        <div class="slide">
+            <h2>课程目标</h2>
+            <h3>知识目标</h3>
+            <ul>
+                <li>理解字符和字符串的概念</li>
+                <li>掌握字符数组的使用方法</li>
+                <li>掌握C++ string类的基本操作</li>
+                <li>掌握字符串的输入输出</li>
+                <li>掌握常用字符串函数</li>
+            </ul>
+            <h3>能力目标</h3>
+            <ul>
+                <li>能够正确处理字符和字符串</li>
+                <li>能够选择合适的字符串表示方式</li>
+                <li>能够解决字符串相关问题</li>
+                <li>培养字符串处理能力</li>
+            </ul>
+        </div>
+
+        <!-- Slide 3: 字符基础 -->
+        <div class="slide">
+            <h2>字符基础</h2>
+            <h3>字符的概念</h3>
+            <p>字符（Character）是计算机中表示文字、符号的基本单位，用 <code>char</code> 类型表示。</p>
+            <h3>字符的本质</h3>
+            <ul>
+                <li>字符在计算机中以ASCII码存储</li>
+                <li>char类型本质上是一个8位整数</li>
+                <li>字符与整数可以相互转换</li>
+            </ul>
+            <div class="highlight">
+                <p><strong>重要</strong>：'A' 和 "A" 不同！前者是字符，后者是字符串。</p>
+            </div>
+        </div>
+
+        <!-- Slide 4: ASCII码表 -->
+        <div class="slide">
+            <h2>ASCII码表（部分）</h2>
+            <table>
+                <tr>
+                    <th>字符</th>
+                    <th>ASCII码</th>
+                    <th>说明</th>
+                </tr>
+                <tr>
+                    <td>'0' - '9'</td>
+                    <td>48 - 57</td>
+                    <td>数字字符</td>
+                </tr>
+                <tr>
+                    <td>'A' - 'Z'</td>
+                    <td>65 - 90</td>
+                    <td>大写字母</td>
+                </tr>
+                <tr>
+                    <td>'a' - 'z'</td>
+                    <td>97 - 122</td>
+                    <td>小写字母</td>
+                </tr>
+                <tr>
+                    <td>' '</td>
+                    <td>32</td>
+                    <td>空格</td>
+                </tr>
+                <tr>
+                    <td>'\n'</td>
+                    <td>10</td>
+                    <td>换行符</td>
+                </tr>
+                <tr>
+                    <td>'\0'</td>
+                    <td>0</td>
+                    <td>空字符（字符串结束标志）</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Slide 5: 字符操作 -->
+        <div class="slide">
+            <h2>字符操作</h2>
+            <h3>字符与数字互转</h3>
+            <pre><code>// 数字字符转数字
+char ch = '5';
+int num = ch - '0';  // num = 5
+
+// 数字转数字字符
+int n = 7;
+char c = '0' + n;    // c = '7'
+
+// 大小写转换
+char upper = 'A';
+char lower = upper + 32;  // lower = 'a'
+
+char lower2 = 'b';
+char upper2 = lower2 - 32;  // upper2 = 'B'</code></pre>
+        </div>
+
+        <!-- Slide 6: 字符判断函数 -->
+        <div class="slide">
+            <h2>字符判断函数（cctype）</h2>
+            <table>
+                <tr>
+                    <th>函数</th>
+                    <th>功能</th>
+                </tr>
+                <tr>
+                    <td>isalpha(ch)</td>
+                    <td>判断是否为字母</td>
+                </tr>
+                <tr>
+                    <td>isdigit(ch)</td>
+                    <td>判断是否为数字</td>
+                </tr>
+                <tr>
+                    <td>islower(ch)</td>
+                    <td>判断是否为小写字母</td>
+                </tr>
+                <tr>
+                    <td>isupper(ch)</td>
+                    <td>判断是否为大写字母</td>
+                </tr>
+                <tr>
+                    <td>isalnum(ch)</td>
+                    <td>判断是否为字母或数字</td>
+                </tr>
+                <tr>
+                    <td>isspace(ch)</td>
+                    <td>判断是否为空白字符</td>
+                </tr>
+                <tr>
+                    <td>tolower(ch)</td>
+                    <td>转小写</td>
+                </tr>
+                <tr>
+                    <td>toupper(ch)</td>
+                    <td>转大写</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Slide 7: 字符数组定义 -->
+        <div class="slide">
+            <h2>字符数组（C风格字符串）</h2>
+            <h3>定义方式</h3>
+            <pre><code>// 方式1：指定长度
+char str1[100];
+
+// 方式2：初始化
+char str2[] = "Hello";       // 自动添加'\0'
+
+// 方式3：部分初始化
+char str3[100] = "Hello";    // 前6个字符为"Hello\0"
+
+// 方式4：字符列表
+char str4[] = {'H', 'e', 'l', 'l', 'o', '\0'};</code></pre>
+            <div class="highlight">
+                <p><strong>重要概念</strong>：字符串以 <code>'\0'</code> 结尾，数组大小 ≥ 字符串长度 + 1</p>
+            </div>
+        </div>
+
+        <!-- Slide 8: 字符数组输入输出 -->
+        <div class="slide">
+            <h2>字符数组 - 输入输出</h2>
+            <pre><code>char str[100];
+
+// 输入方式1：cin（遇到空格停止）
+cin >> str;
+
+// 输入方式2：cin.getline（可以包含空格）
+cin.getline(str, 100);  // 最多读取99个字符
+
+// 输出方式1：cout
+cout << str << endl;
+
+// 输出方式2：puts（自动换行）
+puts(str);</code></pre>
+            <div class="highlight">
+                <p><strong>注意</strong>：cin 遇到空格就停止，getline 可以读取整行！</p>
+            </div>
+        </div>
+
+        <!-- Slide 9: 字符串处理函数 -->
+        <div class="slide">
+            <h2>字符串处理函数（cstring）</h2>
+            <table>
+                <tr>
+                    <th>函数</th>
+                    <th>功能</th>
+                </tr>
+                <tr>
+                    <td>strlen(str)</td>
+                    <td>求字符串长度（不包括'\0'）</td>
+                </tr>
+                <tr>
+                    <td>strcpy(dest, src)</td>
+                    <td>字符串复制</td>
+                </tr>
+                <tr>
+                    <td>strcat(dest, src)</td>
+                    <td>字符串拼接</td>
+                </tr>
+                <tr>
+                    <td>strcmp(str1, str2)</td>
+                    <td>字符串比较</td>
+                </tr>
+                <tr>
+                    <td>strchr(str, ch)</td>
+                    <td>查找字符</td>
+                </tr>
+                <tr>
+                    <td>strstr(str1, str2)</td>
+                    <td>查找子串</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Slide 10: C++ string类 -->
+        <div class="slide">
+            <h2>C++ string类</h2>
+            <h3>定义和初始化</h3>
+            <pre><code>#include <string>
+using namespace std;
+
+string str1;              // 空字符串
+string str2 = "Hello";    // 初始化
+string str3("World");     // 构造函数
+string str4(5, 'A');      // "AAAAA"
+string str5 = str2;       // 复制</code></pre>
+            <h3>输入输出</h3>
+            <pre><code>string s;
+cin >> s;           // 读取一个单词（遇空格停止）
+getline(cin, s);    // 读取一行（可包含空格）
+cout << s << endl;  // 输出</code></pre>
+        </div>
+
+        <!-- Slide 11: string类常用操作 -->
+        <div class="slide">
+            <h2>string类 - 常用操作</h2>
+            <pre><code>string str = "Hello";
+
+// 1. 长度
+int len = str.length();  // 或 str.size()
+
+// 2. 访问字符
+char ch = str[0];        // 'H'
+ch = str.at(1);          // 'e'（带边界检查）
+
+// 3. 拼接
+str = str + " World";    // "Hello World"
+str += "!";              // "Hello World!"
+
+// 4. 子串
+string sub = str.substr(0, 5);  // "Hello"
+sub = str.substr(6);            // "World!"
+
+// 5. 查找
+int pos = str.find("World");    // 返回起始位置
+if (pos != string::npos) {
+    cout << "找到了，位置：" << pos << endl;
+}</code></pre>
+        </div>
+
+        <!-- Slide 12: string类高级操作 -->
+        <div class="slide">
+            <h2>string类 - 高级操作</h2>
+            <pre><code>string str = "Hello World";
+
+// 6. 替换
+str.replace(0, 5, "Hi");  // "Hi World"
+
+// 7. 插入
+str.insert(3, "yo ");     // "Hi yo World"
+
+// 8. 删除
+str.erase(3, 3);          // 删除位置3开始的3个字符
+
+// 9. 清空
+str.clear();
+if (str.empty()) {
+    cout << "字符串为空" << endl;
+}
+
+// 10. 比较
+if (str1 < str2) {
+    cout << str1 << " < " << str2 << endl;
+}</code></pre>
+        </div>
+
+        <!-- Slide 13: 字符串反转 -->
+        <div class="slide">
+            <h2>常见问题：字符串反转</h2>
+            <h3>方法1：使用algorithm库</h3>
+            <pre><code>#include <algorithm>
+
+void reverseString1(string& str) {
+    reverse(str.begin(), str.end());
+}</code></pre>
+            <h3>方法2：双指针法</h3>
+            <pre><code>void reverseString2(string& str) {
+    int left = 0, right = str.length() - 1;
+    while (left < right) {
+        swap(str[left], str[right]);
+        left++;
+        right--;
+    }
+}</code></pre>
+        </div>
+
+        <!-- Slide 14: 回文判断 -->
+        <div class="slide">
+            <h2>常见问题：回文判断</h2>
+            <pre><code>bool isPalindrome(string str) {
+    int left = 0, right = str.length() - 1;
+
+    while (left < right) {
+        if (str[left] != str[right]) {
+            return false;
+        }
+        left++;
+        right--;
+    }
+
+    return true;
+}
+
+int main() {
+    string str;
+    cin >> str;
+
+    if (isPalindrome(str)) {
+        cout << "是回文" << endl;
+    } else {
+        cout << "不是回文" << endl;
+    }
+
+    return 0;
+}</code></pre>
+        </div>
+
+        <!-- Slide 15: 字符统计 -->
+        <div class="slide">
+            <h2>常见问题：字符统计</h2>
+            <pre><code>int main() {
+    string str;
+    getline(cin, str);
+
+    int count[256] = {0};  // 统计每个字符出现次数
+
+    for (int i = 0; i < str.length(); i++) {
+        count[(int)str[i]]++;
+    }
+
+    // 输出统计结果
+    cout << "字符统计：" << endl;
+    for (int i = 0; i < 256; i++) {
+        if (count[i] > 0) {
+            cout << (char)i << ": " << count[i] << endl;
+        }
+    }
+
+    return 0;
+}</code></pre>
+        </div>
+
+        <!-- Slide 16: 大小写转换 -->
+        <div class="slide">
+            <h2>常见问题：大小写转换</h2>
+            <pre><code>#include <cctype>
+
+// 全部转大写
+string toUpperCase(string str) {
+    for (int i = 0; i < str.length(); i++) {
+        str[i] = toupper(str[i]);
+    }
+    return str;
+}
+
+// 全部转小写
+string toLowerCase(string str) {
+    for (int i = 0; i < str.length(); i++) {
+        str[i] = tolower(str[i]);
+    }
+    return str;
+}
+
+// 首字母大写
+string capitalize(string str) {
+    if (!str.empty()) {
+        str[0] = toupper(str[0]);
+        for (int i = 1; i < str.length(); i++) {
+            str[i] = tolower(str[i]);
+        }
+    }
+    return str;
+}</code></pre>
+        </div>
+
+        <!-- Slide 17: 单词计数 -->
+        <div class="slide">
+            <h2>应用：单词计数</h2>
+            <pre><code>int countWords(string str) {
+    int count = 0;
+    bool inWord = false;
+
+    for (int i = 0; i < str.length(); i++) {
+        if (str[i] != ' ') {
+            if (!inWord) {
+                count++;
+                inWord = true;
+            }
+        } else {
+            inWord = false;
+        }
+    }
+
+    return count;
+}
+
+int main() {
+    string str;
+    getline(cin, str);
+
+    cout << "单词数：" << countWords(str) << endl;
+
+    return 0;
+}</code></pre>
+        </div>
+
+        <!-- Slide 18: 字符串匹配 -->
+        <div class="slide">
+            <h2>应用：字符串匹配（暴力法）</h2>
+            <pre><code>int bruteForceMatch(string text, string pattern) {
+    int n = text.length();
+    int m = pattern.length();
+
+    for (int i = 0; i <= n - m; i++) {
+        int j;
+        for (j = 0; j < m; j++) {
+            if (text[i + j] != pattern[j]) {
+                break;
+            }
+        }
+        if (j == m) {
+            return i;  // 找到了，返回起始位置
+        }
+    }
+
+    return -1;  // 没找到
+}
+
+int main() {
+    string text = "Hello World";
+    string pattern = "World";
+
+    int pos = bruteForceMatch(text, pattern);
+
+    if (pos != -1) {
+        cout << "找到了，位置：" << pos << endl;
+    } else {
+        cout << "没找到" << endl;
+    }
+
+    return 0;
+}</code></pre>
+        </div>
+
+        <!-- Slide 19: 字符数组 vs string类 -->
+        <div class="slide">
+            <h2>字符数组 vs string类</h2>
+            <table>
+                <tr>
+                    <th>特性</th>
+                    <th>字符数组</th>
+                    <th>string类</th>
+                </tr>
+                <tr>
+                    <td>包含头文件</td>
+                    <td>&lt;cstring&gt;</td>
+                    <td>&lt;string&gt;</td>
+                </tr>
+                <tr>
+                    <td>定义</td>
+                    <td>char str[100];</td>
+                    <td>string str;</td>
+                </tr>
+                <tr>
+                    <td>'\0'结尾</td>
+                    <td>需要</td>
+                    <td>不需要</td>
+                </tr>
+                <tr>
+                    <td>长度固定</td>
+                    <td>是</td>
+                    <td>否（可变）</td>
+                </tr>
+                <tr>
+                    <td>操作难度</td>
+                    <td>较复杂</td>
+                    <td>简单</td>
+                </tr>
+                <tr>
+                    <td>推荐使用</td>
+                    <td>C语言风格</td>
+                    <td>C++推荐</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Slide 20: 重点总结 -->
+        <div class="slide">
+            <h2>重点总结</h2>
+            <h3>字符基础</h3>
+            <ul>
+                <li>字符用单引号，字符串用双引号</li>
+                <li>掌握ASCII码的基本规律</li>
+                <li>会使用字符判断函数（cctype）</li>
+            </ul>
+            <h3>字符数组</h3>
+            <ul>
+                <li>字符串以'\0'结尾</li>
+                <li>掌握字符串函数（cstring）</li>
+                <li>注意cin和getline的区别</li>
+            </ul>
+            <h3>string类（推荐）</h3>
+            <ul>
+                <li>更安全、更方便</li>
+                <li>掌握常用操作：length、substr、find等</li>
+                <li>优先使用string类</li>
+            </ul>
+        </div>
+
+        <!-- Slide 21: 常见问题 -->
+        <div class="slide">
+            <h2>常见问题和注意事项</h2>
+            <h3>字符数组的'\0'</h3>
+            <ul>
+                <li>字符串结束标志，必须有</li>
+                <li>数组大小要比字符串长度大1</li>
+            </ul>
+            <h3>输入问题</h3>
+            <ul>
+                <li>cin遇空格停止，getline读取整行</li>
+                <li>注意缓冲区残留的换行符</li>
+                <li>使用cin.ignore()清除缓冲区</li>
+            </ul>
+            <h3>字符vs字符串</h3>
+            <ul>
+                <li>'A' 是字符（单引号）</li>
+                <li>"A" 是字符串（双引号）</li>
+                <li>不能混用！</li>
+            </ul>
+        </div>
+
+        <!-- Slide 22: 课后习题 -->
+        <div class="slide">
+            <h2>课后习题</h2>
+            <table>
+                <tr>
+                    <th>题目</th>
+                    <th>知识点</th>
+                    <th>难度</th>
+                </tr>
+                <tr>
+                    <td>洛谷 P5733：自动修正</td>
+                    <td>字符串、大小写转换</td>
+                    <td>入门</td>
+                </tr>
+                <tr>
+                    <td>洛谷 P1055：ISBN号码</td>
+                    <td>字符串处理</td>
+                    <td>普及-</td>
+                </tr>
+                <tr>
+                    <td>洛谷 P1308：统计单词数</td>
+                    <td>字符串查找</td>
+                    <td>普及-</td>
+                </tr>
+                <tr>
+                    <td>洛谷 P1914：小书童</td>
+                    <td>字符串、凯撒密码</td>
+                    <td>普及-</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Slide 23: 结束页 -->
+        <div class="slide">
+            <h1 style="margin-top: 200px;">谢谢观看！</h1>
+            <p style="text-align: center; font-size: 1.5em; color: #666; margin-top: 50px;">
+                掌握字符串，处理文本游刃有余
+            </p>
+            <p style="text-align: center; font-size: 1.2em; color: #999; margin-top: 30px;">
+                记得完成课后习题哦！
+            </p>
+        </div>
+    </div>
+
+    <div class="navigation">
+        <button class="nav-btn" onclick="previousSlide()">上一页</button>
+        <span class="slide-number">
+            <span id="currentSlide">1</span> / <span id="totalSlides">23</span>
+        </span>
+        <button class="nav-btn" onclick="nextSlide()">下一页</button>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+
+        document.getElementById('totalSlides').textContent = totalSlides;
+
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + totalSlides) % totalSlides;
+            slides[currentSlide].classList.add('active');
+            document.getElementById('currentSlide').textContent = currentSlide + 1;
+        }
+
+        function nextSlide() {
+            showSlide(currentSlide + 1);
+        }
+
+        function previousSlide() {
+            showSlide(currentSlide - 1);
+        }
+
+        // 键盘控制
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'ArrowRight') {
+                nextSlide();
+            } else if (event.key === 'ArrowLeft') {
+                previousSlide();
+            }
+        });
+
+        // 左侧导航栏功能
+        const slideTitles = [
+            '首页',
+            '课程目标',
+            '字符基础',
+            'ASCII码表',
+            '字符操作',
+            '字符判断函数',
+            '字符数组定义',
+            '字符数组输入输出',
+            '字符串处理函数',
+            'C++ string类',
+            'string常用操作',
+            'string高级操作',
+            '字符串反转',
+            '回文判断',
+            '字符统计',
+            '大小写转换',
+            '单词计数',
+            '字符串匹配',
+            '字符数组vs string',
+            '重点总结',
+            '常见问题',
+            '课后习题',
+            '尾页'
+        ];
+
+        function initNavigation() {
+            const navList = document.getElementById('navList');
+            slideTitles.forEach((title, index) => {
+                const item = document.createElement('div');
+                item.className = 'side-nav-item';
+                if (index === 0) item.classList.add('active');
+                item.innerHTML = `
+                    <span class="page-num">${index + 1}</span>
+                    <span class="page-title">${title}</span>
+                `;
+                item.onclick = () => {
+                    showSlide(index);
+                    updateNavigation(index);
+                };
+                navList.appendChild(item);
+            });
+        }
+
+        function updateNavigation(index) {
+            const items = document.querySelectorAll('.side-nav-item');
+            items.forEach((item, i) => {
+                item.classList.toggle('active', i === index);
+            });
+        }
+
+        function toggleNav() {
+            const nav = document.getElementById('sideNav');
+            nav.classList.toggle('expanded');
+        }
+
+        // 重写showSlide函数以同步更新导航
+        const originalShowSlide = showSlide;
+        showSlide = function(n) {
+            originalShowSlide(n);
+            updateNavigation(currentSlide);
+        };
+
+        // 初始化导航栏
+        initNavigation();
+    </script>
+</body>
+</html>

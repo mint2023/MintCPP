@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>素数筛法与模运算-课件</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 60px;
+            position: relative;
+        }
+
+        .slide {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        h2 {
+            color: #764ba2;
+            font-size: 2em;
+            margin: 30px 0 20px 0;
+            border-left: 5px solid #667eea;
+            padding-left: 15px;
+        }
+
+        h3 {
+            color: #555;
+            font-size: 1.5em;
+            margin: 25px 0 15px 0;
+        }
+
+        p, li {
+            color: #333;
+            line-height: 1.8;
+            font-size: 1.1em;
+            margin: 10px 0;
+        }
+
+        ul, ol {
+            margin-left: 30px;
+        }
+
+        .highlight {
+            background: linear-gradient(120deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .code-example {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .problem-desc {
+            background: #f0f4ff;
+            padding: 15px;
+            border-left: 4px solid #667eea;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+
+        .show-code-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            margin: 10px 0;
+            transition: background 0.3s;
+        }
+
+        .show-code-btn:hover {
+            background: #764ba2;
+        }
+
+        pre {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-size: 0.95em;
+            line-height: 1.5;
+        }
+
+        code {
+            font-family: 'Consolas', 'Monaco', monospace;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid #eee;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        button:hover:not(:disabled) {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .page-number {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            color: #667eea;
+            font-size: 1.1em;
+            font-weight: bold;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .algorithm-box {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .note-box {
+            background: #d1ecf1;
+            border-left: 4px solid #0c5460;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+
+        .warning-box {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+
+        /* 左侧导航栏样式 */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 250px;
+            height: 100vh;
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            overflow-y: auto;
+            padding: 20px 10px;
+            z-index: 1000;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar h3 {
+            color: #667eea;
+            font-size: 1.2em;
+            margin: 0 0 15px 10px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .sidebar-item {
+            padding: 10px 15px;
+            margin: 5px 0;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all 0.3s;
+            font-size: 0.9em;
+            color: #333;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar-item:hover {
+            background: #f0f4ff;
+            border-left-color: #667eea;
+        }
+
+        .sidebar-item.active {
+            background: linear-gradient(120deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: bold;
+            border-left-color: #764ba2;
+        }
+
+        .sidebar-toggle {
+            position: fixed;
+            left: 260px;
+            top: 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 0 5px 5px 0;
+            cursor: pointer;
+            z-index: 999;
+            transition: all 0.3s;
+        }
+
+        .sidebar-toggle:hover {
+            background: #764ba2;
+        }
+
+        .sidebar.collapsed {
+            transform: translateX(-250px);
+        }
+
+        .sidebar.collapsed + .sidebar-toggle {
+            left: 10px;
+            border-radius: 5px;
+        }
+
+        body {
+            margin-left: 0;
+        }
+
+        .container {
+            margin-left: 270px;
+            transition: margin-left 0.3s ease;
+        }
+
+        .sidebar.collapsed ~ .container {
+            margin-left: 20px;
+        }
+
+        /* 滚动条样式 */
+        .sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .sidebar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 3px;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb:hover {
+            background: #764ba2;
+        }
+    </style>
+</head>
+<body>
+    <!-- 左侧导航栏 -->
+    <div class="sidebar" id="sidebar">
+        <h3>课程导航</h3>
+        <div class="sidebar-item" onclick="jumpToSlide(0)">首页</div>
+        <div class="sidebar-item" onclick="jumpToSlide(1)">学习目标</div>
+        <div class="sidebar-item" onclick="jumpToSlide(2)">埃氏筛法原理</div>
+        <div class="sidebar-item" onclick="jumpToSlide(3)">埃氏筛法实现</div>
+        <div class="sidebar-item" onclick="jumpToSlide(4)">线性筛法原理</div>
+        <div class="sidebar-item" onclick="jumpToSlide(5)">线性筛法实现</div>
+        <div class="sidebar-item" onclick="jumpToSlide(6)">模运算定义</div>
+        <div class="sidebar-item" onclick="jumpToSlide(7)">模运算应用</div>
+        <div class="sidebar-item" onclick="jumpToSlide(8)">快速幂问题引入</div>
+        <div class="sidebar-item" onclick="jumpToSlide(9)">快速幂原理</div>
+        <div class="sidebar-item" onclick="jumpToSlide(10)">快速幂实现</div>
+        <div class="sidebar-item" onclick="jumpToSlide(11)">费马小定理</div>
+        <div class="sidebar-item" onclick="jumpToSlide(12)">模逆元</div>
+        <div class="sidebar-item" onclick="jumpToSlide(13)">组合数取模</div>
+        <div class="sidebar-item" onclick="jumpToSlide(14)">课堂练习1</div>
+        <div class="sidebar-item" onclick="jumpToSlide(15)">课堂练习2</div>
+        <div class="sidebar-item" onclick="jumpToSlide(16)">常见问题</div>
+        <div class="sidebar-item" onclick="jumpToSlide(17)">算法对比</div>
+        <div class="sidebar-item" onclick="jumpToSlide(18)">课程总结</div>
+        <div class="sidebar-item" onclick="jumpToSlide(19)">课后作业</div>
+        <div class="sidebar-item" onclick="jumpToSlide(20)">下节预告</div>
+        <div class="sidebar-item" onclick="jumpToSlide(21)">Q&A</div>
+        <div class="sidebar-item" onclick="jumpToSlide(22)">尾页</div>
+    </div>
+
+    <!-- 侧边栏收缩按钮 -->
+    <button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()">☰</button>
+
+    <div class="container">
+        <div class="page-number"><span id="currentSlide">1</span> / <span id="totalSlides">23</span></div>
+
+        <!-- Slide 1: 标题页 -->
+        <div class="slide active">
+            <h1 style="margin-top: 100px; font-size: 3em;">素数筛法与模运算</h1>
+            <p style="text-align: center; font-size: 1.5em; color: #666; margin-top: 30px;">
+                Prime Sieve & Modular Arithmetic
+            </p>
+            <p style="text-align: center; margin-top: 60px; color: #888;">
+                CSP-J C++基础课程<br>
+                第一阶段 - 数学基础
+            </p>
+        </div>
+
+        <!-- Slide 2: 学习目标 -->
+        <div class="slide">
+            <h1>学习目标</h1>
+            <div class="highlight">
+                <h3 style="color: white;">知识目标</h3>
+                <ul style="color: white;">
+                    <li>理解埃氏筛法(Eratosthenes筛法)的原理</li>
+                    <li>掌握线性筛法(欧拉筛法)</li>
+                    <li>理解模运算的基本性质</li>
+                    <li>掌握快速幂算法</li>
+                    <li>理解费马小定理和逆元</li>
+                </ul>
+            </div>
+            <div style="margin-top: 30px;">
+                <h3>能力目标</h3>
+                <ul>
+                    <li>能够快速筛选区间内的所有质数</li>
+                    <li>能够正确处理模运算</li>
+                    <li>能够使用快速幂解决大数幂运算</li>
+                    <li>培养算法优化能力</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 3: 埃氏筛法原理 -->
+        <div class="slide">
+            <h1>埃氏筛法(Eratosthenes Sieve)</h1>
+            <h2>算法原理</h2>
+            <div class="algorithm-box">
+                <p style="font-size: 1.2em;"><strong>基本思想:</strong>从2开始,将每个质数的倍数标记为合数</p>
+            </div>
+            <h3>可视化过程(筛10以内的质数)</h3>
+            <pre><code>初始: 2 3 4 5 6 7 8 9 10
+筛2:  2 3 × 5 × 7 × 9 ×
+筛3:  2 3 × 5 × 7 × × ×
+结果: 2, 3, 5, 7</code></pre>
+            <div class="note-box">
+                <strong>步骤:</strong>
+                <ol>
+                    <li>创建标记数组,初始都为质数</li>
+                    <li>从2开始,如果i是质数,则将i的所有倍数标记为合数</li>
+                    <li>重复步骤2,直到√n</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- Slide 4: 埃氏筛法代码 -->
+        <div class="slide">
+            <h1>埃氏筛法实现</h1>
+            <div class="code-example">
+                <h3>示例:筛选1到n的所有质数</h3>
+                <p class="problem-desc">
+                    <strong>题目描述:</strong>给定一个正整数n,找出1到n之间的所有质数。<br>
+                    <strong>输入:</strong>一个正整数n(2 ≤ n ≤ 10^7)<br>
+                    <strong>输出:</strong>所有质数<br>
+                    <strong>优化:</strong>从i²开始标记(因为i×2, i×3...i×(i-1)已被标记)
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+using namespace std;
+
+vector&lt;int&gt; sieveOfEratosthenes(int n) {
+    vector&lt;bool&gt; isPrime(n + 1, true);
+    vector&lt;int&gt; primes;
+
+    isPrime[0] = isPrime[1] = false;
+
+    for (int i = 2; i &lt;= n; i++) {
+        if (isPrime[i]) {
+            primes.push_back(i);
+
+            // 标记i的所有倍数为合数
+            for (long long j = (long long)i * i; j &lt;= n; j += i) {
+                isPrime[j] = false;
+            }
+        }
+    }
+
+    return primes;
+}
+
+int main() {
+    int n;
+    cin &gt;&gt; n;
+
+    vector&lt;int&gt; primes = sieveOfEratosthenes(n);
+
+    cout &lt;&lt; "1到" &lt;&lt; n &lt;&lt; "的所有质数:" &lt;&lt; endl;
+    for (int p : primes) {
+        cout &lt;&lt; p &lt;&lt; " ";
+    }
+    cout &lt;&lt; endl;
+
+    return 0;
+}</code></pre>
+            </div>
+            <div class="note-box">
+                <strong>时间复杂度:</strong>O(n log log n)<br>
+                <strong>空间复杂度:</strong>O(n)
+            </div>
+        </div>
+
+        <!-- Slide 5: 线性筛法原理 -->
+        <div class="slide">
+            <h1>线性筛法(欧拉筛法)</h1>
+            <h2>核心思想</h2>
+            <div class="algorithm-box">
+                <p style="font-size: 1.2em;">每个合数只被它的<strong>最小质因子</strong>筛掉一次</p>
+            </div>
+            <h3>与埃氏筛法的区别</h3>
+            <table>
+                <tr>
+                    <th>特性</th>
+                    <th>埃氏筛法</th>
+                    <th>线性筛法</th>
+                </tr>
+                <tr>
+                    <td>时间复杂度</td>
+                    <td>O(n log log n)</td>
+                    <td>O(n)</td>
+                </tr>
+                <tr>
+                    <td>每个合数被筛次数</td>
+                    <td>多次</td>
+                    <td>一次</td>
+                </tr>
+                <tr>
+                    <td>实现难度</td>
+                    <td>简单</td>
+                    <td>中等</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Slide 6: 线性筛法代码 -->
+        <div class="slide">
+            <h1>线性筛法实现</h1>
+            <div class="code-example">
+                <h3>示例:O(n)时间筛选质数</h3>
+                <p class="problem-desc">
+                    <strong>关键:</strong>当i % primes[j] == 0时break,保证每个合数只被最小质因子筛一次
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>vector&lt;int&gt; linearSieve(int n) {
+    vector&lt;bool&gt; isPrime(n + 1, true);
+    vector&lt;int&gt; primes;
+
+    isPrime[0] = isPrime[1] = false;
+
+    for (int i = 2; i &lt;= n; i++) {
+        if (isPrime[i]) {
+            primes.push_back(i);
+        }
+
+        // 用当前已找到的质数去筛
+        for (int j = 0; j &lt; primes.size() && i * primes[j] &lt;= n; j++) {
+            isPrime[i * primes[j]] = false;
+
+            // i % primes[j] == 0,说明primes[j]是i的最小质因子
+            // i * primes[j]的最小质因子也是primes[j]
+            // 后面更大的质数不需要再筛i * primes[j]了
+            if (i % primes[j] == 0) {
+                break;
+            }
+        }
+    }
+
+    return primes;
+}</code></pre>
+            </div>
+            <div class="warning-box">
+                <strong>为什么要break?</strong><br>
+                确保每个合数只被它的最小质因子筛掉,避免重复
+            </div>
+        </div>
+
+        <!-- Slide 7: 模运算定义 -->
+        <div class="slide">
+            <h1>模运算</h1>
+            <h2>定义</h2>
+            <div class="highlight">
+                <p style="color: white; font-size: 1.2em;">a mod m 表示a除以m的<strong>余数</strong></p>
+                <p style="color: white; margin-top: 10px;">a ≡ b (mod m) 表示a和b模m<strong>同余</strong></p>
+            </div>
+            <h3>基本性质</h3>
+            <table>
+                <tr>
+                    <th>运算</th>
+                    <th>性质</th>
+                </tr>
+                <tr>
+                    <td>加法</td>
+                    <td>(a + b) mod m = ((a mod m) + (b mod m)) mod m</td>
+                </tr>
+                <tr>
+                    <td>减法</td>
+                    <td>(a - b) mod m = ((a mod m) - (b mod m) + m) mod m</td>
+                </tr>
+                <tr>
+                    <td>乘法</td>
+                    <td>(a × b) mod m = ((a mod m) × (b mod m)) mod m</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Slide 8: 模运算应用 -->
+        <div class="slide">
+            <h1>模运算的应用</h1>
+            <div class="code-example">
+                <h3>示例:处理大数运算</h3>
+                <p class="problem-desc">
+                    <strong>问题:</strong>计算(a + b + c) mod m,其中a, b, c可能很大<br>
+                    <strong>解决:</strong>每步运算后都取模,避免溢出
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>long long modAdd(long long a, long long b, long long m) {
+    return ((a % m) + (b % m)) % m;
+}
+
+long long modMultiply(long long a, long long b, long long m) {
+    return ((a % m) * (b % m)) % m;
+}
+
+long long modSubtract(long long a, long long b, long long m) {
+    return ((a % m) - (b % m) + m) % m;  // 加m避免负数
+}</code></pre>
+            </div>
+            <div class="warning-box">
+                <strong>注意:</strong>
+                <ul>
+                    <li>减法要加m再取模,避免结果为负数</li>
+                    <li>乘法可能溢出,使用long long</li>
+                    <li>除法不能直接取模,需要用模逆元</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 9: 快速幂问题引入 -->
+        <div class="slide">
+            <h1>快速幂 - 问题引入</h1>
+            <h2>问题</h2>
+            <div class="problem-desc">
+                <p>计算 a^b mod m,其中b很大(如10^18)</p>
+            </div>
+            <h3>朴素算法</h3>
+            <pre><code>long long power(long long a, long long b, long long m) {
+    long long result = 1;
+    for (long long i = 0; i &lt; b; i++) {
+        result = (result * a) % m;
+    }
+    return result;
+}</code></pre>
+            <div class="warning-box">
+                <strong>时间复杂度:</strong>O(b) - 当b=10^18时,太慢!
+            </div>
+        </div>
+
+        <!-- Slide 10: 快速幂原理 -->
+        <div class="slide">
+            <h1>快速幂算法</h1>
+            <h2>原理:二进制拆分</h2>
+            <div class="algorithm-box">
+                <p style="font-size: 1.2em;">a^b = a^(2^k₁ + 2^k₂ + ... + 2^kₙ)</p>
+                <p style="font-size: 1.2em; margin-top: 10px;">= a^(2^k₁) × a^(2^k₂) × ... × a^(2^kₙ)</p>
+            </div>
+            <h3>示例:3^13</h3>
+            <pre><code>13的二进制:1101 = 8 + 4 + 1
+3^13 = 3^8 × 3^4 × 3^1
+
+计算过程:
+3^1 = 3
+3^2 = 9
+3^4 = 81
+3^8 = 6561
+
+结果:3^13 = 6561 × 81 × 3 = 1594323</code></pre>
+        </div>
+
+        <!-- Slide 11: 快速幂代码 -->
+        <div class="slide">
+            <h1>快速幂实现</h1>
+            <div class="code-example">
+                <h3>示例:计算a^b mod m</h3>
+                <p class="problem-desc">
+                    <strong>题目描述:</strong>计算a的b次方对m取模的结果。<br>
+                    <strong>输入:</strong>三个正整数a, b, m(1 ≤ a,m ≤ 10^9, 0 ≤ b ≤ 10^18)<br>
+                    <strong>输出:</strong>a^b mod m
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>#include &lt;iostream&gt;
+using namespace std;
+
+// 迭代实现(推荐)
+long long fastPower(long long a, long long b, long long m) {
+    long long result = 1;
+    a %= m;
+
+    while (b &gt; 0) {
+        if (b & 1) {  // b的最低位是1
+            result = (result * a) % m;
+        }
+        a = (a * a) % m;
+        b &gt;&gt;= 1;  // b右移一位
+    }
+
+    return result;
+}
+
+// 递归实现
+long long fastPowerRecursive(long long a, long long b, long long m) {
+    if (b == 0) return 1;
+
+    long long half = fastPowerRecursive(a, b / 2, m);
+    half = (half * half) % m;
+
+    if (b % 2 == 1) {
+        half = (half * a) % m;
+    }
+
+    return half;
+}
+
+int main() {
+    long long a, b, m;
+    cin &gt;&gt; a &gt;&gt; b &gt;&gt; m;
+
+    cout &lt;&lt; a &lt;&lt; "^" &lt;&lt; b &lt;&lt; " mod " &lt;&lt; m &lt;&lt; " = "
+         &lt;&lt; fastPower(a, b, m) &lt;&lt; endl;
+
+    return 0;
+}</code></pre>
+            </div>
+            <div class="note-box">
+                <strong>时间复杂度:</strong>O(log b) - 非常高效!
+            </div>
+        </div>
+
+        <!-- Slide 12: 费马小定理 -->
+        <div class="slide">
+            <h1>费马小定理</h1>
+            <h2>定理内容</h2>
+            <div class="algorithm-box">
+                <p style="font-size: 1.2em;">如果p是质数,a不是p的倍数,则:</p>
+                <p style="font-size: 1.4em; text-align: center; margin: 20px 0;"><strong>a^(p-1) ≡ 1 (mod p)</strong></p>
+            </div>
+            <h3>推论</h3>
+            <div class="highlight">
+                <p style="color: white; font-size: 1.2em;">a^(p-2) ≡ a⁻¹ (mod p)</p>
+            </div>
+            <h3>应用:求模逆元</h3>
+            <pre><code>long long modInverse(long long a, long long p) {
+    // 要求p是质数
+    return fastPower(a, p - 2, p);
+}</code></pre>
+        </div>
+
+        <!-- Slide 13: 模逆元 -->
+        <div class="slide">
+            <h1>模逆元</h1>
+            <h2>定义</h2>
+            <div class="highlight">
+                <p style="color: white; font-size: 1.2em;">如果 a × x ≡ 1 (mod m),则称x为a模m的<strong>逆元</strong>,记作a⁻¹</p>
+            </div>
+            <h3>应用:模运算下的除法</h3>
+            <div class="algorithm-box">
+                <p style="font-size: 1.2em;">a / b ≡ a × b⁻¹ (mod m)</p>
+            </div>
+            <h3>计算方法</h3>
+            <table>
+                <tr>
+                    <th>方法</th>
+                    <th>条件</th>
+                    <th>复杂度</th>
+                </tr>
+                <tr>
+                    <td>费马小定理</td>
+                    <td>m是质数</td>
+                    <td>O(log m)</td>
+                </tr>
+                <tr>
+                    <td>扩展欧几里得</td>
+                    <td>gcd(a,m)=1</td>
+                    <td>O(log m)</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Slide 14: 组合数取模 -->
+        <div class="slide">
+            <h1>应用:组合数取模</h1>
+            <div class="code-example">
+                <h3>问题:计算C(n, m) mod p</h3>
+                <p class="problem-desc">
+                    <strong>方法:</strong>预处理阶乘和阶乘的逆元<br>
+                    <strong>公式:</strong>C(n, m) = n! / (m! × (n-m)!) = n! × inv(m!) × inv((n-m)!)
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block" style="display: none;"><code>const int MAX = 100000;
+const long long MOD = 1e9 + 7;
+
+long long fac[MAX];  // 阶乘
+long long inv[MAX];  // 阶乘的逆元
+
+void init() {
+    fac[0] = 1;
+    for (int i = 1; i &lt; MAX; i++) {
+        fac[i] = (fac[i-1] * i) % MOD;
+    }
+
+    inv[MAX-1] = fastPower(fac[MAX-1], MOD - 2, MOD);
+    for (int i = MAX - 2; i &gt;= 0; i--) {
+        inv[i] = (inv[i+1] * (i+1)) % MOD;
+    }
+}
+
+long long C(int n, int m) {
+    if (m &gt; n || m &lt; 0) return 0;
+    return (fac[n] * inv[m] % MOD) * inv[n-m] % MOD;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 15: 课堂练习1 -->
+        <div class="slide">
+            <h1>课堂练习1:埃氏筛法</h1>
+            <div class="problem-desc">
+                <h3>题目描述</h3>
+                <p>输入一个正整数n,输出1到n之间的所有质数。</p>
+                <h3>输入样例</h3>
+                <pre><code>20</code></pre>
+                <h3>输出样例</h3>
+                <pre><code>2 3 5 7 11 13 17 19</code></pre>
+            </div>
+            <div class="note-box">
+                <strong>提示:</strong>使用埃氏筛法,从i²开始标记
+            </div>
+        </div>
+
+        <!-- Slide 16: 课堂练习2 -->
+        <div class="slide">
+            <h1>课堂练习2:快速幂</h1>
+            <div class="problem-desc">
+                <h3>题目描述</h3>
+                <p>计算a^b mod m的值。</p>
+                <h3>输入样例</h3>
+                <pre><code>2 10 1000</code></pre>
+                <h3>输出样例</h3>
+                <pre><code>24</code></pre>
+                <p>解释:2^10 = 1024, 1024 mod 1000 = 24</p>
+            </div>
+            <div class="note-box">
+                <strong>提示:</strong>使用快速幂算法,注意每步取模
+            </div>
+        </div>
+
+        <!-- Slide 17: 常见问题 -->
+        <div class="slide">
+            <h1>常见问题与解答</h1>
+            <h3>Q1: 为什么线性筛法要break?</h3>
+            <div class="note-box">
+                确保每个合数只被它的最小质因子筛掉,避免重复操作
+            </div>
+            <h3>Q2: 快速幂为什么这么快?</h3>
+            <div class="note-box">
+                利用二进制拆分,将O(b)的乘法次数降到O(log b)
+            </div>
+            <h3>Q3: 模逆元有什么用?</h3>
+            <div class="note-box">
+                用于模运算下的除法,如组合数取模、概率计算等
+            </div>
+        </div>
+
+        <!-- Slide 18: 算法对比 -->
+        <div class="slide">
+            <h1>算法效率对比</h1>
+            <table>
+                <tr>
+                    <th>算法</th>
+                    <th>时间复杂度</th>
+                    <th>适用场景</th>
+                </tr>
+                <tr>
+                    <td>试除法判断质数</td>
+                    <td>O(√n)</td>
+                    <td>单个数判断</td>
+                </tr>
+                <tr>
+                    <td>埃氏筛法</td>
+                    <td>O(n log log n)</td>
+                    <td>求区间质数</td>
+                </tr>
+                <tr>
+                    <td>线性筛法</td>
+                    <td>O(n)</td>
+                    <td>求区间质数(更优)</td>
+                </tr>
+                <tr>
+                    <td>朴素幂运算</td>
+                    <td>O(b)</td>
+                    <td>b较小</td>
+                </tr>
+                <tr>
+                    <td>快速幂</td>
+                    <td>O(log b)</td>
+                    <td>b很大</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Slide 19: 课程总结 -->
+        <div class="slide">
+            <h1>课程总结</h1>
+            <div class="highlight">
+                <h3 style="color: white;">核心知识点</h3>
+                <ul style="color: white;">
+                    <li>埃氏筛法:标记质数的倍数,O(n log log n)</li>
+                    <li>线性筛法:每个合数只被最小质因子筛一次,O(n)</li>
+                    <li>模运算:加减乘可以分配,除法需要逆元</li>
+                    <li>快速幂:二进制拆分,O(log b)</li>
+                    <li>费马小定理:a^(p-1) ≡ 1 (mod p)</li>
+                    <li>模逆元:a × a⁻¹ ≡ 1 (mod m)</li>
+                </ul>
+            </div>
+            <h2>重要应用</h2>
+            <ul>
+                <li>质数筛选 → 快速找出区间内所有质数</li>
+                <li>快速幂 → 大数幂运算</li>
+                <li>模逆元 → 组合数取模</li>
+            </ul>
+        </div>
+
+        <!-- Slide 20: 课后作业 -->
+        <div class="slide">
+            <h1>课后作业</h1>
+            <h2>必做题</h2>
+            <ol>
+                <li>
+                    <strong>洛谷 P3383:【模板】线性筛素数</strong><br>
+                    链接:https://www.luogu.com.cn/problem/P3383<br>
+                    难度:普及/提高-<br>
+                    知识点:线性筛法
+                </li>
+                <li>
+                    <strong>洛谷 P1226:【模板】快速幂</strong><br>
+                    链接:https://www.luogu.com.cn/problem/P1226<br>
+                    难度:普及/提高-<br>
+                    知识点:快速幂
+                </li>
+            </ol>
+            <h2>选做题</h2>
+            <ol>
+                <li>
+                    <strong>洛谷 P3811:【模板】乘法逆元</strong><br>
+                    链接:https://www.luogu.com.cn/problem/P3811<br>
+                    难度:普及/提高-<br>
+                    知识点:逆元
+                </li>
+            </ol>
+        </div>
+
+        <!-- Slide 21: 下节预告 -->
+        <div class="slide">
+            <h1>下节预告</h1>
+            <div class="highlight" style="text-align: center; padding: 50px;">
+                <h2 style="color: white; margin: 20px 0;">进阶算法专题</h2>
+                <p style="color: white; font-size: 1.2em;">
+                    深入学习动态规划<br>
+                    掌握树与图的算法<br>
+                    探索更多高级数据结构
+                </p>
+            </div>
+        </div>
+
+        <!-- Slide 22: Q&A -->
+        <div class="slide">
+            <h1>答疑环节</h1>
+            <div style="text-align: center; margin-top: 80px;">
+                <h2 style="color: #667eea; font-size: 2.5em;">有问题吗?</h2>
+                <p style="font-size: 1.3em; color: #666; margin-top: 40px;">
+                    现在是提问时间<br>
+                    有任何不清楚的地方都可以提问
+                </p>
+            </div>
+        </div>
+
+        <!-- Slide 23: 结束页 -->
+        <div class="slide">
+            <h1 style="margin-top: 150px; text-align: center; font-size: 3em;">谢谢观看!</h1>
+            <p style="text-align: center; font-size: 1.5em; color: #666; margin-top: 50px;">
+                掌握高效算法,提升编程能力!
+            </p>
+            <p style="text-align: center; margin-top: 80px; color: #888;">
+                有问题随时提问<br>
+                下节课见!
+            </p>
+        </div>
+
+        <!-- 导航按钮 -->
+        <div class="navigation">
+            <button id="prevBtn" onclick="changeSlide(-1)">上一页</button>
+            <button id="nextBtn" onclick="changeSlide(1)">下一页</button>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+
+        document.getElementById('totalSlides').textContent = totalSlides;
+
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + totalSlides) % totalSlides;
+            slides[currentSlide].classList.add('active');
+
+            document.getElementById('currentSlide').textContent = currentSlide + 1;
+
+            // 更新按钮状态
+            document.getElementById('prevBtn').disabled = currentSlide === 0;
+            document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+        }
+
+        function changeSlide(direction) {
+            showSlide(currentSlide + direction);
+        }
+
+        // 键盘导航
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'ArrowLeft') {
+                changeSlide(-1);
+            } else if (event.key === 'ArrowRight') {
+                changeSlide(1);
+            }
+        });
+
+        // 交互式代码显示
+        function toggleCode(btn) {
+            const codeBlock = btn.nextElementSibling;
+            if (codeBlock.style.display === 'none') {
+                codeBlock.style.display = 'block';
+                btn.textContent = '隐藏代码 ▲';
+                btn.style.background = '#764ba2';
+            } else {
+                codeBlock.style.display = 'none';
+                btn.textContent = '显示代码 ▼';
+                btn.style.background = '#667eea';
+            }
+        }
+
+        // 初始化
+        showSlide(0);
+
+        // 左侧导航栏功能
+        function jumpToSlide(index) {
+            showSlide(index);
+            updateSidebarActive();
+        }
+
+        function updateSidebarActive() {
+            const sidebarItems = document.querySelectorAll('.sidebar-item');
+            sidebarItems.forEach((item, index) => {
+                if (index === currentSlide) {
+                    item.classList.add('active');
+                } else {
+                    item.classList.remove('active');
+                }
+            });
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const toggle = document.getElementById('sidebarToggle');
+            sidebar.classList.toggle('collapsed');
+            if (sidebar.classList.contains('collapsed')) {
+                toggle.textContent = '☰';
+            } else {
+                toggle.textContent = '✕';
+            }
+        }
+
+        // 修改showSlide函数,添加侧边栏高亮更新
+        const originalShowSlide = showSlide;
+        showSlide = function(n) {
+            originalShowSlide(n);
+            updateSidebarActive();
+        };
+
+        // 页面加载时更新侧边栏
+        updateSidebarActive();
+    </script>
+</body>
+</html>

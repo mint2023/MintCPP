@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第24课：快速排序</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 60px;
+            position: relative;
+        }
+
+        .slide {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        h2 {
+            color: #764ba2;
+            font-size: 2em;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        h3 {
+            color: #667eea;
+            font-size: 1.5em;
+            margin: 25px 0 15px 0;
+        }
+
+        p, li {
+            font-size: 1.1em;
+            line-height: 1.8;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        ul, ol {
+            margin-left: 30px;
+            margin-bottom: 20px;
+        }
+
+        .code-example {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 5px solid #667eea;
+        }
+
+        .problem-desc {
+            background: #f0f4ff;
+            padding: 15px;
+            border-left: 4px solid #667eea;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+
+        .show-code-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            margin: 10px 0;
+            transition: background 0.3s;
+        }
+
+        .show-code-btn:hover {
+            background: #764ba2;
+        }
+
+        pre {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-size: 0.95em;
+            line-height: 1.5;
+        }
+
+        code {
+            font-family: 'Consolas', 'Monaco', monospace;
+        }
+
+        .code-block {
+            display: none;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+            font-weight: bold;
+        }
+
+        tr:hover {
+            background: #f5f5f5;
+        }
+
+        .highlight {
+            background: #fff3cd;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+
+        .note {
+            background: #e7f3ff;
+            padding: 15px;
+            border-left: 4px solid #2196F3;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .warning {
+            background: #fff3cd;
+            padding: 15px;
+            border-left: 4px solid #ffc107;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .navigation {
+            margin-top: 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .nav-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .page-number {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            color: #667eea;
+            font-size: 1em;
+            font-weight: bold;
+        }
+
+        .cover {
+            text-align: center;
+            padding: 60px 0;
+        }
+
+        .cover h1 {
+            font-size: 3.5em;
+            margin-bottom: 20px;
+            color: #667eea;
+        }
+
+        .cover .subtitle {
+            font-size: 1.5em;
+            color: #764ba2;
+            margin-bottom: 40px;
+        }
+
+        .objectives {
+            background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .objectives li {
+            margin: 10px 0;
+            font-size: 1.15em;
+        }
+
+        .visual-box {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            font-family: 'Consolas', monospace;
+            white-space: pre;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="page-number"><span id="currentPage">1</span> / <span id="totalPages">24</span></div>
+
+        <!-- Slide 1: 封面 -->
+        <div class="slide active">
+            <div class="cover">
+                <h1>第24课：快速排序</h1>
+                <p class="subtitle">分治思想的经典应用</p>
+                <div style="margin-top: 60px; color: #666; font-size: 1.2em;">
+                    <p>CSP-J课程 - 第二阶段</p>
+                    <p>进阶算法与STL</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 2: 课程目标 -->
+        <div class="slide">
+            <h2>课程目标</h2>
+            <div class="objectives">
+                <ul>
+                    <li>理解分治思想的核心理念</li>
+                    <li>掌握partition过程的实现原理</li>
+                    <li>能够独立编写快速排序算法</li>
+                    <li>理解快速排序的时间复杂度分析</li>
+                    <li>掌握快速排序的常见优化技巧</li>
+                    <li>了解快速排序的实际应用场景</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 3: 什么是分治思想 -->
+        <div class="slide">
+            <h2>一、分治思想</h2>
+            <h3>1.1 什么是分治</h3>
+            <p><strong>分治（Divide and Conquer）</strong>是一种重要的算法设计思想，其核心理念是：</p>
+            <div class="note">
+                <ol>
+                    <li><strong>分解（Divide）：</strong>将原问题分解为若干个规模较小的子问题</li>
+                    <li><strong>解决（Conquer）：</strong>递归地解决这些子问题</li>
+                    <li><strong>合并（Combine）：</strong>将子问题的解合并为原问题的解</li>
+                </ol>
+            </div>
+            <div class="note">
+                <p><strong>典型应用：</strong>快速排序、归并排序、二分查找、大整数乘法等</p>
+            </div>
+        </div>
+
+        <!-- Slide 4: 分治思想框架代码 -->
+        <div class="slide">
+            <h2>分治思想的伪代码框架</h2>
+            <div class="code-example">
+                <h3>分治算法通用框架</h3>
+                <p class="problem-desc">分治算法的标准实现模式，展示了分治思想的三个核心步骤：分解、解决、合并。</p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block"><code>// 分治思想的伪代码框架
+void divideAndConquer(Problem problem) {
+    // 基准情况：问题规模足够小，直接解决
+    if (problem.isSmallEnough()) {
+        return directSolve(problem);
+    }
+
+    // 分解：将问题分为多个子问题
+    SubProblem[] subProblems = divide(problem);
+
+    // 解决：递归解决各个子问题
+    for (auto& sub : subProblems) {
+        divideAndConquer(sub);
+    }
+
+    // 合并：将子问题的解合并
+    return combine(subProblems);
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 5: 快速排序的分治策略 -->
+        <div class="slide">
+            <h2>快速排序的分治策略</h2>
+            <p>快速排序是分治思想的经典应用：</p>
+            <div class="note">
+                <h3>三个步骤：</h3>
+                <ol>
+                    <li><strong>分解：</strong>选择一个基准元素（pivot），将数组划分为两部分
+                        <ul>
+                            <li>左部分：所有元素 ≤ 基准</li>
+                            <li>右部分：所有元素 > 基准</li>
+                        </ul>
+                    </li>
+                    <li><strong>解决：</strong>递归地对左右两部分进行快速排序</li>
+                    <li><strong>合并：</strong>不需要合并操作（原地排序）</li>
+                </ol>
+            </div>
+            <div class="warning">
+                <p><strong>关键特点：</strong>快速排序的"合并"步骤是空操作，因为partition过程已经将元素放在了正确的相对位置。</p>
+            </div>
+        </div>
+
+        <!-- Slide 6: Partition核心思想 -->
+        <div class="slide">
+            <h2>二、Partition过程</h2>
+            <h3>2.1 Partition的核心思想</h3>
+            <p><strong>Partition（划分）</strong>是快速排序的核心操作，其目标是：</p>
+            <div class="objectives">
+                <ul>
+                    <li>选定一个基准元素 <span class="highlight">pivot</span></li>
+                    <li>重新排列数组，使得：
+                        <ul>
+                            <li>pivot左边的元素都 ≤ pivot</li>
+                            <li>pivot右边的元素都 > pivot</li>
+                            <li>pivot位于最终排序后的正确位置</li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+            <div class="note">
+                <p><strong>核心思想：</strong>一次partition操作能够确定一个元素的最终位置。</p>
+            </div>
+        </div>
+
+        <!-- Slide 7: Partition代码实现 -->
+        <div class="slide">
+            <h2>Partition的双指针实现</h2>
+            <div class="code-example">
+                <h3>示例1：经典双指针partition</h3>
+                <p class="problem-desc">
+                    <strong>问题：</strong>给定一个数组和区间[left, right]，选择arr[right]作为基准元素，将数组划分为两部分，使得左边元素都≤基准，右边元素都>基准。返回基准元素的最终位置。<br>
+                    <strong>算法：</strong>使用双指针i和j，i维护小于等于pivot区域的边界，j遍历数组寻找小于等于pivot的元素并交换。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block"><code>// 经典的双指针partition
+// 返回基准元素的最终位置
+int partition(int arr[], int left, int right) {
+    // 选择最右边的元素作为基准
+    int pivot = arr[right];
+
+    // i指向小于等于pivot区域的最后一个元素
+    int i = left - 1;
+
+    // j遍历数组，寻找小于等于pivot的元素
+    for (int j = left; j < right; j++) {
+        if (arr[j] <= pivot) {
+            i++;
+            swap(arr[i], arr[j]);
+        }
+    }
+
+    // 将pivot放到正确位置
+    swap(arr[i + 1], arr[right]);
+    return i + 1;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 8: Partition过程图解 -->
+        <div class="slide">
+            <h2>Partition过程图解</h2>
+            <p>以数组 [3, 1, 4, 1, 5, 9, 2, 6] 为例，选择最后一个元素6作为pivot：</p>
+            <div class="visual-box">初始状态：
+arr: [3, 1, 4, 1, 5, 9, 2, 6]
+      ↑                    ↑
+      j                  pivot
+      i=-1
+
+第1步：arr[0]=3 ≤ 6，i++，交换arr[0]和arr[0]
+arr: [3, 1, 4, 1, 5, 9, 2, 6]
+      ↑  ↑
+      i  j
+
+第2-5步：继续处理...
+
+第6步：arr[5]=9 > 6，不交换
+arr: [3, 1, 4, 1, 5, 9, 2, 6]
+                  ↑     ↑
+                  i     j
+
+第7步：arr[6]=2 ≤ 6，i++，交换arr[5]和arr[6]
+arr: [3, 1, 4, 1, 5, 2, 9, 6]
+                     ↑     ↑
+                     i     j
+
+最后：将pivot放到正确位置
+arr: [3, 1, 4, 1, 5, 2, 6, 9]
+                        ↑
+                     pivot位置</div>
+        </div>
+
+        <!-- Slide 9: 对撞指针Partition -->
+        <div class="slide">
+            <h2>Partition的对撞指针实现</h2>
+            <div class="code-example">
+                <h3>示例2：对撞指针法</h3>
+                <p class="problem-desc">
+                    <strong>问题：</strong>使用对撞指针实现partition，选择最左边的元素作为基准，从两端向中间扫描。<br>
+                    <strong>算法：</strong>i从左向右找大于pivot的元素，j从右向左找小于pivot的元素，不断交换直到i和j相遇。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block"><code>int partition2(int arr[], int left, int right) {
+    int pivot = arr[left];  // 选择最左边的元素作为基准
+    int i = left, j = right;
+
+    while (i < j) {
+        // 从右向左找第一个小于pivot的元素
+        while (i < j && arr[j] >= pivot) j--;
+        if (i < j) arr[i++] = arr[j];
+
+        // 从左向右找第一个大于pivot的元素
+        while (i < j && arr[i] < pivot) i++;
+        if (i < j) arr[j--] = arr[i];
+    }
+
+    arr[i] = pivot;
+    return i;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 10: 基本快速排序 -->
+        <div class="slide">
+            <h2>三、快速排序实现</h2>
+            <div class="code-example">
+                <h3>示例3：基本快速排序</h3>
+                <p class="problem-desc">
+                    <strong>问题：</strong>给定一个未排序的数组，使用快速排序算法对其进行升序排序。<br>
+                    <strong>算法：</strong>递归地对数组进行partition操作，将问题分解为更小的子问题，直到子数组长度≤1。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block"><code>// 快速排序主函数
+void quickSort(int arr[], int left, int right) {
+    // 基准情况：数组长度 <= 1
+    if (left >= right) {
+        return;
+    }
+
+    // 划分：获取基准元素的位置
+    int pivotPos = partition(arr, left, right);
+
+    // 递归：对左右两部分分别排序
+    quickSort(arr, left, pivotPos - 1);   // 排序左半部分
+    quickSort(arr, pivotPos + 1, right);  // 排序右半部分
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 11: 完整代码示例 -->
+        <div class="slide">
+            <h2>完整代码实现</h2>
+            <div class="code-example">
+                <h3>示例4：完整的快速排序程序</h3>
+                <p class="problem-desc">
+                    <strong>问题：</strong>编写一个完整的快速排序程序，包含partition函数、quickSort函数和测试代码。<br>
+                    <strong>输入：</strong>数组 [64, 34, 25, 12, 22, 11, 90]<br>
+                    <strong>输出：</strong>排序后的数组
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block"><code>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+
+int partition(int arr[], int left, int right) {
+    int pivot = arr[right];
+    int i = left - 1;
+    for (int j = left; j < right; j++) {
+        if (arr[j] <= pivot) {
+            i++;
+            swap(arr[i], arr[j]);
+        }
+    }
+    swap(arr[i + 1], arr[right]);
+    return i + 1;
+}
+
+void quickSort(int arr[], int left, int right) {
+    if (left < right) {
+        int pivotPos = partition(arr, left, right);
+        quickSort(arr, left, pivotPos - 1);
+        quickSort(arr, pivotPos + 1, right);
+    }
+}
+
+int main() {
+    int arr[] = {64, 34, 25, 12, 22, 11, 90};
+    int n = sizeof(arr) / sizeof(arr[0]);
+    quickSort(arr, 0, n - 1);
+    for (int i = 0; i < n; i++) {
+        cout << arr[i] << " ";
+    }
+    return 0;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 12: 时间复杂度分析 -->
+        <div class="slide">
+            <h2>四、时间复杂度分析</h2>
+            <table>
+                <tr>
+                    <th>情况</th>
+                    <th>时间复杂度</th>
+                    <th>说明</th>
+                </tr>
+                <tr>
+                    <td>最好情况</td>
+                    <td>O(n log n)</td>
+                    <td>每次partition都能将数组平均分成两半</td>
+                </tr>
+                <tr>
+                    <td>平均情况</td>
+                    <td>O(n log n)</td>
+                    <td>随机输入的情况下</td>
+                </tr>
+                <tr>
+                    <td>最坏情况</td>
+                    <td>O(n²)</td>
+                    <td>数组已经有序或逆序，每次只减少一个元素</td>
+                </tr>
+            </table>
+            <div class="warning">
+                <p><strong>最坏情况示例：</strong>对于已排序数组 [1, 2, 3, 4, 5]，每次选择最后一个元素作为pivot，将导致极度不平衡的划分。</p>
+            </div>
+        </div>
+
+        <!-- Slide 13: 空间复杂度 -->
+        <div class="slide">
+            <h2>空间复杂度分析</h2>
+            <h3>递归调用栈的深度</h3>
+            <table>
+                <tr>
+                    <th>情况</th>
+                    <th>空间复杂度</th>
+                    <th>说明</th>
+                </tr>
+                <tr>
+                    <td>最好情况</td>
+                    <td>O(log n)</td>
+                    <td>递归树的高度为log n</td>
+                </tr>
+                <tr>
+                    <td>平均情况</td>
+                    <td>O(log n)</td>
+                    <td>平均递归深度</td>
+                </tr>
+                <tr>
+                    <td>最坏情况</td>
+                    <td>O(n)</td>
+                    <td>退化为单链结构</td>
+                </tr>
+            </table>
+            <div class="note">
+                <p><strong>优势：</strong>快速排序是原地排序算法，不需要额外的数组空间，只需要递归调用栈。</p>
+            </div>
+        </div>
+
+        <!-- Slide 14: 优化1-小数组插入排序 -->
+        <div class="slide">
+            <h2>五、快速排序优化</h2>
+            <div class="code-example">
+                <h3>优化1：小数组使用插入排序</h3>
+                <p class="problem-desc">
+                    <strong>优化思路：</strong>当子数组很小（通常≤10个元素）时，递归开销较大，改用插入排序效率更高。<br>
+                    <strong>原理：</strong>插入排序在小规模数据上的常数因子更小，避免了递归调用的开销。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block"><code>const int INSERTION_THRESHOLD = 10;
+
+void insertionSort(int arr[], int left, int right) {
+    for (int i = left + 1; i <= right; i++) {
+        int key = arr[i];
+        int j = i - 1;
+        while (j >= left && arr[j] > key) {
+            arr[j + 1] = arr[j];
+            j--;
+        }
+        arr[j + 1] = key;
+    }
+}
+
+void quickSort(int arr[], int left, int right) {
+    if (right - left + 1 <= INSERTION_THRESHOLD) {
+        insertionSort(arr, left, right);
+        return;
+    }
+    if (left < right) {
+        int pivotPos = partition(arr, left, right);
+        quickSort(arr, left, pivotPos - 1);
+        quickSort(arr, pivotPos + 1, right);
+    }
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 15: 优化2-三数取中 -->
+        <div class="slide">
+            <h2>优化2：三数取中选择pivot</h2>
+            <div class="code-example">
+                <h3>示例5：三数取中优化</h3>
+                <p class="problem-desc">
+                    <strong>问题：</strong>避免选择到极端值（最大或最小）作为pivot，导致不平衡的划分。<br>
+                    <strong>算法：</strong>从left、mid、right三个位置选择中位数作为pivot，可以有效避免最坏情况。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block"><code>int medianOfThree(int arr[], int left, int right) {
+    int mid = left + (right - left) / 2;
+
+    // 将三个数排序，使得 arr[left] <= arr[mid] <= arr[right]
+    if (arr[left] > arr[mid]) swap(arr[left], arr[mid]);
+    if (arr[left] > arr[right]) swap(arr[left], arr[right]);
+    if (arr[mid] > arr[right]) swap(arr[mid], arr[right]);
+
+    // 将中位数放到right位置作为pivot
+    swap(arr[mid], arr[right]);
+    return right;
+}
+
+int partition(int arr[], int left, int right) {
+    // 使用三数取中选择pivot
+    medianOfThree(arr, left, right);
+
+    int pivot = arr[right];
+    int i = left - 1;
+    for (int j = left; j < right; j++) {
+        if (arr[j] <= pivot) {
+            i++;
+            swap(arr[i], arr[j]);
+        }
+    }
+    swap(arr[i + 1], arr[right]);
+    return i + 1;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 16: 优化3-随机化快排 -->
+        <div class="slide">
+            <h2>优化3：随机化pivot</h2>
+            <div class="code-example">
+                <h3>示例6：随机化快速排序</h3>
+                <p class="problem-desc">
+                    <strong>问题：</strong>在最坏情况下（如已排序数组），快速排序退化为O(n²)。<br>
+                    <strong>算法：</strong>随机选择pivot可以避免最坏情况，使期望时间复杂度保持在O(n log n)。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block"><code>#include &lt;cstdlib&gt;
+#include &lt;ctime&gt;
+
+int randomPartition(int arr[], int left, int right) {
+    // 随机选择一个位置
+    int randomIndex = left + rand() % (right - left + 1);
+
+    // 将随机元素与最后一个元素交换
+    swap(arr[randomIndex], arr[right]);
+
+    // 执行标准partition
+    return partition(arr, left, right);
+}
+
+void quickSort(int arr[], int left, int right) {
+    if (left < right) {
+        int pivotPos = randomPartition(arr, left, right);
+        quickSort(arr, left, pivotPos - 1);
+        quickSort(arr, pivotPos + 1, right);
+    }
+}
+
+int main() {
+    srand(time(0));  // 初始化随机数种子
+    // ...
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 17: 优化4-三路快排 -->
+        <div class="slide">
+            <h2>优化4：三路快排</h2>
+            <div class="code-example">
+                <h3>示例7：三路快速排序</h3>
+                <p class="problem-desc">
+                    <strong>问题：</strong>当数组中有大量重复元素时，普通快排会做很多无用的比较和交换。<br>
+                    <strong>算法：</strong>将数组分为三部分：小于pivot、等于pivot、大于pivot，避免对重复元素重复排序。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block"><code>// 三路快排：将数组分为三部分
+// [left, lt) : 小于pivot
+// [lt, gt]   : 等于pivot
+// (gt, right]: 大于pivot
+void quickSort3Way(int arr[], int left, int right) {
+    if (left >= right) return;
+
+    int pivot = arr[left];
+    int lt = left;      // arr[left+1...lt] < pivot
+    int gt = right;     // arr[gt...right] > pivot
+    int i = left + 1;   // arr[lt+1...i-1] == pivot
+
+    while (i <= gt) {
+        if (arr[i] < pivot) {
+            swap(arr[i], arr[lt + 1]);
+            lt++;
+            i++;
+        } else if (arr[i] > pivot) {
+            swap(arr[i], arr[gt]);
+            gt--;
+        } else {  // arr[i] == pivot
+            i++;
+        }
+    }
+
+    swap(arr[left], arr[lt]);
+    lt--;
+
+    // 递归处理小于和大于pivot的部分
+    quickSort3Way(arr, left, lt);
+    quickSort3Way(arr, gt, right);
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 18: 经典例题1 -->
+        <div class="slide">
+            <h2>六、经典例题</h2>
+            <div class="code-example">
+                <h3>例题1：第K小的数</h3>
+                <p class="problem-desc">
+                    <strong>问题：</strong>给定一个未排序的数组，找到第k小的元素。例如：[3, 1, 4, 1, 5, 9, 2, 6]，k=3，答案是2。<br>
+                    <strong>算法：</strong>使用快速选择算法（Quick Select），基于partition思想，平均时间复杂度O(n)。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block"><code>// 基于快速选择算法（Quick Select）
+int findKthSmallest(int arr[], int left, int right, int k) {
+    if (left == right) return arr[left];
+
+    int pivotPos = partition(arr, left, right);
+    int leftSize = pivotPos - left + 1;
+
+    if (k == leftSize) {
+        return arr[pivotPos];
+    } else if (k < leftSize) {
+        return findKthSmallest(arr, left, pivotPos - 1, k);
+    } else {
+        return findKthSmallest(arr, pivotPos + 1, right, k - leftSize);
+    }
+}
+
+int main() {
+    int arr[] = {3, 1, 4, 1, 5, 9, 2, 6};
+    int n = sizeof(arr) / sizeof(arr[0]);
+    int k = 3;
+    cout << "第" << k << "小的数是: "
+         << findKthSmallest(arr, 0, n - 1, k) << endl;
+    return 0;
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 19: 经典例题2 -->
+        <div class="slide">
+            <h2>例题2：荷兰国旗问题</h2>
+            <div class="code-example">
+                <h3>荷兰国旗问题（三色排序）</h3>
+                <p class="problem-desc">
+                    <strong>问题：</strong>给定一个只包含0、1、2的数组，将其排序使得相同颜色的元素相邻，且按0、1、2的顺序排列。<br>
+                    <strong>算法：</strong>使用三指针法，left维护0的右边界，right维护2的左边界，i遍历数组。要求一趟扫描完成。
+                </p>
+                <button class="show-code-btn" onclick="toggleCode(this)">显示代码 ▼</button>
+                <pre class="code-block"><code>void sortColors(int arr[], int n) {
+    int left = 0;      // 0的右边界
+    int right = n - 1; // 2的左边界
+    int i = 0;
+
+    while (i <= right) {
+        if (arr[i] == 0) {
+            swap(arr[i], arr[left]);
+            left++;
+            i++;
+        } else if (arr[i] == 2) {
+            swap(arr[i], arr[right]);
+            right--;
+            // 注意：这里i不增加，因为交换来的元素还未检查
+        } else {
+            i++;
+        }
+    }
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 20: 课堂练习 -->
+        <div class="slide">
+            <h2>七、课堂练习</h2>
+            <div class="objectives">
+                <h3>练习1：实现降序快速排序</h3>
+                <p>修改快速排序算法，使其按降序排列数组。</p>
+
+                <h3>练习2：快排可视化</h3>
+                <p>编写程序，输出快排每一步partition的结果，观察算法执行过程。</p>
+
+                <h3>练习3：找到数组中位数</h3>
+                <p>使用快速选择算法找到数组的中位数（第n/2小的数）。</p>
+            </div>
+            <div class="note">
+                <p><strong>提示：</strong>降序排序只需要修改partition函数中的比较条件即可。</p>
+            </div>
+        </div>
+
+        <!-- Slide 21: 快排vs归并排序 -->
+        <div class="slide">
+            <h2>八、对比总结</h2>
+            <h3>快速排序 vs 归并排序</h3>
+            <table>
+                <tr>
+                    <th>特性</th>
+                    <th>快速排序</th>
+                    <th>归并排序</th>
+                </tr>
+                <tr>
+                    <td>平均时间复杂度</td>
+                    <td>O(n log n)</td>
+                    <td>O(n log n)</td>
+                </tr>
+                <tr>
+                    <td>最坏时间复杂度</td>
+                    <td>O(n²)</td>
+                    <td>O(n log n)</td>
+                </tr>
+                <tr>
+                    <td>空间复杂度</td>
+                    <td>O(log n)</td>
+                    <td>O(n)</td>
+                </tr>
+                <tr>
+                    <td>稳定性</td>
+                    <td>不稳定</td>
+                    <td>稳定</td>
+                </tr>
+                <tr>
+                    <td>是否原地排序</td>
+                    <td>是</td>
+                    <td>否</td>
+                </tr>
+                <tr>
+                    <td>适用场景</td>
+                    <td>一般情况</td>
+                    <td>需要稳定排序</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Slide 22: 课堂小结 -->
+        <div class="slide">
+            <h2>课堂小结</h2>
+            <div class="objectives">
+                <h3>核心知识点</h3>
+                <ul>
+                    <li><strong>分治思想：</strong>分解、解决、合并</li>
+                    <li><strong>Partition过程：</strong>快速排序的核心，将数组划分为两部分</li>
+                    <li><strong>时间复杂度：</strong>平均O(n log n)，最坏O(n²)</li>
+                    <li><strong>优化策略：</strong>
+                        <ul>
+                            <li>小数组使用插入排序</li>
+                            <li>三数取中选择pivot</li>
+                            <li>随机化pivot</li>
+                            <li>三路快排处理重复元素</li>
+                        </ul>
+                    </li>
+                    <li><strong>应用：</strong>快速选择算法、TopK问题</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 23: 课后作业 -->
+        <div class="slide">
+            <h2>课后作业</h2>
+            <div class="objectives">
+                <h3>基础题</h3>
+                <ol>
+                    <li>实现快速排序（升序和降序两个版本）</li>
+                    <li>实现对撞指针版本的partition</li>
+                    <li>统计快速排序的递归调用次数</li>
+                </ol>
+
+                <h3>进阶题</h3>
+                <ol>
+                    <li>实现三数取中优化的快速排序</li>
+                    <li>实现三路快排</li>
+                    <li>解决"第K大的数"问题（LeetCode 215）</li>
+                </ol>
+
+                <h3>挑战题</h3>
+                <ol>
+                    <li>实现非递归版本的快速排序（使用栈）</li>
+                    <li>对比随机化快排和普通快排的性能差异</li>
+                    <li>解决LeetCode 912. 排序数组</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- Slide 24: 下节预告 -->
+        <div class="slide">
+            <h2>下节预告</h2>
+            <div class="cover">
+                <h3 style="color: #667eea; font-size: 2em; margin: 40px 0;">第25课：归并排序</h3>
+                <div class="objectives">
+                    <p style="font-size: 1.2em; line-height: 2;">下节课我们将学习：</p>
+                    <ul style="text-align: left; font-size: 1.1em;">
+                        <li>归并排序的分治思想</li>
+                        <li>归并过程的实现</li>
+                        <li>时间复杂度分析</li>
+                        <li>归并排序的应用：求逆序对</li>
+                        <li>归并排序 vs 快速排序的选择</li>
+                    </ul>
+                </div>
+                <div class="note" style="margin-top: 40px;">
+                    <p><strong>预习建议：</strong>复习分治思想，思考归并排序与快速排序的区别。</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 25: 结束页 -->
+        <div class="slide">
+            <div class="cover">
+                <h1 style="font-size: 3em; color: #667eea;">谢谢观看！</h1>
+                <div style="margin-top: 60px; font-size: 1.3em; color: #666; line-height: 2;">
+                    <p>快速排序是分治思想的经典体现</p>
+                    <p>掌握优化策略，灵活应对各种场景</p>
+                    <p style="margin-top: 40px; font-size: 1.5em; color: #764ba2;">
+                        <strong>继续加油！</strong>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="navigation">
+            <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">上一页</button>
+            <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">下一页</button>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+
+        document.getElementById('totalPages').textContent = totalSlides;
+
+        function showSlide(n) {
+            slides.forEach(slide => slide.classList.remove('active'));
+
+            if (n >= totalSlides) currentSlide = totalSlides - 1;
+            if (n < 0) currentSlide = 0;
+
+            slides[currentSlide].classList.add('active');
+            document.getElementById('currentPage').textContent = currentSlide + 1;
+
+            // Update button states
+            document.getElementById('prevBtn').disabled = currentSlide === 0;
+            document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+        }
+
+        function changeSlide(direction) {
+            currentSlide += direction;
+            showSlide(currentSlide);
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'ArrowLeft') {
+                changeSlide(-1);
+            } else if (event.key === 'ArrowRight') {
+                changeSlide(1);
+            }
+        });
+
+        // Toggle code visibility
+        function toggleCode(btn) {
+            const codeBlock = btn.nextElementSibling;
+            if (codeBlock.style.display === 'none' || codeBlock.style.display === '') {
+                codeBlock.style.display = 'block';
+                btn.textContent = '隐藏代码 ▲';
+            } else {
+                codeBlock.style.display = 'none';
+                btn.textContent = '显示代码 ▼';
+            }
+        }
+
+        // Initialize
+        showSlide(0);
+    </script>
+</body>
+</html>
